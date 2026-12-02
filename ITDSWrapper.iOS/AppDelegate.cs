@@ -20,6 +20,13 @@ public partial class AppDelegate : AvaloniaAppDelegate<App>
         return base.CustomizeAppBuilder(builder)
             .WithInterFont()
             .UseReactiveUI(b => b.Build())
+            .With(() => new iOSPlatformOptions
+            {
+                RenderingMode = [
+                    iOSRenderingMode.OpenGl,
+                    iOSRenderingMode.Metal,
+                ]
+            })
             .AfterSetup(b =>
             {
                 IosControllerInputDriver inputDriver = new();
