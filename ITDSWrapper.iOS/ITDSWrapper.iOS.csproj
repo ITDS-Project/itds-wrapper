@@ -34,4 +34,9 @@
         <ProjectReference Include="..\AvFoundationBackend\AvFoundationBackend.csproj" />
         <ProjectReference Include="..\ITDSWrapper\ITDSWrapper.csproj"/>
     </ItemGroup>
+    
+    <ItemGroup>
+        <BundleResource Include="..\ITDSWrapper\Borders\*_720.mp4;..\ITDSWrapper\Borders\*_1080.mp4"
+                        LogicalName="Borders/%(Filename)%(Extension)" />
+    </ItemGroup>
 </Project>
