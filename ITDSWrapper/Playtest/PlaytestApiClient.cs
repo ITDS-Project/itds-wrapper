@@ -11,7 +11,6 @@ using System.Threading;
 using System.Threading.Tasks;
 using DiscUtils.Fat;
 using DiscUtils.Streams;
-using Libretro.NET;
 using SkiaSharp;
 
 namespace ITDSWrapper.Playtest;
