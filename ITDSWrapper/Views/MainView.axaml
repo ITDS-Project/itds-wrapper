@@ -17,10 +17,6 @@
     <Grid RowDefinitions="Auto,*,Auto,Auto" PointerPressed="MainScreen_OnPointerPressed" 
           VerticalAlignment="Stretch" HorizontalAlignment="Stretch">
         
-        <!-- <Image Grid.Row="0" Grid.RowSpan="4" Stretch="UniformToFill" Source="{Binding CurrentBorder}" -->
-        <!--        Opacity="{Binding CurrentBorderOpacity}"/> -->
-        <!-- <Image Grid.Row="0" Grid.RowSpan="4" Stretch="UniformToFill" Source="{Binding NextBorder}" -->
-        <!--        Opacity="{Binding NextBorderOpacity}"/> -->
         <mpv:MpvView Grid.Row="0" Grid.RowSpan="4" Renderer="OpenGl" MpvContext="{Binding BorderMpvContexts[0]}"
                      Opacity="{Binding BorderOpacities[0]}" Width="{Binding BorderWidth}" Height="{Binding BorderHeight}" />
         <mpv:MpvView Grid.Row="0" Grid.RowSpan="4" Renderer="OpenGl" MpvContext="{Binding BorderMpvContexts[1]}"
@@ -252,44 +248,46 @@
                 <Grid IsVisible="{Binding KeyBindingsSettingsMenuOpen}" Classes="submenucontainer" RowDefinitions="Auto,*,Auto,Auto"
                       VerticalAlignment="Stretch" HorizontalAlignment="Stretch">
                     <Label Grid.Row="0" Classes="header" Content="{x:Static assets:Strings.SettingsKeyBindingsHeader}" />
-                    <Grid Margin="10 0 0 0" Grid.Row="1" RowDefinitions="*,Auto,Auto" ColumnDefinitions="*"
+                    <ScrollViewer Grid.Row="1">
+                        <Grid Margin="10 0 0 0" RowDefinitions="*,Auto,Auto" ColumnDefinitions="*"
                           VerticalAlignment="Stretch" HorizontalAlignment="Stretch" Classes="settingsgrid">
-                        <HeaderedItemsControl Grid.Row="0" Grid.Column="0" VerticalAlignment="Stretch" HorizontalAlignment="Stretch"
-                                      ItemsSource="{Binding InputBindings}">
-                            <HeaderedItemsControl.Header>
-                                <Grid ColumnDefinitions="*,Auto,Auto" Classes="settingsgrid">
-                                    <Label Grid.Column="0" Classes="binding" Content="{x:Static assets:Strings.KeyBindingsActionHeader}" />
-                                    <Label Grid.Column="1" Classes="binding-value"
-                                            Content="{x:Static assets:Strings.KeyBindingsKeyHeader}"/>
-                                    <Label Grid.Column="2" Classes="binding-value"
-                                            Content="{x:Static assets:Strings.KeyBindingsButtonHeader}" />
-                                </Grid>
-                            </HeaderedItemsControl.Header>
-                            <HeaderedItemsControl.ItemTemplate>
-                                <DataTemplate>
+                            <HeaderedItemsControl Grid.Row="0" Grid.Column="0" VerticalAlignment="Stretch" HorizontalAlignment="Stretch"
+                                          ItemsSource="{Binding InputBindings}">
+                                <HeaderedItemsControl.Header>
                                     <Grid ColumnDefinitions="*,Auto,Auto" Classes="settingsgrid">
-                                        <Label Grid.Column="0" Classes="binding" Content="{Binding ActionDescription}" />
-                                        <Button Grid.Column="1" Classes="binding-value"
-                                                Content="{Binding KeyDescription}"
-                                                Command="{Binding #View.((vm:MainViewModel)DataContext)?.RecordControllerBindingCommand}"
-                                                CommandParameter="{Binding $self}" Tag="Keyboard" />
-                                        <Button Grid.Column="2" Classes="binding-value"
-                                                Content="{Binding ButtonDescription}"
-                                                Command="{Binding #View.((vm:MainViewModel)DataContext)?.RecordControllerBindingCommand}"
-                                                CommandParameter="{Binding $self}" Tag="Controller" />
+                                        <Label Grid.Column="0" Classes="binding" Content="{x:Static assets:Strings.KeyBindingsActionHeader}" />
+                                        <Label Grid.Column="1" Classes="binding-value"
+                                                Content="{x:Static assets:Strings.KeyBindingsKeyHeader}"/>
+                                        <Label Grid.Column="2" Classes="binding-value"
+                                                Content="{x:Static assets:Strings.KeyBindingsButtonHeader}" />
                                     </Grid>
-                                </DataTemplate>
-                            </HeaderedItemsControl.ItemTemplate>
-                        </HeaderedItemsControl>
-                        <Rectangle Grid.Row="1" Grid.Column="0" Classes="divider"  />
-                        <Grid Grid.Row="2" Grid.Column="0" ColumnDefinitions="Auto,Auto" HorizontalAlignment="Center" Margin="0 40" ColumnSpacing="30">
-                            <Button Grid.Row="0" Grid.Column="0" Classes="primary-button"
-                                    Content="{x:Static assets:Strings.ResetButton}" />
-                            <Button Grid.Row="0" Grid.Column="1" Classes="primary-button"
-                                    Command="{Binding OpenControllerSettingsMenuCommand}"
-                                    Content="{x:Static assets:Strings.DoneButton}" />
+                                </HeaderedItemsControl.Header>
+                                <HeaderedItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <Grid ColumnDefinitions="*,Auto,Auto" Classes="settingsgrid">
+                                            <Label Grid.Column="0" Classes="binding" Content="{Binding ActionDescription}" />
+                                            <Button Grid.Column="1" Classes="binding-value"
+                                                    Content="{Binding KeyDescription}"
+                                                    Command="{Binding #View.((vm:MainViewModel)DataContext)?.RecordControllerBindingCommand}"
+                                                    CommandParameter="{Binding $self}" Tag="Keyboard" />
+                                            <Button Grid.Column="2" Classes="binding-value"
+                                                    Content="{Binding ButtonDescription}"
+                                                    Command="{Binding #View.((vm:MainViewModel)DataContext)?.RecordControllerBindingCommand}"
+                                                    CommandParameter="{Binding $self}" Tag="Controller" />
+                                        </Grid>
+                                    </DataTemplate>
+                                </HeaderedItemsControl.ItemTemplate>
+                            </HeaderedItemsControl>
+                            <Rectangle Grid.Row="1" Grid.Column="0" Classes="divider"  />
+                            <Grid Grid.Row="2" Grid.Column="0" ColumnDefinitions="Auto,Auto" HorizontalAlignment="Center" Margin="0 40" ColumnSpacing="30">
+                                <Button Grid.Row="0" Grid.Column="0" Classes="primary-button"
+                                        Content="{x:Static assets:Strings.ResetButton}" />
+                                <Button Grid.Row="0" Grid.Column="1" Classes="primary-button"
+                                        Command="{Binding OpenControllerSettingsMenuCommand}"
+                                        Content="{x:Static assets:Strings.DoneButton}" />
+                            </Grid>
                         </Grid>
-                    </Grid>
+                    </ScrollViewer>
                 </Grid>
                 <Grid IsVisible="{Binding LegalMenuOpen}" Classes="submenucontainer" RowDefinitions="Auto,*,Auto"
                       VerticalAlignment="Stretch" HorizontalAlignment="Stretch">
@@ -301,14 +299,16 @@
                                 Content="{x:Static assets:Strings.SettingsBack}" />
                     </Grid>
                 </Grid>
-                <Grid IsVisible="{Binding FeedbackModalOpen}" Classes="submenucontainer"
-                      RowDefinitions="Auto,Auto" ColumnDefinitions="Auto,Auto,Auto"
-                      VerticalAlignment="Stretch" HorizontalAlignment="Stretch">
-                    <Button Grid.Row="0" Grid.Column="0" Classes="feedback" Content="👍" Command="{Binding PositiveFeedbackCommand}" CommandParameter="{Binding #FeedbackCommentBox}"/>
-                    <Button Grid.Row="0" Grid.Column="1" Classes="feedback" Content="👎" Command="{Binding NegativeFeedbackCommand}" CommandParameter="{Binding #FeedbackCommentBox}"/>
-                    <Button Grid.Row="0" Grid.Column="2" Classes="feedback" Content="❗" Command="{Binding ProblemFeedbackCommand}" CommandParameter="{Binding #FeedbackCommentBox}"/>
-                    <TextBox x:Name="FeedbackCommentBox" Grid.Row="1" Grid.Column="0" Grid.ColumnSpan="3" PlaceholderText="Comment Here"/>
-                </Grid>
+                <Viewbox Stretch="Uniform" StretchDirection="Both">
+                    <Grid IsVisible="{Binding FeedbackModalOpen}" Classes="submenucontainer"
+                          RowDefinitions="Auto,Auto" ColumnDefinitions="Auto,Auto,Auto"
+                          VerticalAlignment="Stretch" HorizontalAlignment="Stretch">
+                        <Button Grid.Row="0" Grid.Column="0" Classes="feedback" Content="👍" Command="{Binding PositiveFeedbackCommand}" CommandParameter="{Binding #FeedbackCommentBox}"/>
+                        <Button Grid.Row="0" Grid.Column="1" Classes="feedback" Content="👎" Command="{Binding NegativeFeedbackCommand}" CommandParameter="{Binding #FeedbackCommentBox}"/>
+                        <Button Grid.Row="0" Grid.Column="2" Classes="feedback" Content="❗" Command="{Binding ProblemFeedbackCommand}" CommandParameter="{Binding #FeedbackCommentBox}"/>
+                        <TextBox x:Name="FeedbackCommentBox" Grid.Row="1" Grid.Column="0" Grid.ColumnSpan="3" PlaceholderText="Comment Here" FontSize="20"/>
+                    </Grid>
+                </Viewbox>
             </Grid>
             <StackPanel Grid.Row="2" Grid.Column="0" Grid.ColumnSpan="2" MinHeight="{Binding BottomPadding}"/>
         </Grid>
