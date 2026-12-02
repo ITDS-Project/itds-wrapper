@@ -248,9 +248,8 @@
                 <Grid IsVisible="{Binding KeyBindingsSettingsMenuOpen}" Classes="submenucontainer" RowDefinitions="Auto,*,Auto,Auto"
                       VerticalAlignment="Stretch" HorizontalAlignment="Stretch">
                     <Label Grid.Row="0" Classes="header" Content="{x:Static assets:Strings.SettingsKeyBindingsHeader}" />
-                    <ScrollViewer Grid.Row="1">
-                        <Grid Margin="10 0 0 0" RowDefinitions="*,Auto,Auto" ColumnDefinitions="*"
-                          VerticalAlignment="Stretch" HorizontalAlignment="Stretch" Classes="settingsgrid">
+                    <ScrollViewer VerticalAlignment="Stretch" HorizontalAlignment="Stretch" Margin="10 0 0 0" Grid.Row="1">
+                        <Grid RowDefinitions="*,Auto,Auto" ColumnDefinitions="*" Classes="settingsgrid">
                             <HeaderedItemsControl Grid.Row="0" Grid.Column="0" VerticalAlignment="Stretch" HorizontalAlignment="Stretch"
                                           ItemsSource="{Binding InputBindings}">
                                 <HeaderedItemsControl.Header>
