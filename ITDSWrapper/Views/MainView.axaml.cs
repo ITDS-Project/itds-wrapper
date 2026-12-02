@@ -4,7 +4,6 @@ using Avalonia.Controls;
 using Avalonia.Controls.Platform;
 using Avalonia.Input;
 using Avalonia.Interactivity;
-using ITDSWrapper.Graphics;
 using ITDSWrapper.ViewModels;
 
 namespace ITDSWrapper.Views;

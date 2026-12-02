@@ -1,12 +1,9 @@
 using System;
 using System.Collections.Generic;
-using System.IO;
-using System.Runtime.InteropServices;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Markup.Xaml;
-using HanumanInstitute.LibMpv.Core;
 using ITDSWrapper.Accessibility;
 using ITDSWrapper.Audio;
 using ITDSWrapper.Core;
