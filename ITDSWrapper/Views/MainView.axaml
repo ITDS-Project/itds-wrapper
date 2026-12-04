@@ -254,9 +254,10 @@
                 <Grid IsVisible="{Binding KeyBindingsSettingsMenuOpen}" Classes="submenucontainer" RowDefinitions="Auto,*,Auto,Auto"
                       VerticalAlignment="Stretch" HorizontalAlignment="Stretch">
                     <Label Grid.Row="0" Classes="header" Content="{x:Static assets:Strings.SettingsKeyBindingsHeader}" />
-                    <ScrollViewer VerticalAlignment="Stretch" HorizontalAlignment="Stretch" Margin="10 0 0 0" Grid.Row="1">
-                        <Grid RowDefinitions="*,Auto,Auto" ColumnDefinitions="*" Classes="settingsgrid">
-                            <HeaderedItemsControl Grid.Row="0" Grid.Column="0" VerticalAlignment="Stretch" HorizontalAlignment="Stretch"
+                    <Grid VerticalAlignment="Stretch" HorizontalAlignment="Stretch" Margin="10 0 0 0" Grid.Row="1"
+                          RowDefinitions="*,Auto,Auto" ColumnDefinitions="*" Classes="settingsgrid">
+                        <ScrollViewer Grid.Row="0" Grid.Column="0" VerticalAlignment="Stretch" HorizontalAlignment="Stretch">
+                            <HeaderedItemsControl 
                                           ItemsSource="{Binding InputBindings}">
                                 <HeaderedItemsControl.Header>
                                     <Grid ColumnDefinitions="*,Auto,Auto" Classes="settingsgrid">
@@ -283,16 +284,16 @@
                                     </DataTemplate>
                                 </HeaderedItemsControl.ItemTemplate>
                             </HeaderedItemsControl>
-                            <Rectangle Grid.Row="1" Grid.Column="0" Classes="divider"  />
-                            <Grid Grid.Row="2" Grid.Column="0" ColumnDefinitions="Auto,Auto" HorizontalAlignment="Center" Margin="0 40" ColumnSpacing="30">
-                                <Button Grid.Row="0" Grid.Column="0" Classes="primary-button"
-                                        Content="{x:Static assets:Strings.ResetButton}" />
-                                <Button Grid.Row="0" Grid.Column="1" Classes="primary-button"
-                                        Command="{Binding OpenControllerSettingsMenuCommand}"
-                                        Content="{x:Static assets:Strings.DoneButton}" />
-                            </Grid>
+                        </ScrollViewer>
+                        <Rectangle Grid.Row="1" Grid.Column="0" Classes="divider"  />
+                        <Grid Grid.Row="2" Grid.Column="0" ColumnDefinitions="Auto,Auto" HorizontalAlignment="Center" Margin="0 40" ColumnSpacing="30">
+                            <Button Grid.Row="0" Grid.Column="0" Classes="primary-button"
+                                    Content="{x:Static assets:Strings.ResetButton}" />
+                            <Button Grid.Row="0" Grid.Column="1" Classes="primary-button"
+                                    Command="{Binding OpenControllerSettingsMenuCommand}"
+                                    Content="{x:Static assets:Strings.DoneButton}" />
                         </Grid>
-                    </ScrollViewer>
+                    </Grid>
                 </Grid>
                 <Grid IsVisible="{Binding LegalMenuOpen}" Classes="submenucontainer" RowDefinitions="Auto,*,Auto"
                       VerticalAlignment="Stretch" HorizontalAlignment="Stretch">

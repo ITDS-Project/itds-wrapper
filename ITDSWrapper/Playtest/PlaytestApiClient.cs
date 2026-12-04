@@ -9,10 +9,7 @@ using System.Reflection;
 using System.Runtime.InteropServices;
 using System.Threading;
 using System.Threading.Tasks;
-using DiscUtils.Fat;
-using DiscUtils.Streams;
 using ITDSWrapper.Core;
-using Libretro.NET;
 using SkiaSharp;
 
 namespace ITDSWrapper.Playtest;

@@ -20,12 +20,20 @@ public partial class AppDelegate : AvaloniaAppDelegate<App>
         return base.CustomizeAppBuilder(builder)
             .WithInterFont()
             .UseReactiveUI(b => b.Build())
+            .With(() => new iOSPlatformOptions
+            {
+                RenderingMode = [
+                    iOSRenderingMode.OpenGl,
+                    iOSRenderingMode.Metal,
+                ]
+            })
             .AfterSetup(b =>
             {
                 IosControllerInputDriver inputDriver = new();
                 ((App)b.Instance!).AudioBackend = new IosAudioDriver();
                 ((App)b.Instance).PauseDriver = new(useActivatableLifetime: true);
                 ((App)b.Instance).HapticsBackend = new IosHapticsBackend();
+                ((App)b.Instance).BorderLocator = new IosBorderLocator();
                 ((App)b.Instance).InputDrivers = [inputDriver];
                 ((App)b.Instance).Updater = new IosUpdater(inputDriver);
                 ((App)b.Instance).ScreenReader = new AvFoundationScreenReader(

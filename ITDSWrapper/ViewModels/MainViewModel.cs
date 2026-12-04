@@ -19,7 +19,6 @@ using Avalonia.Platform.Storage;
 using Avalonia.Threading;
 using DynamicData;
 using HanumanInstitute.LibMpv;
-using HanumanInstitute.LibMpv.Avalonia;
 using ITDSWrapper.Assets;
 using ITDSWrapper.Audio;
 using ITDSWrapper.Core;
@@ -1615,9 +1614,6 @@ public partial class MainViewModel : ViewModelBase
                     StartButton = new("START", button, 65, 40, _hapticsBackend, WrapperSettings);
                     break;
                 case RetroBindings.RETRO_DEVICE_ID_JOYPAD_SELECT:
-                    SelectButton = new("SELECT", button, 65, 40, _hapticsBackend, WrapperSettings);
-                    break;
-                case RetroBindings.RETRO_DEVICE_ID_JOYPAD_R2:
                     button.SpecialAction = ToggleMenuOverlay;
                     MenuButton = new("MENU", button, 65, 40, _hapticsBackend, WrapperSettings);
                     break;
