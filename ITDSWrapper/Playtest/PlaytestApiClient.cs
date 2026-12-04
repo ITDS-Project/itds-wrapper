@@ -11,6 +11,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using DiscUtils.Fat;
 using DiscUtils.Streams;
+using ITDSWrapper.Core;
 using Libretro.NET;
 using SkiaSharp;
 
@@ -143,37 +144,12 @@ public class PlaytestApiClient
         return false;
     }
 
-    private const string SaveFileName = "itds-demo.sav";
-    public async Task<bool> TrySendSavefileAsync(string saveDir, string feedbackId)
+    
+    public async Task<bool> TrySendSavefileAsync(string feedbackId)
     {
-        // Code borrowed from SteamworksHelper
-        // MIT Licensed
-        string sdCardPath = Path.Combine(saveDir, "melonDS DS", "dldi_sd_card.bin");
-        if (OperatingSystem.IsWindows())
-        {
-            string sdCardCopyPath = Path.Combine(saveDir, "melonDS DS", "dldi_sd_card_copy.bin");
-            Thread.Sleep(500); // Sleep for just a sec before copying the SD card to get write updates
-            File.Copy(sdCardPath, sdCardCopyPath, true);
-            sdCardPath = sdCardCopyPath;
-        }
-
-        byte[] sdCardBytes = await File.ReadAllBytesAsync(sdCardPath);
-        using MemoryStream sdCardStream = new(sdCardBytes[0x7E00..]);
-        using FatFileSystem sdCardFat = new(sdCardStream, Ownership.None);
-        if (!sdCardFat.FileExists(SaveFileName))
-        {
+        byte[]? savFile = SaveFileManager.GetSaveFile();
+        if (savFile is null)
             return false;
-        }
-
-        await using SparseStream savStream = sdCardFat.OpenFile(SaveFileName, FileMode.Open);
-        byte[] savFile = new byte[savStream.Length];
-        savStream.ReadExactly(savFile);
-        
-        if (OperatingSystem.IsWindows())
-        {
-            File.Delete(sdCardPath);
-        }
-        // End borrowed segment
         
         for (int attempt = 0; attempt < 5; attempt++)
         {

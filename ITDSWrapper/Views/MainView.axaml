@@ -130,6 +130,12 @@
                                 Command="{Binding OpenFeedbackCommand}"
                                 Content="{x:Static assets:Strings.SettingsFeedback}" />
                         <Button Classes="menuitem"
+                                Command="{Binding ExportSaveCommand}"
+                                Content="{x:Static assets:Strings.SettingsExportSave}" />
+                        <Button Classes="menuitem"
+                                Command="{Binding ImportSaveCommand}"
+                                Content="{x:Static assets:Strings.SettingsImportSave}" />
+                        <Button Classes="menuitem"
                                 Command="{Binding OpenDiscordUrlCommand}"
                                 Content="{x:Static assets:Strings.SettingsDiscord}" />
                         <Button Classes="menuitem" x:Name="LastMenuItem"
