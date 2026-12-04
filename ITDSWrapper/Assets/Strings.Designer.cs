@@ -481,6 +481,15 @@ namespace ITDSWrapper.Assets {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Export Save.
+        /// </summary>
+        public static string SettingsExportSave {
+            get {
+                return ResourceManager.GetString("SettingsExportSave", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Feedback.
         /// </summary>
         public static string SettingsFeedback {
@@ -513,6 +522,15 @@ namespace ITDSWrapper.Assets {
         public static string SettingsGraphicsBackend {
             get {
                 return ResourceManager.GetString("SettingsGraphicsBackend", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Import Save.
+        /// </summary>
+        public static string SettingsImportSave {
+            get {
+                return ResourceManager.GetString("SettingsImportSave", resourceCulture);
             }
         }
         

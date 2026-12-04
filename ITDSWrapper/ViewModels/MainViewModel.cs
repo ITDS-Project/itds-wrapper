@@ -15,10 +15,10 @@ using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Input;
 using Avalonia.Media;
 using Avalonia.Platform;
+using Avalonia.Platform.Storage;
 using Avalonia.Threading;
 using DynamicData;
 using HanumanInstitute.LibMpv;
-using HanumanInstitute.LibMpv.Avalonia;
 using ITDSWrapper.Assets;
 using ITDSWrapper.Audio;
 using ITDSWrapper.Core;
@@ -370,6 +370,8 @@ public partial class MainViewModel : ViewModelBase
     public ICommand OpenFeedbackCommand { get; }
     public ICommand OpenLegalMenuCommand { get; }
     public ICommand OpenKeyBindingsCommand { get; }
+    public ICommand ExportSaveCommand { get; }
+    public ICommand ImportSaveCommand { get; }
     public ICommand OpenDiscordUrlCommand { get; }
     public ICommand QuitToDesktopCommand { get; }
 
@@ -550,6 +552,8 @@ public partial class MainViewModel : ViewModelBase
         OpenFeedbackCommand = ReactiveCommand.Create(OpenFeedback);
         OpenLegalMenuCommand = ReactiveCommand.Create(OpenLegal);
         OpenKeyBindingsCommand = ReactiveCommand.Create(OpenKeyBindingsSettings);
+        ExportSaveCommand = ReactiveCommand.CreateFromTask(ExportSave);
+        ImportSaveCommand = ReactiveCommand.CreateFromTask(ImportSave);
         OpenDiscordUrlCommand = ReactiveCommand.Create(() => OpenUrl("https://discord.com"));
         QuitToDesktopCommand = ReactiveCommand.Create(CloseApplication);
 
@@ -645,9 +649,11 @@ public partial class MainViewModel : ViewModelBase
                 controllerBindings.Add(controllerBind.Key, controllerBind.Value);
             }
 
-            controllerBrand ??= driver.GetControllerBrand() != ControllerBrand.NONE ? driver.GetControllerBrand() : controllerBrand;
+            controllerBrand ??= driver.GetControllerBrand() != ControllerBrand.NONE
+                ? driver.GetControllerBrand()
+                : controllerBrand;
         }
-        
+
         foreach (uint inputKey in _inputDrivers[CurrentInputDriver].GetInputKeys())
         {
             InputBindings.Add(new()
@@ -680,6 +686,42 @@ public partial class MainViewModel : ViewModelBase
         FeedbackModalOpen = true;
         SystemSettingsMenuOpen = ControllerSettingsMenuOpen = KeyBindingsSettingsMenuOpen = LegalMenuOpen = false;
         ShowSidebar = false;
+    }
+
+    private async Task ExportSave()
+    {
+        byte[]? saveFile = SaveFileManager.GetSaveFile();
+        if (saveFile is null)
+            return;
+
+        IStorageFile? file = await TopLevel.GetTopLevel(Top)!.StorageProvider.SaveFilePickerAsync(new()
+        {
+            Title = Strings.SettingsExportSave,
+            FileTypeChoices = [new("Dream Spring Save") { Patterns = ["*.sav"] }],
+        });
+        if (file is not null)
+        {
+            await using Stream stream = await file.OpenWriteAsync();
+            stream.Write(saveFile);
+        }
+    }
+
+    private async Task ImportSave()
+    {
+        IStorageFile? file = (await TopLevel.GetTopLevel(Top)!.StorageProvider.OpenFilePickerAsync(new()
+        {
+            Title = Strings.SettingsExportSave,
+            AllowMultiple = false,
+            FileTypeFilter = [new("Dream Spring Save") { Patterns = ["*.sav"] }],
+        })).FirstOrDefault();
+
+        if (file is not null)
+        {
+            await using Stream stream = await file.OpenReadAsync();
+            byte[] saveFile = new byte[stream.Length];
+            await stream.ReadExactlyAsync(saveFile);
+            SaveFileManager.SetSaveFile(saveFile);
+        }
     }
 
     private void OpenLegal()
@@ -924,6 +966,7 @@ public partial class MainViewModel : ViewModelBase
             else
                 CurrentAudioDeviceIdx--;
         }
+
         _audioBackend.SelectDevice(CurrentAudioDevice!);
     }
 
@@ -957,10 +1000,10 @@ public partial class MainViewModel : ViewModelBase
                 newBinding = await driver.RecordInput(binding);
             }
         }
-        
+
         _menuBButtonTimer.Stop();
         _menuBButtonDisabled = false;
-        
+
         if (newBinding is PhysicalKey newKey)
         {
             binding.KeyboardKey = newKey;
@@ -969,7 +1012,7 @@ public partial class MainViewModel : ViewModelBase
         {
             binding.ControllerButton = newButton;
         }
-        
+
         Dispatcher.UIThread.Invoke(() =>
         {
             button.Background = oldBg;
@@ -980,6 +1023,7 @@ public partial class MainViewModel : ViewModelBase
         {
             WrapperSettings.KeyBindings = defaultDriver.GetKeyBindings();
         }
+
         if (_inputDrivers.FirstOrDefault(d => d is not DefaultInputDriver) is { } controllerDriver)
         {
             WrapperSettings.ControllerBindings = controllerDriver.GetControllerBindings();
@@ -1235,7 +1279,8 @@ public partial class MainViewModel : ViewModelBase
                         _menuInputTimer.Stop();
                         _menuInputTimer.Start();
                     }
-                    else if (!_menuBButtonDisabled && _inputDrivers[CurrentInputDriver].QueryInput(RetroBindings.RETRO_DEVICE_ID_JOYPAD_B))
+                    else if (!_menuBButtonDisabled && _inputDrivers[CurrentInputDriver]
+                                 .QueryInput(RetroBindings.RETRO_DEVICE_ID_JOYPAD_B))
                     {
                         _acceptingMenuInput = false;
                         _menuInputTimer.Stop();
@@ -1417,7 +1462,7 @@ public partial class MainViewModel : ViewModelBase
     {
         if (!WrapperSettings.BordersEnabled)
             return;
-        
+
         if (_borders[_currentBorderIdx] == "BLACK_BG")
         {
             BorderMpvContexts[_currentBorderIdx].Stop().Invoke();
@@ -1444,7 +1489,7 @@ public partial class MainViewModel : ViewModelBase
     {
         if (!WrapperSettings.BordersEnabled)
             return;
-        
+
         if (_borders[_nextBorderIdx] == "BLACK_BG")
         {
             BorderMpvContexts[_nextBorderIdx].Stop().Invoke();
@@ -1453,7 +1498,7 @@ public partial class MainViewModel : ViewModelBase
         {
             SetBorder(_nextBorderIdx);
         }
-        
+
         _borderFadeTimer.Start();
     }
 
@@ -1496,7 +1541,7 @@ public partial class MainViewModel : ViewModelBase
             },
         };
         BorderQuality = IsMobile && BorderQuality == BorderQuality.Q1440 ? BorderQuality.Q1080 : BorderQuality;
-        
+
         string video = _borderLocator!.GetBorderPath(_borders[idx], BorderQuality);
         if (!File.Exists(video))
         {
@@ -1594,8 +1639,8 @@ public partial class MainViewModel : ViewModelBase
                     new((int)CurrentFrame.Size.Width, (int)CurrentFrame.Size.Height, SKColorType.Bgra8888,
                         SKAlphaType.Opaque), CurrentFrame.Frame)), feedback.Id);
         }
-        _logInterpreter?.PlaytestApiClient.TrySendSavefileAsync(
-            Path.GetFullPath(RetroWrapper.GetDirectoryForPlatform("saves")), feedback.Id);
+
+        _logInterpreter?.PlaytestApiClient.TrySendSavefileAsync(feedback.Id);
 
         commentBox.Clear();
         ToggleMenuOverlay();
