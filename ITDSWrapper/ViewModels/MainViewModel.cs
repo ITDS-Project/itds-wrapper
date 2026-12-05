@@ -365,7 +365,7 @@ public partial class MainViewModel : ViewModelBase
     private bool _acceptingMenuInput = true;
 
     public ICommand CloseMenuOverlayCommand { get; }
-    public ICommand OpenDisplaySettingsMenuCommand { get; }
+    public ICommand OpenSystemSettingsMenuCommand { get; }
     public ICommand OpenControllerSettingsMenuCommand { get; }
     public ICommand OpenFeedbackCommand { get; }
     public ICommand OpenLegalMenuCommand { get; }
@@ -547,7 +547,7 @@ public partial class MainViewModel : ViewModelBase
         }
 
         CloseMenuOverlayCommand = ReactiveCommand.Create(ToggleMenuOverlay);
-        OpenDisplaySettingsMenuCommand = ReactiveCommand.Create(OpenSystemSettings);
+        OpenSystemSettingsMenuCommand = ReactiveCommand.Create(OpenSystemSettings);
         OpenControllerSettingsMenuCommand = ReactiveCommand.Create(OpenControllerSettings);
         OpenFeedbackCommand = ReactiveCommand.Create(OpenFeedback);
         OpenLegalMenuCommand = ReactiveCommand.Create(OpenLegal);

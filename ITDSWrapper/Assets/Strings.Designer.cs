@@ -544,7 +544,7 @@ namespace ITDSWrapper.Assets {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Legal.
+        ///   Looks up a localized string similar to Legal Notices.
         /// </summary>
         public static string SettingsLegal {
             get {

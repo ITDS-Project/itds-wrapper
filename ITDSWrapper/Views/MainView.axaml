@@ -118,14 +118,11 @@
                                 Content="{x:Static assets:Strings.SettingsBackToGame}"
                                 XYFocus.Up="{Binding #LastMenuItem}" />
                         <Button Classes="menuitem"
-                                Command="{Binding OpenDisplaySettingsMenuCommand}"
+                                Command="{Binding OpenSystemSettingsMenuCommand}"
                                 Content="{x:Static assets:Strings.SystemSettings}" />
                         <Button Classes="menuitem"
                                 Command="{Binding OpenControllerSettingsMenuCommand}"
                                 Content="{x:Static assets:Strings.SettingsController}" />
-                        <Button Classes="menuitem"
-                                Command="{Binding OpenLegalMenuCommand}"
-                                Content="{x:Static assets:Strings.SettingsLegal}" />
                         <Button Classes="menuitem"
                                 Command="{Binding OpenFeedbackCommand}"
                                 Content="{x:Static assets:Strings.SettingsFeedback}" />
@@ -135,9 +132,9 @@
                         <Button Classes="menuitem"
                                 Command="{Binding ImportSaveCommand}"
                                 Content="{x:Static assets:Strings.SettingsImportSave}" />
-                        <Button Classes="menuitem"
-                                Command="{Binding OpenDiscordUrlCommand}"
-                                Content="{x:Static assets:Strings.SettingsDiscord}" />
+                        <!-- <Button Classes="menuitem" -->
+                        <!--         Command="{Binding OpenDiscordUrlCommand}" -->
+                        <!--         Content="{x:Static assets:Strings.SettingsDiscord}" /> -->
                         <Button Classes="menuitem" x:Name="LastMenuItem"
                                 Command="{Binding QuitToDesktopCommand}"
                                 IsVisible="{Binding !IsMobile}"
@@ -160,7 +157,7 @@
                 <Grid IsVisible="{Binding SystemSettingsMenuOpen}" Classes="submenucontainer" RowDefinitions="Auto,*,Auto,Auto"
                       RowSpacing="5" ColumnSpacing="3" VerticalAlignment="Stretch" HorizontalAlignment="Stretch">
                     <Label Grid.Row="0" Classes="header" Content="{x:Static assets:Strings.SettingsSystemHeader}" />
-                    <Grid Grid.Row="1" RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto" ColumnDefinitions="*,Auto,Auto,Auto,Auto"
+                    <Grid Grid.Row="1" RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto,Auto" ColumnDefinitions="*,Auto,Auto,Auto,Auto"
                           VerticalAlignment="Stretch" HorizontalAlignment="Stretch" Classes="settingsgrid">
                         <Label Grid.Row="0" Grid.Column="0" Classes="setting" Content="{x:Static assets:Strings.WindowStateSettingsLabel}" IsVisible="{Binding !IsMobile}"/>
                         <Button Grid.Row="0" Grid.Column="1" Classes="setting-button" Content="◁" Command="{Binding ChangeWindowingSettingsCommand}"
@@ -213,10 +210,20 @@
                         <Button Grid.Row="6" Grid.Column="1" Classes="setting-button" Content="◁" Command="{Binding ChangeScreenReaderSettingsCommand}"/>
                         <Label Grid.Row="6" Grid.Column="2" Classes="setting-value" Content="{Binding ScreenReaderSettingDesc}"/>
                         <Button Grid.Row="6" Grid.Column="3" Classes="setting-button" Content="▷" Command="{Binding ChangeScreenReaderSettingsCommand}"/>
-                        
-                        <Button Grid.Row="7" Grid.Column="0" Grid.ColumnSpan="4" Classes="menuitem"  IsVisible="{Binding IsMobile}"
+                    </Grid>
+                    <Rectangle Grid.Row="2" Grid.Column="0" Classes="divider"  />
+                    <Grid Grid.Row="3" IsVisible="{Binding IsMobile}" Grid.Column="0" ColumnDefinitions="Auto,Auto" HorizontalAlignment="Center" Margin="0 40" ColumnSpacing="30">
+                        <Button Grid.Row="0" Classes="primary-button"
+                                Command="{Binding OpenLegalMenuCommand}"
+                                Content="{x:Static assets:Strings.SettingsLegal}" />
+                        <Button Grid.Row="0" Grid.Column="1" Classes="primary-button"
                                 Command="{Binding SettingsBackCommand}"
                                 Content="{x:Static assets:Strings.SettingsBack}" />
+                    </Grid>
+                    <Grid Grid.Row="3" IsVisible="{Binding !IsMobile}"  Grid.Column="0" ColumnDefinitions="*" HorizontalAlignment="Center" Margin="0 40">
+                        <Button Grid.Row="0" Classes="primary-button"
+                                Command="{Binding OpenLegalMenuCommand}"
+                                Content="{x:Static assets:Strings.SettingsLegal}" />
                     </Grid>
                 </Grid>
                 <Grid IsVisible="{Binding ControllerSettingsMenuOpen}" Classes="submenucontainer" RowDefinitions="Auto,*"
@@ -285,23 +292,26 @@
                                 </HeaderedItemsControl.ItemTemplate>
                             </HeaderedItemsControl>
                         </ScrollViewer>
-                        <Rectangle Grid.Row="1" Grid.Column="0" Classes="divider"  />
-                        <Grid Grid.Row="2" Grid.Column="0" ColumnDefinitions="Auto,Auto" HorizontalAlignment="Center" Margin="0 40" ColumnSpacing="30">
-                            <Button Grid.Row="0" Grid.Column="0" Classes="primary-button"
-                                    Content="{x:Static assets:Strings.ResetButton}" />
-                            <Button Grid.Row="0" Grid.Column="1" Classes="primary-button"
-                                    Command="{Binding OpenControllerSettingsMenuCommand}"
-                                    Content="{x:Static assets:Strings.DoneButton}" />
-                        </Grid>
+                    </Grid>
+                    <Rectangle Grid.Row="2" Grid.Column="0" Classes="divider"  />
+                    <Grid Grid.Row="3" Grid.Column="0" ColumnDefinitions="Auto,Auto" HorizontalAlignment="Center" Margin="0 40" ColumnSpacing="30">
+                        <Button Grid.Row="0" Grid.Column="0" Classes="primary-button"
+                                Content="{x:Static assets:Strings.ResetButton}" />
+                        <Button Grid.Row="0" Grid.Column="1" Classes="primary-button"
+                                Command="{Binding OpenControllerSettingsMenuCommand}"
+                                Content="{x:Static assets:Strings.DoneButton}" />
                     </Grid>
                 </Grid>
-                <Grid IsVisible="{Binding LegalMenuOpen}" Classes="submenucontainer" RowDefinitions="Auto,*,Auto"
+                <Grid IsVisible="{Binding LegalMenuOpen}" Classes="submenucontainer" RowDefinitions="Auto,*,Auto,Auto"
                       VerticalAlignment="Stretch" HorizontalAlignment="Stretch">
                     <Label Grid.Row="0" Classes="header" Content="{x:Static assets:Strings.SettingsLegal}" />
                     <Grid Grid.Row="1" RowDefinitions="Auto" ColumnDefinitions="Auto,Auto,Auto,Auto"
                           VerticalAlignment="Stretch" HorizontalAlignment="Stretch">
-                        <Button Grid.Row="0" Grid.Column="0" Grid.ColumnSpan="4" Classes="menuitem"  IsVisible="{Binding IsMobile}"
-                                Command="{Binding SettingsBackCommand}"
+                    </Grid>
+                    <Rectangle Grid.Row="2" Grid.Column="0" Classes="divider"  />
+                    <Grid Grid.Row="3" Grid.Column="0" ColumnDefinitions="Auto,Auto" HorizontalAlignment="Center" Margin="0 40" ColumnSpacing="30">
+                        <Button Grid.Row="0" Grid.Column="1" Classes="primary-button"
+                                Command="{Binding OpenSystemSettingsMenuCommand}"
                                 Content="{x:Static assets:Strings.SettingsBack}" />
                     </Grid>
                 </Grid>
