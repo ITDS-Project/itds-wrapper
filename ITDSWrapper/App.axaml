@@ -213,7 +213,7 @@
                         <Setter Property="RenderTransform" Value="scale(0.98)" />
                     </Style>
                     
-                    <Style Selector="Grid.settingsgrid > Rectangle.divider">
+                    <Style Selector="Rectangle.divider">
                         <Setter Property="Height" Value="1" />
                         <Setter Property="VerticalAlignment" Value="Bottom" />
                         <Setter Property="HorizontalAlignment" Value="Stretch" />
