@@ -399,7 +399,7 @@ jobs:
 
   upload-to-steam:
     runs-on: ubuntu-latest
-    needs: build-steam-wrappers
+    needs: [build-steam-wrappers, build-macos-wrapper]
     steps:
     - name: 'Checkout repository'
       uses: actions/checkout@v5
