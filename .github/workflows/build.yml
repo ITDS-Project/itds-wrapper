@@ -292,6 +292,14 @@ jobs:
         # Using sccache on Windows due to https://github.com/hendrikmuhs/ccache-action/issues/112
         verbose: 2
         evict-old-files: job
+    
+    - name: 'Build melonDS DS'
+      run: |
+        pushd melondsds
+        cmake -B build -Wno-deprecated -DCMAKE_BUILD_TYPE="Release" ${{ matrix.platform.cmake_flags }}
+        cmake --build build
+        popd
+        cp melondsds/${{ matrix.platform.melondsds_src }} ${{ matrix.platform.melondsds_dst }}
 
     - name: Restore & Publish Wrapper
       run: |
