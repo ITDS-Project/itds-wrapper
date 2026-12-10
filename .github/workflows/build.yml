@@ -370,8 +370,8 @@ jobs:
 
     - name: Restore & Publish Wrapper
       run: |
-        dotnet restore ITDSWrapper.Desktop/ITDSWrapper.Desktop.csproj -p:RuntimeIdentifiers=osx-x64;osx-arm64
-        dotnet publish ITDSWrapper.Desktop/ITDSWrapper.Desktop.csproj -c Release -f net10.0-macos --self-contained -p:DebugType=None -p:DebugSymbols=false
+        dotnet restore ITDSWrapper.Desktop/ITDSWrapper.Desktop.csproj
+        dotnet publish ITDSWrapper.Desktop/ITDSWrapper.Desktop.csproj -c Release -f net10.0-macos -p:DebugType=None -p:DebugSymbols=false
       shell: pwsh
       env:
         PLAYTEST_API_TOKEN: ${{ secrets.PLAYTEST_API_TOKEN }}
@@ -382,6 +382,7 @@ jobs:
         mv helper-x64/SteamworksHelper "ITDSWrapper.Desktop/bin/Release/net10.0-macos/ITDSWrapper.Desktop.app/Contents/MacOS/SteamworksHelper-x64"
         mv helper-arm64/SteamworksHelper "ITDSWrapper.Desktop/bin/Release/net10.0-macos/ITDSWrapper.Desktop.app/Contents/MacOS/SteamworksHelper-arm64"
         mv helper-arm64/libsteam_api.dylib "ITDSWrapper.Desktop/bin/Release/net10.0-macos/ITDSWrapper.Desktop.app/Contents/MacOS/"
+        cp ITDSWrapper.Desktop/macos/ITDSWrapper ITDSWRapper.Desktop/bin/Release/net10.0-macos/ITDSWrapper.Desktop.app/Contents/MacOS/ITDSWrapper
         mv ITDSWrapper.Desktop/bin/Release/net10.0-macos/ITDSWrapper.Desktop.app "./Into the Dream Spring.app"
       shell: pwsh
     - name: Zip wrapper
