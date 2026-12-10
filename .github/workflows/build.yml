@@ -378,7 +378,6 @@ jobs:
 
     - name: Restore & Publish Wrapper
       run: |
-        dotnet restore ITDSWrapper.Desktop/ITDSWrapper.Desktop.csproj
         dotnet publish ITDSWrapper.Desktop/ITDSWrapper.Desktop.csproj -c Release -f net10.0-macos -p:DebugType=None -p:DebugSymbols=false
       shell: pwsh
       env:
