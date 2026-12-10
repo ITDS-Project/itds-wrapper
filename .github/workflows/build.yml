@@ -378,7 +378,7 @@ jobs:
 
     - name: Restore & Publish Wrapper
       run: |
-        dotnet publish ITDSWrapper.Desktop/ITDSWrapper.Desktop.csproj -c Release -f net10.0-macos -p:DebugType=None -p:DebugSymbols=false
+        dotnet publish ITDSWrapper.Desktop/ITDSWrapper.Desktop.csproj -c Release -f net10.0-macos '-p:RuntimeIdentifiers="osx-x64;osx-arm64"' -p:DebugType=None -p:DebugSymbols=false
       shell: pwsh
       env:
         PLAYTEST_API_TOKEN: ${{ secrets.PLAYTEST_API_TOKEN }}
