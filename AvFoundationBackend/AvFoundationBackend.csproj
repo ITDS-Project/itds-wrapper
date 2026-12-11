@@ -1,9 +1,9 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
 
     <PropertyGroup>
-        <TargetFramework Condition="'$(RuntimeIdentifier)' == 'osx-x64' Or '$(RuntimeIdentifier)' == 'osx-arm64'">net10.0-macos</TargetFramework>
+        <TargetFramework Condition="'$(RuntimeIdentifier)' == 'osx-x64' Or '$(RuntimeIdentifier)' == 'osx-arm64' Or '$(RuntimeIdentifiers)' != ''">net10.0-macos</TargetFramework>
         <TargetFramework Condition="'$(RuntimeIdentifier)' == 'ios-arm64' Or '$(RuntimeIdentifier)' == 'iossimulator-arm64'">net10.0-ios</TargetFramework>
-        <TargetFrameworks Condition="'$(RuntimeIdentifier)' == ''">net10.0-macos;net10.0-ios</TargetFrameworks>
+        <TargetFrameworks Condition="'$(RuntimeIdentifier)' == '' And '$(RuntimeIdentifiers)' == ''">net10.0-macos;net10.0-ios</TargetFrameworks>
         <TargetPlatformVersion>26.0</TargetPlatformVersion>
         <Nullable>enable</Nullable>
         <AllowUnsafeBlocks>true</AllowUnsafeBlocks>

@@ -697,7 +697,7 @@ public partial class MainViewModel : ViewModelBase
         IStorageFile? file = await TopLevel.GetTopLevel(Top)!.StorageProvider.SaveFilePickerAsync(new()
         {
             Title = Strings.SettingsExportSave,
-            FileTypeChoices = [new("Dream Spring Save") { Patterns = ["*.sav"] }],
+            FileTypeChoices = [new(Strings.ITDSSaveFile) { Patterns = ["*.sav"] }],
         });
         if (file is not null)
         {
@@ -712,7 +712,7 @@ public partial class MainViewModel : ViewModelBase
         {
             Title = Strings.SettingsExportSave,
             AllowMultiple = false,
-            FileTypeFilter = [new("Dream Spring Save") { Patterns = ["*.sav"] }],
+            FileTypeFilter = [new(Strings.ITDSSaveFile) { Patterns = ["*.sav"] }],
         })).FirstOrDefault();
 
         if (file is not null)
@@ -720,7 +720,13 @@ public partial class MainViewModel : ViewModelBase
             await using Stream stream = await file.OpenReadAsync();
             byte[] saveFile = new byte[stream.Length];
             await stream.ReadExactlyAsync(saveFile);
-            SaveFileManager.SetSaveFile(saveFile);
+            Wrapper.Unload();
+            await SaveFileManager.SetSaveFile(saveFile);
+            Wrapper.LoadCore();
+            await using Stream ndsStream = Assembly.GetExecutingAssembly().GetManifestResourceStream("ITDSWrapper.itds.nds")!;
+            byte[] data = new byte[ndsStream.Length];
+            ndsStream.ReadExactly(data);
+            Wrapper.LoadGame(data);
         }
     }
 

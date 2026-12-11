@@ -227,28 +227,6 @@ jobs:
             shell: 'bash'
             artifact: 'publish'
             steamworks_target: 'publish'
-          - image: 'xcode-27'
-            name: 'Build macOS (Intel x64) wrapper'
-            tfm: net10.0-macos
-            rid: 'osx-x64'
-            single_file: false
-            melondsds_src: build/src/libretro/melondsds_libretro.dylib
-            melondsds_dst: ITDSWrapper.Desktop/melondsds_libretro.dylib
-            cmake_flags: '-DCMAKE_OSX_ARCHITECTURES:STRING="x86_64" -DCMAKE_OSX_DEPLOYMENT_TARGET=13.0 -DENABLE_OGLRENDERER=OFF -DCMAKE_APPLE_SILICON_PROCESSOR="x86_64" -DBUILD_AS_SHARED_LIBRARY=ON'
-            shell: 'bash'
-            artifact: 'ITDSWrapper.Desktop.app'
-            steamworks_target: 'ITDSWrapper.Desktop.app/Contents/MacOS'
-          - image: 'xcode-27'
-            name: 'Build macOS (Apple Silicon ARM64) wrapper'
-            tfm: net10.0-macos
-            rid: 'osx-arm64'
-            single_file: false
-            melondsds_src: build/src/libretro/melondsds_libretro.dylib
-            melondsds_dst: ITDSWrapper.Desktop/melondsds_libretro.dylib
-            cmake_flags: '-DCMAKE_OSX_ARCHITECTURES:STRING="arm64" -DCMAKE_OSX_DEPLOYMENT_TARGET=13.0 -DENABLE_OGLRENDERER=OFF -DCMAKE_APPLE_SILICON_PROCESSOR="arm64" -DENABLE_JIT=OFF -DBUILD_AS_SHARED_LIBRARY=ON'
-            shell: 'bash'
-            artifact: 'ITDSWrapper.Desktop.app'
-            steamworks_target: 'ITDSWrapper.Desktop.app/Contents/MacOS'
           - image: 'windows-latest'
             name: 'Build Windows wrapper'
             tfm: net10.0
@@ -298,10 +276,6 @@ jobs:
       with:
         packages: ccache cmake libepoxy-dev libopengl0 libopengl-dev ninja-build p7zip-full x11-xserver-utils xdg-utils xvfb
         version: 1.2
-    - name: Install Dependencies (macOS)
-      if: ${{ matrix.platform.image == 'xcode-27' }}
-      shell: bash
-      run: brew install pkg-config cmake ninja ccache
     - name: Install MSYS2 Dependencies (Windows)
       uses: msys2/setup-msys2@v2
       if: ${{ matrix.platform.image == 'windows-latest' }}
@@ -318,7 +292,7 @@ jobs:
         # Using sccache on Windows due to https://github.com/hendrikmuhs/ccache-action/issues/112
         verbose: 2
         evict-old-files: job
-
+    
     - name: 'Build melonDS DS'
       run: |
         pushd melondsds
@@ -327,14 +301,6 @@ jobs:
         popd
         cp melondsds/${{ matrix.platform.melondsds_src }} ${{ matrix.platform.melondsds_dst }}
 
-    - name: Install macOS Workload
-      run: dotnet workload install macos
-      if: ${{ matrix.platform.tfm == 'net10.0-macos' }}
-    - name: Set Xcode version
-      uses: maxim-lobanov/setup-xcode@v1
-      with:
-        xcode-version: 'latest'
-      if: ${{ matrix.platform.tfm == 'net10.0-macos' }}
     - name: Restore & Publish Wrapper
       run: |
         dotnet restore ITDSWrapper.Desktop/ITDSWrapper.Desktop.csproj -p:RuntimeIdentifier=${{ matrix.platform.rid }}
@@ -361,9 +327,86 @@ jobs:
         AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_KEY }}
         S3_ENDPOINT_URL: "https://${{ secrets.R2_ACCOUNT_ID }}.r2.cloudflarestorage.com"
 
+  build-macos-wrapper:
+    runs-on: xcode-27
+    name: Build macOS Wrapper
+    steps:
+    - name: 'Checkout repository'
+      uses: actions/checkout@v5
+    - name: Setup .NET
+      uses: actions/setup-dotnet@v5.0.0
+      with:
+        dotnet-version: '10.0.x'
+    - name: Set-up s5cmd
+      uses: ITDS-Project/action-setup-s5cmd@windows-and-noflaky
+      with:
+        version: v2.3.0
+    - name: 'Download ROM'
+      run: s5cmd cp s3://into-the-dream-spring-builds/${{ inputs.rom_file }} ./itds.nds
+      shell: pwsh
+      env:
+        AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY }}
+        AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_KEY }}
+        S3_ENDPOINT_URL: "https://${{ secrets.R2_ACCOUNT_ID }}.r2.cloudflarestorage.com"
+    - name: Install Dependencies
+      shell: bash
+      run: brew install pkg-config cmake ninja ccache
+
+    - name: 'Checkout melonDS DS'
+      uses: actions/checkout@v5
+      with:
+        repository: ITDS-Project/melonds-ds
+        ref: use-my-fork
+        path: melondsds
+        clean: false
+    - name: 'Build melonDS DS'
+      run: |
+        pushd melondsds
+        cmake -B build-x64 -Wno-deprecated -DCMAKE_BUILD_TYPE="Release" -DCMAKE_OSX_ARCHITECTURES:STRING="x86_64" -DCMAKE_OSX_DEPLOYMENT_TARGET=13.0 -DENABLE_OGLRENDERER=OFF -DCMAKE_APPLE_SILICON_PROCESSOR="x86_64" -DBUILD_AS_SHARED_LIBRARY=ON
+        cmake --build build-x64
+        cmake -B build-arm64 -Wno-deprecated -DCMAKE_BUILD_TYPE="Release" -DCMAKE_OSX_ARCHITECTURES:STRING="arm64" -DCMAKE_OSX_DEPLOYMENT_TARGET=13.0 -DENABLE_OGLRENDERER=OFF -DCMAKE_APPLE_SILICON_PROCESSOR="arm64" -DENABLE_JIT=OFF -DBUILD_AS_SHARED_LIBRARY=ON
+        cmake --build build-arm64
+        popd
+        lipo -create melondsds/build-x64/src/libretro/melondsds_libretro.dylib melondsds/build-arm64/src/libretro/melondsds_libretro.dylib -output ITDSWrapper.Desktop/melondsds_libretro.dylib
+
+    - name: Install macOS Workload
+      run: dotnet workload install macos
+    - name: Set Xcode version
+      uses: maxim-lobanov/setup-xcode@v1
+      with:
+        xcode-version: 'latest'
+
+    - name: Restore & Publish Wrapper
+      run: |
+        dotnet publish ITDSWrapper.Desktop/ITDSWrapper.Desktop.csproj -c Release -f net10.0-macos '-p:RuntimeIdentifiers="osx-x64;osx-arm64"' -p:DebugType=None -p:DebugSymbols=false
+      shell: pwsh
+      env:
+        PLAYTEST_API_TOKEN: ${{ secrets.PLAYTEST_API_TOKEN }}
+    - name: Restore & Publish SteamworksHelper
+      run: |
+        dotnet publish SteamworksHelper/SteamworksHelper.csproj -c Release -f net10.0 -r osx-x64 --self-contained -p:DebugType=None -p:DebugSymbols=false -p:PublishSingleFile=true -o helper-x64
+        dotnet publish SteamworksHelper/SteamworksHelper.csproj -c Release -f net10.0 -r osx-arm64 --self-contained -p:DebugType=None -p:DebugSymbols=false -p:PublishSingleFile=true -o helper-arm64
+        mv helper-x64/SteamworksHelper "ITDSWrapper.Desktop/bin/Release/net10.0-macos/ITDSWrapper.Desktop.app/Contents/MacOS/SteamworksHelper-x64"
+        mv helper-arm64/SteamworksHelper "ITDSWrapper.Desktop/bin/Release/net10.0-macos/ITDSWrapper.Desktop.app/Contents/MacOS/SteamworksHelper-arm64"
+        mv helper-arm64/libsteam_api.dylib "ITDSWrapper.Desktop/bin/Release/net10.0-macos/ITDSWrapper.Desktop.app/Contents/MacOS/"
+        cp ITDSWrapper.Desktop/macos/ITDSWrapper ITDSWRapper.Desktop/bin/Release/net10.0-macos/ITDSWrapper.Desktop.app/Contents/MacOS/ITDSWrapper
+        mv ITDSWrapper.Desktop/bin/Release/net10.0-macos/ITDSWrapper.Desktop.app "./Into the Dream Spring.app"
+      shell: pwsh
+    - name: Zip wrapper
+      run: Compress-Archive -Path "./Into the Dream Spring.app" -DestinationPath ./macos.zip
+      shell: pwsh
+    - name: 'Upload wrappers to bucket'
+      run: |
+        s5cmd cp macos.zip s3://into-the-dream-spring-wrapper/
+      shell: pwsh
+      env:
+        AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY }}
+        AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_KEY }}
+        S3_ENDPOINT_URL: "https://${{ secrets.R2_ACCOUNT_ID }}.r2.cloudflarestorage.com"
+
   upload-to-steam:
     runs-on: ubuntu-latest
-    needs: build-steam-wrappers
+    needs: [build-steam-wrappers, build-macos-wrapper]
     steps:
     - name: 'Checkout repository'
       uses: actions/checkout@v5
@@ -375,7 +418,7 @@ jobs:
       with:
         version: v2.3.0
     - name: Make steam dir
-      run: mkdir -p steam/macos
+      run: mkdir -p steam
     - name: 'Download Wrappers'
       run: |
         s5cmd cp s3://into-the-dream-spring-wrapper/*.zip ./
@@ -386,18 +429,9 @@ jobs:
     - name: Unzip Wrappers
       run: |
         Expand-Archive -Path linux-x64.zip -DestinationPath steam/linux-x64
-        Expand-Archive -Path osx-x64.zip -DestinationPath macos-x64
-        Expand-Archive -Path osx-arm64.zip -DestinationPath macos-arm64
+        Expand-Archive -Path macos.zip -DestinationPath steam/macos
         Expand-Archive -Path win-x64.zip -DestinationPath steam/win-x64
       shell: pwsh
-    - name: Construct macOS app bundle
-      run: |
-        mkdir -p steam/macos/Into\ the\ Dream\ Spring.X64.app/
-        mkdir -p steam/macos/Into\ the\ Dream\ Spring.ARM64.app/
-        cp itds-wrapper/ITDSWrapper.Desktop/macos/ITDSWrapper steam/macos/ITDSWrapper
-        cp -r macos-x64/* steam/macos/Into\ the\ Dream\ Spring.X64.app/
-        cp -r macos-arm64/* steam/macos/Into\ the\ Dream\ Spring.ARM64.app/
-      shell: bash
     - name: Deploy to Steam
       uses: game-ci/steam-deploy@v3
       env:

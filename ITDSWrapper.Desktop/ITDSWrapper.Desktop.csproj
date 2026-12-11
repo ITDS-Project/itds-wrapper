@@ -21,11 +21,6 @@
         <SupportedOSPlatformVersion>13.0</SupportedOSPlatformVersion>
     </PropertyGroup>
     
-    <PropertyGroup Condition="'$(RuntimeIdentifier)' == 'osx-x64'">
-        <CodesignKey>-</CodesignKey>
-        <EnableCodeSigning>false</EnableCodeSigning>
-    </PropertyGroup>
-    
     <ItemGroup Condition="'$(RuntimeIdentifier)'=='osx-arm64' Or '$(RuntimeIdentifier)'=='osx-x64' Or $([System.OperatingSystem]::IsMacOs())">
         <PartialAppManifest Include="macos\Info.plist" />
     </ItemGroup>

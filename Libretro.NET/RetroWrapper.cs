@@ -62,6 +62,11 @@ namespace Libretro.NET
             _interop.init();
         }
 
+        public void Unload()
+        {
+            _interop.deinit();
+        }
+
         public bool LoadGame(byte[] gameData)
         {
             var system = new retro_system_info();
@@ -269,7 +274,7 @@ namespace Libretro.NET
                 case RetroBindings.RETRO_ENVIRONMENT_SET_CORE_OPTIONS_DISPLAY:
                 {
                     retro_core_option_display s = Marshal.PtrToStructure<retro_core_option_display>((IntPtr)data);
-                    string value = Marshal.PtrToStringUTF8((IntPtr)((char*)s.key));
+                    string value = Marshal.PtrToStringUTF8((IntPtr)(char*)s.key);
                     return 1;
                 }
                 case RetroBindings.RETRO_ENVIRONMENT_GET_DEVICE_POWER:

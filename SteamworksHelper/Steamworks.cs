@@ -16,13 +16,15 @@ public static class Steamworks
     {
         public void SendResponse(string response)
         {
-            clientStream.Write(Encoding.UTF8.GetBytes(response).ToList()
-                .Concat(new byte[512 - Encoding.UTF8.GetByteCount(response)]).ToArray(), 0, 512);
+            clientStream.Write([
+                .. Encoding.UTF8.GetBytes(response),
+                .. new byte[512 - Encoding.UTF8.GetByteCount(response)]
+            ], 0, 512);
         }
 
         public void SendResponse(byte[] response)
         {
-            clientStream.Write(response.ToList().Concat(new byte[512 - response.Length]).ToArray());
+            clientStream.Write([.. response, .. new byte[512 - response.Length]]);
         }
     }
 

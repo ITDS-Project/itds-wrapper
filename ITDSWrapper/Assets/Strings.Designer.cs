@@ -220,6 +220,15 @@ namespace ITDSWrapper.Assets {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Into the Dream Spring Save.
+        /// </summary>
+        public static string ITDSSaveFile {
+            get {
+                return ResourceManager.GetString("ITDSSaveFile", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Action.
         /// </summary>
         public static string KeyBindingsActionHeader {

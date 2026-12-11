@@ -242,4 +242,7 @@
     <data name="SettingsImportSave" xml:space="preserve">
         <value>Import Save</value>
     </data>
+    <data name="ITDSSaveFile" xml:space="preserve">
+        <value>Into the Dream Spring Save</value>
+    </data>
 </root>
