@@ -62,6 +62,11 @@ namespace Libretro.NET
             _interop.init();
         }
 
+        public void Unload()
+        {
+            _interop.deinit();
+        }
+
         public bool LoadGame(byte[] gameData)
         {
             var system = new retro_system_info();

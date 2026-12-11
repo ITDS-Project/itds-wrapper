@@ -71,6 +71,11 @@ public class RetroInterop : IDisposable
         RetroBindings.init();
     }
 
+    public void deinit()
+    {
+        RetroBindings.deinit();
+    }
+
     public unsafe void get_system_info(ref retro_system_info param0)
     {
         retroSystemInfo = param0;

@@ -720,13 +720,13 @@ public partial class MainViewModel : ViewModelBase
             await using Stream stream = await file.OpenReadAsync();
             byte[] saveFile = new byte[stream.Length];
             await stream.ReadExactlyAsync(saveFile);
+            Wrapper.Unload();
+            await SaveFileManager.SetSaveFile(saveFile);
             Wrapper.LoadCore();
-            SaveFileManager.SetSaveFile(saveFile);
-            using Stream ndsStream = Assembly.GetExecutingAssembly().GetManifestResourceStream("ITDSWrapper.itds.nds")!;
+            await using Stream ndsStream = Assembly.GetExecutingAssembly().GetManifestResourceStream("ITDSWrapper.itds.nds")!;
             byte[] data = new byte[ndsStream.Length];
             ndsStream.ReadExactly(data);
             Wrapper.LoadGame(data);
-            
         }
     }
 
