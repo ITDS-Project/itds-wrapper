@@ -1,6 +1,7 @@
 using System;
 using System.IO;
 using System.Threading;
+using System.Threading.Tasks;
 using DiscUtils.Fat;
 using DiscUtils.Streams;
 using Libretro.NET;
@@ -44,7 +45,7 @@ public class SaveFileManager
         return savFile;
     }
 
-    public static void SetSaveFile(byte[] saveFile)
+    public static async Task SetSaveFile(byte[] saveFile)
     {
         string saveDir = Path.GetFullPath(RetroWrapper.GetDirectoryForPlatform("saves"));
         string sdCardPath = Path.Combine(saveDir, "melonDS DS", "dldi_sd_card.bin");
@@ -54,25 +55,25 @@ public class SaveFileManager
             return;
         }
         
-        byte[] sdCardBytes = File.ReadAllBytes(sdCardPath);
-        using SparseMemoryStream sdCardStream = new();
+        byte[] sdCardBytes = await File.ReadAllBytesAsync(sdCardPath);
+        await using SparseMemoryStream sdCardStream = new();
         sdCardStream.Write(sdCardBytes[0x7E00..]);
         sdCardStream.Seek(0, SeekOrigin.Begin);
 
         using FatFileSystem sdCardFat = new(sdCardStream, Ownership.None);
         if (sdCardFat.FileExists(SaveFileName))
         {
-            using SparseStream savStream =
+            await using SparseStream savStream =
                 sdCardFat.OpenFile(SaveFileName, FileMode.Open, FileAccess.Write);
-            savStream.Write(saveFile, 0, saveFile.Length);
-            savStream.Flush();
+            await savStream.WriteAsync(saveFile, 0, saveFile.Length);
+            await savStream.FlushAsync();
         }
         else
         {
-            using SparseStream savStream =
+            await using SparseStream savStream =
                 sdCardFat.OpenFile(SaveFileName, FileMode.CreateNew, FileAccess.Write);
-            savStream.Write(saveFile, 0, saveFile.Length);
-            savStream.Flush();
+            await savStream.WriteAsync(saveFile, 0, saveFile.Length);
+            await savStream.FlushAsync();
             byte[] oldSdCardBytes = sdCardBytes;
             sdCardBytes = new byte[0x7E00 + sdCardStream.Length];
             Array.Copy(oldSdCardBytes, sdCardBytes, oldSdCardBytes.Length);
@@ -82,6 +83,6 @@ public class SaveFileManager
         sdCardStream.Seek(0, SeekOrigin.Begin);
         sdCardStream.ReadExactly(sdCardStreamBytes);
         Array.Copy(sdCardStreamBytes, 0, sdCardBytes, 0x7E00, sdCardStream.Length);
-        File.WriteAllBytes(sdCardPath, sdCardBytes);
+        await File.WriteAllBytesAsync(sdCardPath, sdCardBytes);
     }
 }
