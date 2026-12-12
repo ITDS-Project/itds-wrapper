@@ -9,6 +9,7 @@
         <ApplicationVersion>$(AndroidVersion)</ApplicationVersion>
         <ApplicationDisplayVersion>$(Version)</ApplicationDisplayVersion>
         <AndroidEnableProfiledAot>false</AndroidEnableProfiledAot>
+        <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     </PropertyGroup>
 
     <ItemGroup>
@@ -34,6 +35,8 @@
         <PackageReference Include="Avalonia.Android"/>
         <PackageReference Include="NAudio.Sdl2.Library.Android" />
         <PackageReference Include="Xamarin.Android.Google.BillingClient" />
+        <PackageReference Include="Xamarin.AndroidX.Camera.Camera2" />
+        <PackageReference Include="Xamarin.AndroidX.Camera.Lifecycle" />
         <PackageReference Include="Xamarin.AndroidX.Core.SplashScreen"/>
         <PackageReference Include="Xamarin.GooglePlayServices.Games" />
     </ItemGroup>

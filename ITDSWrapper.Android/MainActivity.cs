@@ -34,6 +34,8 @@ public class MainActivity : AvaloniaMainActivity
 
     private AndroidUpdater? Updater => App?.Updater as AndroidUpdater;
     private AndroidDualScreenBackend? DualScreenBackend => App?.DualScreenBackend as AndroidDualScreenBackend;
+    
+    private AndroidCameraBackend? CameraBackend => App?.CameraBackend as AndroidCameraBackend;
 
     public override void OnWindowFocusChanged(bool hasFocus)
     {
@@ -99,6 +101,7 @@ public class MainActivity : AvaloniaMainActivity
         Window?.AddFlags(WindowManagerFlags.KeepScreenOn);
 
         ((AndroidBorderLocator)App!.BorderLocator!).Activity = this;
+        CameraBackend?.Activity = this;
 
         if (savedInstanceState is not null)
             return;
@@ -171,6 +174,7 @@ public class AndroidApp : AvaloniaAndroidApplication<App>
             .AfterSetup(b =>
             {
                 ((App)b.Instance!).AudioBackend = new AndroidAudioBackend();
+                ((App)b.Instance).CameraBackend = new AndroidCameraBackend();
                 ((App)b.Instance).PauseDriver = new();
                 ((App)b.Instance).HapticsBackend = new AndroidHapticsBackend();
                 ((App)b.Instance).BatteryMonitor = new AndroidBatteryMonitor();

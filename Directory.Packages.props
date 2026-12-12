@@ -38,9 +38,11 @@
     <PackageVersion Include="SkiaSharp.NativeAssets.Linux" Version="4.157.0" />
     <PackageVersion Include="Svg.Controls.Skia.Avalonia" Version="12.0.0.17" />
     <PackageVersion Include="Svg.Skia" Version="3.4.0" />
-    <PackageVersion Include="Xamarin.Android.Google.BillingClient" Version="9.1.0.2" />
+    <PackageVersion Include="Xamarin.Android.Google.BillingClient" Version="9.1.0.3" />
+    <PackageVersion Include="Xamarin.AndroidX.Camera.Camera2" Version="1.7.0" />
+    <PackageVersion Include="Xamarin.AndroidX.Camera.Lifecycle" Version="1.7.0" />
     <PackageVersion Include="Xamarin.AndroidX.Core.SplashScreen" Version="1.2.0.3" />
-    <PackageVersion Include="Xamarin.GooglePlayServices.Games" Version="125.0.0.2" />
+    <PackageVersion Include="Xamarin.GooglePlayServices.Games" Version="125.0.0.3" />
     <PackageVersion Include="System.Speech" Version="11.0.0" />
   </ItemGroup>
 </Project>
