@@ -78,7 +78,7 @@ public class SdlInputDriver : IInputDriver
             {
                 _contextHost.View?.DoEvents();
             }
-            catch (IndexOutOfRangeException ex)
+            catch (IndexOutOfRangeException)
             {
                 Console.WriteLine("Probably the capture button ig.");
             }

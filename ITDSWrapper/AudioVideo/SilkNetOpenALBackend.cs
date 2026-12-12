@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using Silk.NET.OpenAL;
 
-namespace ITDSWrapper.Audio;
+namespace ITDSWrapper.AudioVideo;
 
 public class SilkNetOpenALBackend : IAudioBackend
 {

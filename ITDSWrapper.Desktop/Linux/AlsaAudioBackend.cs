@@ -1,6 +1,6 @@
 using System;
 using System.Collections.Generic;
-using ITDSWrapper.Audio;
+using ITDSWrapper.AudioVideo;
 #if IS_LINUX
 using NAudio.Wave;
 using NAudio.Wave.Alsa;

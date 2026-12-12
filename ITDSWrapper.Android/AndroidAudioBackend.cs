@@ -4,7 +4,7 @@ using System;
 using System.Collections.Generic;
 using System.Threading;
 using Android.Media;
-using ITDSWrapper.Audio;
+using ITDSWrapper.AudioVideo;
 
 namespace ITDSWrapper.Android;
 

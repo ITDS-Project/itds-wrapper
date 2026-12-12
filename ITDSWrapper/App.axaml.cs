@@ -5,7 +5,7 @@ using Avalonia.Controls;
 using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Markup.Xaml;
 using ITDSWrapper.Accessibility;
-using ITDSWrapper.Audio;
+using ITDSWrapper.AudioVideo;
 using ITDSWrapper.Core;
 using ITDSWrapper.Graphics;
 using ITDSWrapper.Haptics;
@@ -18,6 +18,7 @@ namespace ITDSWrapper;
 public partial class App : Application
 {
     public IAudioBackend? AudioBackend { get; set; }
+    public ICameraBackend? CameraBackend { get; set; }
     public List<IInputDriver>? InputDrivers { get; set; }
     public IHapticsBackend? HapticsBackend { get; set; }
     public IUpdater? Updater { get; set; }

@@ -202,6 +202,15 @@ namespace ITDSWrapper.Assets {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Image Files.
+        /// </summary>
+        public static string FilePickerImageFiles {
+            get {
+                return ResourceManager.GetString("FilePickerImageFiles", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Into the Dream Spring.
         /// </summary>
         public static string GameTitle {

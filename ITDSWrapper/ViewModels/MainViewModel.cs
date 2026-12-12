@@ -4,6 +4,7 @@ using System.Collections.ObjectModel;
 using System.IO;
 using System.Linq;
 using System.Reflection;
+using System.Runtime.InteropServices;
 using System.Text.Json;
 using System.Threading;
 using System.Threading.Tasks;
@@ -20,7 +21,7 @@ using Avalonia.Threading;
 using DynamicData;
 using HanumanInstitute.LibMpv;
 using ITDSWrapper.Assets;
-using ITDSWrapper.Audio;
+using ITDSWrapper.AudioVideo;
 using ITDSWrapper.Core;
 using ITDSWrapper.Graphics;
 using ITDSWrapper.Haptics;
@@ -333,6 +334,7 @@ public partial class MainViewModel : ViewModelBase
     private readonly LogInterpreter? _logInterpreter;
 
     private readonly IAudioBackend _audioBackend;
+    private readonly ICameraBackend? _cameraBackend;
     private readonly IHapticsBackend? _hapticsBackend;
     public IDualScreenBackend? DualScreenBackend { get; }
 
@@ -470,6 +472,14 @@ public partial class MainViewModel : ViewModelBase
 
         _audioDevices = _audioBackend.GetDeviceNames();
         CurrentAudioDeviceIdx = 0;
+
+        if (((App)Application.Current).CameraBackend is not null)
+        {
+            _cameraBackend = ((App)Application.Current).CameraBackend!;
+            Wrapper.OnCameraStart = () => _cameraBackend.Start(TopLevel.GetTopLevel(Top));
+            Wrapper.OnCameraStop = _cameraBackend.Stop;
+            Wrapper.OnCameraFrame = GetCameraFrame;
+        }
 
         if (((App)Application.Current).HapticsBackend is not null)
         {
@@ -1447,6 +1457,14 @@ public partial class MainViewModel : ViewModelBase
     {
         _inputDrivers[CurrentInputDriver].DoRumble(strength);
         return true;
+    }
+
+    private void GetCameraFrame(nint buffer, uint width, uint height, uint pitch)
+    {
+        if (_cameraBackend is null)
+            return;
+        
+        Marshal.StructureToPtr(_cameraBackend.GetFrame(), buffer, false);
     }
 
     private void HandleLog(string line)

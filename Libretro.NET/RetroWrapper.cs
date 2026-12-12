@@ -16,11 +16,15 @@ namespace Libretro.NET
 
         private static retro_log_printf_t _log;
         private static retro_set_rumble_state_t _setRumbleState;
+        private static retro_camera_start_t _cameraStart;
+        private static retro_camera_stop_t _cameraStop;
 
         private static GCHandle? _logHandle;
         private static GCHandle? _setRumbleStateHandle;
+        private static GCHandle? _cameraStartHandle;
+        private static GCHandle? _cameraStopHandle;
 
-        private List<nint> _hGlobals = [];
+        private readonly List<nint> _hGlobals = [];
 
         public uint Width { get; private set; }
         public uint Height { get; private set; }
@@ -28,6 +32,8 @@ namespace Libretro.NET
         public double SampleRate { get; private set; }
         public uint BatteryLevel { get; set; } = 100;
         public static retro_pixel_format PixelFormat { get; private set; }
+        public uint CameraWidth { get; private set; }
+        public uint CameraHeight { get; private set; }
 
         public delegate void OnFrameDelegate(byte[] frame, uint width, uint height);
 
@@ -48,6 +54,18 @@ namespace Libretro.NET
         public delegate void OnReceiveLogDelegate(string line);
 
         public OnReceiveLogDelegate OnReceiveLog { get; set; }
+
+        public delegate bool OnCameraStartDelegate();
+        
+        public OnCameraStartDelegate OnCameraStart { get; set; }
+        
+        public delegate void OnCameraStopDelegate();
+        
+        public OnCameraStopDelegate OnCameraStop { get; set; }
+
+        public delegate void OnCameraFrameDelegate(nint buffer, uint width, uint height, uint pitch);
+        
+        public OnCameraFrameDelegate OnCameraFrame { get; set; }
 
         public void LoadCore()
         {
@@ -152,6 +170,18 @@ namespace Libretro.NET
                         {
                             nint keyPtr = Marshal.StringToHGlobalAnsi(key);
                             nint valuePtr = Marshal.StringToHGlobalAnsi("disabled");
+                            _hGlobals.AddRange([keyPtr, valuePtr]);
+                            *cb = new()
+                            {
+                                key = (sbyte*)keyPtr,
+                                value = (sbyte*)valuePtr,
+                            };
+                            break;
+                        }
+                        case "melonds_console_mode":
+                        {
+                            nint keyPtr = Marshal.StringToHGlobalAnsi(key);
+                            nint valuePtr = Marshal.StringToHGlobalAnsi("dsi");
                             _hGlobals.AddRange([keyPtr, valuePtr]);
                             *cb = new()
                             {
@@ -287,6 +317,22 @@ namespace Libretro.NET
                     *(uint*)data = BatteryLevel;
                     return 1;
                 }
+                case RetroBindings.RETRO_ENVIRONMENT_GET_CAMERA_INTERFACE:
+                {
+                    if (data == null)
+                        return 0;
+                    
+                    retro_camera_callback* cb = (retro_camera_callback*)data;
+                    _cameraStart = CameraStart;
+                    _cameraStop = CameraStop;
+                    _cameraStartHandle = GCHandle.Alloc(_cameraStart);
+                    _cameraStopHandle = GCHandle.Alloc(_cameraStop);
+                    
+                    cb->start = Marshal.GetFunctionPointerForDelegate(_cameraStart);
+                    cb->stop = Marshal.GetFunctionPointerForDelegate(_cameraStop);
+                    OnCameraFrame = Marshal.GetDelegateForFunctionPointer<OnCameraFrameDelegate>(cb->frame_raw_framebuffer);
+                    return 1;
+                }
                 default:
                 {
                     return 0;
@@ -364,6 +410,16 @@ namespace Libretro.NET
             return false;
         }
 
+        private bool CameraStart()
+        {
+            return OnCameraStart?.Invoke() ?? false;
+        }
+
+        private void CameraStop()
+        {
+            OnCameraStop?.Invoke();
+        }
+
         private void Time(long usec)
         {
             // Nothing relevant to do yet...
@@ -389,6 +445,8 @@ namespace Libretro.NET
             _interop?.Dispose();
             _logHandle?.Free();
             _setRumbleStateHandle?.Free();
+            _cameraStartHandle?.Free();
+            _cameraStopHandle?.Free();
             foreach (nint ptr in _hGlobals)
             {
                 Marshal.FreeHGlobal(ptr);

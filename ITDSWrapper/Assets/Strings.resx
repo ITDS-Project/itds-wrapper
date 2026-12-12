@@ -252,4 +252,7 @@
     <data name="ITDSSaveFile" xml:space="preserve">
         <value>Into the Dream Spring Save</value>
     </data>
+    <data name="FilePickerImageFiles" xml:space="preserve">
+        <value>Image Files</value>
+    </data>
 </root>

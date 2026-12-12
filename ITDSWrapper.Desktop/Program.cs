@@ -141,6 +141,7 @@ sealed class Program
 #elif IS_LINUX
                 ((App)b.Instance).AudioBackend = new AlsaAudioBackend();
 #endif
+                ((App)b.Instance).CameraBackend = new DesktopStaticCameraBackend();
                 ipc.SendCommand("GAME_LANGUAGE");
 #if MACOS
                 ((App)b.Instance).ScreenReader =
