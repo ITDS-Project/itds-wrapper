@@ -66,13 +66,13 @@ jobs:
       run: sed -i '' -e "s/WRAPPER_VERSION/$Version/g" ITDSWrapper.iOS/Info.plist
 
     - name: Import signing certificate
-      uses: Apple-Actions/import-codesign-certs@v5
+      uses: Apple-Actions/import-codesign-certs@v7
       with:
         p12-file-base64: ${{ secrets.DISTRIBUTION_CERT_P12 }}
         p12-password: ${{ secrets.DISTRIBUTION_CERT_PASSWORD }}
 
     - name: 'Download Provisioning Profiles'
-      uses: apple-actions/download-provisioning-profiles@v4
+      uses: apple-actions/download-provisioning-profiles@v7
       id: profiles
       with:
         bundle-id: 'com.intothedreamspring.itdswrapper'
@@ -114,7 +114,7 @@ jobs:
         path: .changelog/mobile/rolling/whatsnew-en-GB
 
     - name: Upload to TestFlight
-      uses: apple-actions/upload-testflight-build@v4
+      uses: apple-actions/upload-testflight-build@v5
       with: 
         app-path: 'ITDSWrapper.iOS/bin/Release/net10.0-ios/ios-arm64/publish/ITDSWrapper.iOS.ipa' 
         issuer-id: ${{ secrets.APPSTORE_ISSUER_ID }}
