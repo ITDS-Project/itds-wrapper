@@ -1,7 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using ITDSWrapper.Assets;
+﻿using System.Collections.Generic;
 using ITDSWrapper.AudioVideo;
 #if IS_WINDOWS
 using NAudio.CoreAudioApi;

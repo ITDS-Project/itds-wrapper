@@ -4,7 +4,6 @@ using System.Collections.ObjectModel;
 using System.IO;
 using System.Linq;
 using System.Reflection;
-using System.Runtime.InteropServices;
 using System.Text.Json;
 using System.Threading;
 using System.Threading.Tasks;
@@ -478,7 +477,7 @@ public partial class MainViewModel : ViewModelBase
             _cameraBackend = ((App)Application.Current).CameraBackend!;
             Wrapper.OnCameraStart = () => _cameraBackend.Start(TopLevel.GetTopLevel(Top));
             Wrapper.OnCameraStop = _cameraBackend.Stop;
-            Wrapper.OnCameraFrame = GetCameraFrame;
+            Wrapper.SendCameraFrame = _cameraBackend.GetFrame;
         }
 
         if (((App)Application.Current).HapticsBackend is not null)
@@ -1457,14 +1456,6 @@ public partial class MainViewModel : ViewModelBase
     {
         _inputDrivers[CurrentInputDriver].DoRumble(strength);
         return true;
-    }
-
-    private void GetCameraFrame(nint buffer, uint width, uint height, uint pitch)
-    {
-        if (_cameraBackend is null)
-            return;
-        
-        Marshal.StructureToPtr(_cameraBackend.GetFrame(), buffer, false);
     }
 
     private void HandleLog(string line)
