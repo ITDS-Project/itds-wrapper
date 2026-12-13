@@ -126,6 +126,7 @@ jobs:
         version: v2.3.0
     - name: 'Upload melonds-ds to bucket'
       run: s5cmd cp ./melondsds_${{ matrix.platform.name }}${{ matrix.platform.suffix }} s3://into-the-dream-spring-melonds-ds-builds/
+      shell: pwsh
       env:
         AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY }}
         AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_KEY }}
