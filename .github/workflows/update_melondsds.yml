@@ -118,7 +118,7 @@ jobs:
         cd melondsds
         cmake -B build -Wno-deprecated -DCMAKE_BUILD_TYPE="Release" ${{ matrix.platform.cmake_flags }}
         cmake --build build
-        mv ${{ matrix.platform.artifact }} ./melondsds_${{ matrix.platform.name }}${{ matrix.platform.suffix }}
+        mv ${{ matrix.platform.artifact }} ../melondsds_${{ matrix.platform.name }}${{ matrix.platform.suffix }}
 
     - name: Set-up s5cmd
       uses: ITDS-Project/action-setup-s5cmd@windows-and-noflaky
