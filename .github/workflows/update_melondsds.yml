@@ -58,6 +58,7 @@ jobs:
           suffix: '.dylib'
           
     runs-on: ${{ matrix.platform.image }}
+    name: ${{ matrix.platform.name }}
     defaults:
       run:
         shell: ${{ matrix.platform.shell }}
