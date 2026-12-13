@@ -111,7 +111,7 @@
             <StackPanel Grid.Row="0" Grid.Column="0" Grid.ColumnSpan="2" MinHeight="{Binding TopPadding}"/>
             <Grid Grid.Row="1" IsVisible="{Binding ShowSidebar}" Grid.Column="0" Classes="menu" RowDefinitions="Auto,*,Auto">
                 <ScrollViewer Classes="menucontainerscroller" Grid.Row="1" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
-                    <StackPanel Classes="menucontainer" Grid.Row="1">
+                    <StackPanel Classes="menucontainer">
                         <Label Classes="header" Content="{x:Static assets:Strings.Menu}" />
                         <Button Classes="menuitem" x:Name="FirstMenuItem"
                                 Command="{Binding CloseMenuOverlayCommand}"
