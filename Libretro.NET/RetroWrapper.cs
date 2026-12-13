@@ -16,11 +16,17 @@ namespace Libretro.NET
 
         private static retro_log_printf_t _log;
         private static retro_set_rumble_state_t _setRumbleState;
+        private static retro_camera_start_t _cameraStart;
+        private static retro_camera_stop_t _cameraStop;
+        private static retro_camera_frame_raw_framebuffer_t _cameraFrameBuffer;
+        private bool _cameraRunning;
 
         private static GCHandle? _logHandle;
         private static GCHandle? _setRumbleStateHandle;
+        private static GCHandle? _cameraStartHandle;
+        private static GCHandle? _cameraStopHandle;
 
-        private List<nint> _hGlobals = [];
+        private readonly List<nint> _hGlobals = [];
 
         public uint Width { get; private set; }
         public uint Height { get; private set; }
@@ -28,6 +34,8 @@ namespace Libretro.NET
         public double SampleRate { get; private set; }
         public uint BatteryLevel { get; set; } = 100;
         public static retro_pixel_format PixelFormat { get; private set; }
+        public uint CameraWidth { get; private set; }
+        public uint CameraHeight { get; private set; }
 
         public delegate void OnFrameDelegate(byte[] frame, uint width, uint height);
 
@@ -48,6 +56,18 @@ namespace Libretro.NET
         public delegate void OnReceiveLogDelegate(string line);
 
         public OnReceiveLogDelegate OnReceiveLog { get; set; }
+
+        public delegate bool OnCameraStartDelegate();
+
+        public OnCameraStartDelegate OnCameraStart { get; set; }
+
+        public delegate void OnCameraStopDelegate();
+
+        public OnCameraStopDelegate OnCameraStop { get; set; }
+
+        public delegate uint[] SendCameraFrameDelegate(out uint width, out uint height);
+        
+        public SendCameraFrameDelegate SendCameraFrame { get; set; }
 
         public void LoadCore()
         {
@@ -99,6 +119,7 @@ namespace Libretro.NET
 
         public void Run()
         {
+            PushCameraFrame();
             _interop.run();
         }
 
@@ -152,6 +173,18 @@ namespace Libretro.NET
                         {
                             nint keyPtr = Marshal.StringToHGlobalAnsi(key);
                             nint valuePtr = Marshal.StringToHGlobalAnsi("disabled");
+                            _hGlobals.AddRange([keyPtr, valuePtr]);
+                            *cb = new()
+                            {
+                                key = (sbyte*)keyPtr,
+                                value = (sbyte*)valuePtr,
+                            };
+                            break;
+                        }
+                        case "melonds_console_mode":
+                        {
+                            nint keyPtr = Marshal.StringToHGlobalAnsi(key);
+                            nint valuePtr = Marshal.StringToHGlobalAnsi("dsi");
                             _hGlobals.AddRange([keyPtr, valuePtr]);
                             *cb = new()
                             {
@@ -287,6 +320,26 @@ namespace Libretro.NET
                     *(uint*)data = BatteryLevel;
                     return 1;
                 }
+                case RetroBindings.RETRO_ENVIRONMENT_GET_CAMERA_INTERFACE:
+                {
+                    if (data == null)
+                        return 0;
+
+                    retro_camera_callback* cb = (retro_camera_callback*)data;
+                    _cameraStart ??= CameraStart;
+                    _cameraStop ??= CameraStop;
+                    _cameraStartHandle ??= GCHandle.Alloc(_cameraStart);
+                    _cameraStopHandle ??= GCHandle.Alloc(_cameraStop);
+
+                    cb->start = Marshal.GetFunctionPointerForDelegate(_cameraStart);
+                    cb->stop = Marshal.GetFunctionPointerForDelegate(_cameraStop);
+                    CameraWidth = cb->width;
+                    CameraHeight = cb->height;
+                    _cameraFrameBuffer =
+                        Marshal.GetDelegateForFunctionPointer<retro_camera_frame_raw_framebuffer_t>(
+                            cb->frame_raw_framebuffer);
+                    return 1;
+                }
                 default:
                 {
                     return 0;
@@ -364,6 +417,33 @@ namespace Libretro.NET
             return false;
         }
 
+        private bool CameraStart()
+        {
+            _cameraRunning = OnCameraStart?.Invoke() ?? false;
+            return _cameraRunning;
+        }
+
+        private void CameraStop()
+        {
+            OnCameraStop?.Invoke();
+            _cameraRunning = false;
+        }
+
+        private void PushCameraFrame()
+        {
+            if (!_cameraRunning || _cameraFrameBuffer is null || SendCameraFrame is null)
+                return;
+            
+            uint[] frame = SendCameraFrame(out uint width, out uint height);
+            if (frame is null || width == 0 || height == 0 || (ulong)frame.Length < (ulong)width * height)
+                return;
+
+            fixed (uint* pixels = frame)
+            {
+                _cameraFrameBuffer(pixels, width, height, width * 4);
+            }
+        }
+
         private void Time(long usec)
         {
             // Nothing relevant to do yet...
@@ -372,16 +452,14 @@ namespace Libretro.NET
         public static string GetDirectoryForPlatform(string dirName)
         {
             return OperatingSystem.IsAndroid() || OperatingSystem.IsIOS()
-                ?
-                Path.Combine(System.Environment.GetFolderPath(System.Environment.SpecialFolder.Personal), "itds",
+                ? Path.Combine(System.Environment.GetFolderPath(System.Environment.SpecialFolder.Personal), "itds",
                     dirName)
                 : OperatingSystem.IsMacOS()
                     ? Path.Combine(
                         Directory.GetParent(
                             Directory.GetParent(Directory.GetParent(AppContext.BaseDirectory)!.FullName)!
                                 .FullName)!.FullName, dirName)
-                    :
-                    Path.Combine(AppContext.BaseDirectory, dirName);
+                    : Path.Combine(AppContext.BaseDirectory, dirName);
         }
 
         public void Dispose()
@@ -389,6 +467,8 @@ namespace Libretro.NET
             _interop?.Dispose();
             _logHandle?.Free();
             _setRumbleStateHandle?.Free();
+            _cameraStartHandle?.Free();
+            _cameraStopHandle?.Free();
             foreach (nint ptr in _hGlobals)
             {
                 Marshal.FreeHGlobal(ptr);

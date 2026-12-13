@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using Avalonia;
 using Avalonia.Controls.ApplicationLifetimes;
-using ITDSWrapper.Audio;
+using ITDSWrapper.AudioVideo;
 
 namespace ITDSWrapper.Core;
 

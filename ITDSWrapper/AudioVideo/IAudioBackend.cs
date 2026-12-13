@@ -1,6 +1,6 @@
 using System.Collections.Generic;
 
-namespace ITDSWrapper.Audio;
+namespace ITDSWrapper.AudioVideo;
 
 public interface IAudioBackend
 {

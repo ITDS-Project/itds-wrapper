@@ -20,7 +20,7 @@ using Avalonia.Threading;
 using DynamicData;
 using HanumanInstitute.LibMpv;
 using ITDSWrapper.Assets;
-using ITDSWrapper.Audio;
+using ITDSWrapper.AudioVideo;
 using ITDSWrapper.Core;
 using ITDSWrapper.Graphics;
 using ITDSWrapper.Haptics;
@@ -333,6 +333,7 @@ public partial class MainViewModel : ViewModelBase
     private readonly LogInterpreter? _logInterpreter;
 
     private readonly IAudioBackend _audioBackend;
+    private readonly ICameraBackend? _cameraBackend;
     private readonly IHapticsBackend? _hapticsBackend;
     public IDualScreenBackend? DualScreenBackend { get; }
 
@@ -470,6 +471,14 @@ public partial class MainViewModel : ViewModelBase
 
         _audioDevices = _audioBackend.GetDeviceNames();
         CurrentAudioDeviceIdx = 0;
+
+        if (((App)Application.Current).CameraBackend is not null)
+        {
+            _cameraBackend = ((App)Application.Current).CameraBackend!;
+            Wrapper.OnCameraStart = () => _cameraBackend.Start(TopLevel.GetTopLevel(Top));
+            Wrapper.OnCameraStop = _cameraBackend.Stop;
+            Wrapper.SendCameraFrame = _cameraBackend.GetFrame;
+        }
 
         if (((App)Application.Current).HapticsBackend is not null)
         {
