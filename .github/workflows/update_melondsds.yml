@@ -8,12 +8,61 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        platform: 
-        - name: x64
-          image: 'ubuntu-latest'
-        - name: arm64
-          image: 'ubuntu-22.04-arm'
+        platform:
+        - name: linux-x64
+          image: ubuntu-latest
+          artifact: build/src/libretro/melondsds_libretro.so
+          cmake_flags: ''
+          shell: 'bash'
+          suffix: '.so'
+
+        - name: linux-arm64
+          image: ubuntu-22.04-arm
+          artifact: build/src/libretro/melondsds_libretro.so
+          cmake_flags: ''
+          shell: 'bash'
+          suffix: '.so'
+
+        - name: macos-x64
+          image: xcode-27
+          artifact: build/src/libretro/melondsds_libretro.dylib
+          cmake_flags: '-DCMAKE_OSX_ARCHITECTURES:STRING="x86_64" -DCMAKE_OSX_DEPLOYMENT_TARGET=13.0 -DENABLE_OGLRENDERER=OFF -DCMAKE_APPLE_SILICON_PROCESSOR="x86_64" -DBUILD_AS_SHARED_LIBRARY=ON'
+          shell: bash
+          suffix: '.dylib'
+
+        - name: macos-arm64
+          image: xcode-27
+          artifact: build/src/libretro/melondsds_libretro.dylib
+          cmake_flags: '-DCMAKE_OSX_ARCHITECTURES:STRING="arm64" -DCMAKE_OSX_DEPLOYMENT_TARGET=13.0 -DENABLE_OGLRENDERER=OFF -DCMAKE_APPLE_SILICON_PROCESSOR="arm64" -DENABLE_JIT=OFF -DBUILD_AS_SHARED_LIBRARY=ON'
+          shell: bash
+          suffix: '.dylib'
+
+        - name: windows-x64
+          image: windows-latest
+          artifact: build/src/libretro/melondsds_libretro.dll
+          cmake_flags: '-DENABLE_SCCACHE=ON -DSCCACHE="C:/Users/runneradmin/.cargo/bin/sccache.exe" -DENABLE_LTO_RELEASE=OFF'
+          shell: 'msys2 {0}'
+          suffix: '.dll'
+
+        - name: android-arm64
+          image: ubuntu-latest
+          artifact: build/src/libretro/melondsds_libretro_android.so
+          cmake_flags: '-DENABLE_OGLRENDERER=OFF -DANDROID_ABI=arm64-v8a -DANDROID_PLATFORM=24 -DCMAKE_TOOLCHAIN_FILE="$ANDROID_NDK/build/cmake/android.toolchain.cmake" -DENABLE_LTO_RELEASE=OFF'
+          shell: bash
+          suffix: '.so'
+
+        - name: ios-arm64
+          image: xcode-27
+          artifact: build/src/libretro/melondsds_libretro.dylib
+          cmake_flags: '--toolchain ./cmake/toolchain/ios.toolchain.cmake -DPLATFORM=OS64 -DDEPLOYMENT_TARGET=14 -DENABLE_OGLRENDERER=OFF -DCMAKE_APPLE_SILICON_PROCESSOR="arm64" -DENABLE_JIT=OFF -DBUILD_AS_SHARED_LIBRARY=ON'
+          shell: bash
+          suffix: '.dylib'
+          
     runs-on: ${{ matrix.platform.image }}
+    name: ${{ matrix.platform.name }}
+    defaults:
+      run:
+        shell: ${{ matrix.platform.shell }}
     steps:
     - name: 'Checkout melonDS DS'
       uses: actions/checkout@v5
@@ -21,25 +70,64 @@ jobs:
         repository: ITDS-Project/melonds-ds
         ref: use-my-fork
         path: melondsds
-        clean: false
+
     - name: Install Dependencies (Linux)
+      if: ${{ startsWith(matrix.platform.image, 'ubuntu-') }}
       uses: awalsh128/cache-apt-pkgs-action@v1.4.3
       with:
-        packages: cmake libepoxy-dev libopengl0 libopengl-dev ninja-build p7zip-full x11-xserver-utils xdg-utils xvfb
+        packages: ccache cmake libepoxy-dev libopengl0 libopengl-dev ninja-build p7zip-full x11-xserver-utils xdg-utils xvfb
         version: 1.2
+    - name: Install Dependencies (macOS/iOS)
+      if: ${{ matrix.platform.image == 'xcode-27' }}
+      shell: bash
+      run: brew install pkg-config cmake ninja ccache
+    - name: Install MSYS2 Dependencies (Windows)
+      uses: msys2/setup-msys2@v2
+      if: ${{ matrix.platform.image == 'windows-latest' }}
+      with:
+        msystem: MINGW64
+        update: true
+        install: git pkgconf mingw-w64-x86_64-toolchain mingw-w64-x86_64-cmake
+    - name: Install CCache (Windows)
+      uses: hendrikmuhs/ccache-action@53911442209d5c18de8a31615e0923161e435875
+      if: ${{ matrix.platform.image == 'windows-latest' }}
+      with:
+        key: win-x64-Release
+        variant: 'sccache'
+        # Using sccache on Windows due to https://github.com/hendrikmuhs/ccache-action/issues/112
+        verbose: 2
+        evict-old-files: job
+    - name: Set up JDK 17
+      if: ${{ matrix.platform.name == 'android-arm64' }}
+      uses: actions/setup-java@v5
+      with:
+        java-version: '17'
+        distribution: 'temurin'
+    - name: Setup Android SDK
+      if: ${{ matrix.platform.name == 'android-arm64' }}
+      uses: android-actions/setup-android@v3
+      with:
+        packages: platform-tools
+    - name: Setup Android NDK
+      if: ${{ matrix.platform.name == 'android-arm64' }}
+      uses: nttld/setup-ndk@v1.5.0
+      with:
+        ndk-version: r26d
+
     - name: 'Build melonDS DS'
       run: |
-        pushd melondsds
-        cmake -B build -Wno-deprecated -DCMAKE_BUILD_TYPE="Release" -DENABLE_CCACHE=OFF
+        cd melondsds
+        cmake -B build -Wno-deprecated -DCMAKE_BUILD_TYPE="Release" ${{ matrix.platform.cmake_flags }}
         cmake --build build
-        popd
-        cp melondsds/build/src/libretro/melondsds_libretro.so ./melondsds-${{ matrix.platform.name }}.so
+        mv ${{ matrix.platform.artifact }} ../melondsds_${{ matrix.platform.name }}${{ matrix.platform.suffix }}
+
     - name: Set-up s5cmd
       uses: ITDS-Project/action-setup-s5cmd@windows-and-noflaky
       with:
         version: v2.3.0
-    - name: 'Upload test melonds-ds to bucket'
-      run: s5cmd cp ./melondsds-${{ matrix.platform.name }}.so s3://into-the-dream-spring-builds/
+    - name: 'Upload melonds-ds to bucket'
+      run: s5cmd cp ./melondsds_${{ matrix.platform.name }}${{ matrix.platform.suffix }} s3://into-the-dream-spring-melonds-ds-builds/
+      shell: pwsh
       env:
         AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY }}
         AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_KEY }}
