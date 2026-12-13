@@ -1,0 +1,25 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:vm="using:ITDSWrapper.Desktop.DesktopAvalonia.ViewModels"
+        xmlns:assets="clr-namespace:ITDSWrapper.Assets;assembly=ITDSWrapper"
+        mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450"
+        x:Class="ITDSWrapper.Desktop.Views.StaticCameraWindowView"
+        x:DataType="vm:StaticCameraWindowViewModel"
+        Title="StaticCameraWindow"
+        x:Name="Window">
+    <Viewbox Stretch="Uniform" StretchDirection="Both">
+        <DockPanel Margin="100" HorizontalAlignment="Center">
+            <TextBlock DockPanel.Dock="Top" HorizontalAlignment="Center" FontSize="24" Text="{Binding Message}" />
+            <Button DockPanel.Dock="Left" MaxWidth="400" MaxHeight="400" Command="{Binding FromFileCommand}"
+                    CommandParameter="{Binding #Window}" Margin="50" Padding="20">
+                <TextBlock Text="{x:Static assets:Strings.StaticCameraFromFile}" FontSize="48" TextWrapping="Wrap" />
+            </Button>
+            <Button DockPanel.Dock="Right" MaxWidth="400" MaxHeight="400" Command="{Binding FromClipboardCommand}"
+                    CommandParameter="{Binding #Window}" Margin="50" Padding="20">
+                <TextBlock Text="{x:Static assets:Strings.StaticCameraFromClipboard}" FontSize="48" TextWrapping="Wrap" />
+            </Button>
+        </DockPanel>
+    </Viewbox>
+</Window>

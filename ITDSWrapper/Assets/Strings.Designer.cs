@@ -688,6 +688,42 @@ namespace ITDSWrapper.Assets {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Load QR Code from Clipboard.
+        /// </summary>
+        public static string StaticCameraFromClipboard {
+            get {
+                return ResourceManager.GetString("StaticCameraFromClipboard", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Load QR Code from File.
+        /// </summary>
+        public static string StaticCameraFromFile {
+            get {
+                return ResourceManager.GetString("StaticCameraFromFile", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to No clipboard data found!.
+        /// </summary>
+        public static string StaticCameraNoClipboardData {
+            get {
+                return ResourceManager.GetString("StaticCameraNoClipboardData", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Get an outfit QR code!.
+        /// </summary>
+        public static string StaticCameraSelect {
+            get {
+                return ResourceManager.GetString("StaticCameraSelect", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to System Settings.
         /// </summary>
         public static string SystemSettings {
