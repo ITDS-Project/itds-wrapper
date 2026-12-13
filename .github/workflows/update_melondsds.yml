@@ -115,10 +115,9 @@ jobs:
 
     - name: 'Build melonDS DS'
       run: |
-        pushd melondsds
+        cd melondsds
         cmake -B build -Wno-deprecated -DCMAKE_BUILD_TYPE="Release" ${{ matrix.platform.cmake_flags }}
         cmake --build build
-        popd
         mv ${{ matrix.platform.artifact }} ./melondsds_${{ matrix.platform.name }}${{ matrix.platform.suffix }}
 
     - name: Set-up s5cmd
@@ -126,7 +125,7 @@ jobs:
       with:
         version: v2.3.0
     - name: 'Upload melonds-ds to bucket'
-      run: s5cmd cp ./melondsds_${{ matrix.platform.name }}${{ matrix.platform.suffix }} s3://into-the-dream-spring-builds/
+      run: s5cmd cp ./melondsds_${{ matrix.platform.name }}${{ matrix.platform.suffix }} s3://into-the-dream-spring-melonds-ds-builds/
       env:
         AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY }}
         AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_KEY }}

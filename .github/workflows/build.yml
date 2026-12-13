@@ -42,7 +42,7 @@ jobs:
         S3_ENDPOINT_URL: "https://${{ secrets.R2_ACCOUNT_ID }}.r2.cloudflarestorage.com"
 
     - name: 'Download melonDS DS'
-      run: s5cmd cp s3://into-the-dream-spring-builds/melondsds_ios-arm64.dylib ./ITDSWrapper.iOS/melondsds_libretro.framework/melondsds_libretro
+      run: s5cmd cp s3://into-the-dream-spring-melonds-ds-builds/melondsds_ios-arm64.dylib ./ITDSWrapper.iOS/melondsds_libretro.framework/melondsds_libretro
       env:
         AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY }}
         AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_KEY }}
@@ -152,7 +152,7 @@ jobs:
       run: mkdir -p ITDSWrapper.Android/libs/arm64-v8a
 
     - name: 'Download melonDS DS'
-      run: s5cmd cp s3://into-the-dream-spring-builds/melondsds_android-arm64.so ./ITDSWrapper.Android/libs/arm64-v8a/libmelondsds_libretro.so
+      run: s5cmd cp s3://into-the-dream-spring-melonds-ds-builds/melondsds_android-arm64.so ./ITDSWrapper.Android/libs/arm64-v8a/libmelondsds_libretro.so
       env:
         AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY }}
         AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_KEY }}
@@ -234,7 +234,7 @@ jobs:
         S3_ENDPOINT_URL: "https://${{ secrets.R2_ACCOUNT_ID }}.r2.cloudflarestorage.com"
     
     - name: 'Download melonDS DS'
-      run: s5cmd cp s3://into-the-dream-spring-builds/${{ matrix.platform.melondsds_src }} ${{ matrix.platform.melondsds_dst }}
+      run: s5cmd cp s3://into-the-dream-spring-melonds-ds-builds/${{ matrix.platform.melondsds_src }} ${{ matrix.platform.melondsds_dst }}
       shell: pwsh
       env:
         AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY }}
@@ -291,8 +291,8 @@ jobs:
         
     - name: 'Download melonDS DS'
       run: |
-        s5cmd cp s3://into-the-dream-spring-builds/melondsds_macos-x64.dylib ./melondsds_macos-x64.dylib
-        s5cmd cp s3://into-the-dream-spring-builds/melondsds_macos-arm64.dylib ./melondsds_macos-arm64.dylib
+        s5cmd cp s3://into-the-dream-spring-melonds-ds-builds/melondsds_macos-x64.dylib ./melondsds_macos-x64.dylib
+        s5cmd cp s3://into-the-dream-spring-melonds-ds-builds/melondsds_macos-arm64.dylib ./melondsds_macos-arm64.dylib
         lipo -create melondsds_macos-x64.dylib melondsds_macos-arm64.dylib -output ITDSWrapper.Desktop/melondsds_libretro.dylib
       env:
         AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY }}
