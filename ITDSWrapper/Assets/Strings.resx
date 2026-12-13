@@ -255,4 +255,16 @@
     <data name="FilePickerImageFiles" xml:space="preserve">
         <value>Image Files</value>
     </data>
+    <data name="StaticCameraFromFile" xml:space="preserve">
+        <value>Load QR Code from File</value>
+    </data>
+    <data name="StaticCameraFromClipboard" xml:space="preserve">
+        <value>Load QR Code from Clipboard</value>
+    </data>
+    <data name="StaticCameraNoClipboardData" xml:space="preserve">
+        <value>No clipboard data found!</value>
+    </data>
+    <data name="StaticCameraSelect" xml:space="preserve">
+        <value>Get an outfit QR code!</value>
+    </data>
 </root>

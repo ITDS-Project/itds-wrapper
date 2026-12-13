@@ -1,19 +1,17 @@
-using System.Linq;
 using System.Threading.Tasks;
 using Avalonia.Controls;
-using Avalonia.Platform.Storage;
 using Avalonia.Threading;
-using ITDSWrapper.Assets;
 using ITDSWrapper.AudioVideo;
-using SkiaSharp;
+using ITDSWrapper.Desktop.DesktopAvalonia.ViewModels;
+using ITDSWrapper.Desktop.Views;
 using Buffer = System.Buffer;
 
 namespace ITDSWrapper.Desktop;
 
 public class DesktopStaticCameraBackend : ICameraBackend
 {
-    private SKBitmap? _currentFrame;
     private bool _currentlyPickingImage, _pickedImage, _sentImage;
+    private StaticCameraWindowViewModel? _windowViewModel;
 
     public bool IsActive { get; private set; }
 
@@ -35,20 +33,17 @@ public class DesktopStaticCameraBackend : ICameraBackend
             Dispatcher.UIThread.Invoke(async () => await GetImageAsync(topLevel));
             _currentlyPickingImage = true;
         }
-        return _currentFrame is not null;
+        return _windowViewModel?.Image is not null;
     }
 
     private async Task GetImageAsync(TopLevel topLevel)
     {
-        IStorageFile? file = (await topLevel.StorageProvider.OpenFilePickerAsync(new()
+        _windowViewModel = new();
+        StaticCameraWindowView window = new()
         {
-            AllowMultiple = false,
-            FileTypeFilter = [new(Strings.FilePickerImageFiles) { Patterns = ["*.png", "*.jpg", "*.bmp", "*.webp"] }]
-        })).FirstOrDefault();
-        if (file is not null)
-        {
-            _currentFrame = SKBitmap.Decode(await file.OpenReadAsync());
-        }
+            DataContext = _windowViewModel,
+        };
+        await window.ShowDialog((Window)topLevel);
         _currentlyPickingImage = false;
         _pickedImage = true;
         IsActive = true;
@@ -56,20 +51,19 @@ public class DesktopStaticCameraBackend : ICameraBackend
 
     public void Stop()
     {
-        _currentFrame = null;
         IsActive = false;
     }
 
     public uint[] GetFrame(out uint width, out uint height)
     {
-        width = (uint)(_currentFrame?.Width ?? 0);
-        height = (uint)(_currentFrame?.Height ?? 0);
-        if (_currentFrame is null || _sentImage)
+        width = (uint)(_windowViewModel?.Image?.Width ?? 0);
+        height = (uint)(_windowViewModel?.Image?.Height ?? 0);
+        if (_windowViewModel?.Image is null || _sentImage)
         {
             return [];
         }
 
-        byte[] pixels = [.. _currentFrame.GetPixelSpan()];
+        byte[] pixels = [.. _windowViewModel.Image.GetPixelSpan()];
         uint[] pixelsUint = new uint[pixels.Length / 4];
         Buffer.BlockCopy(pixels, 0, pixelsUint, 0, pixels.Length);
         return pixelsUint;
