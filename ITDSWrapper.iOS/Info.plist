@@ -33,5 +33,7 @@
 		<key>UIApplicationSupportsMultipleScenes</key>
 		<false/>
 	</dict>
+	<key>NSCameraUsageDescription</key>
+	<string>Pass through camera video feed to the DSi camera for scanning QR codes.</string>
 </dict>
 </plist>

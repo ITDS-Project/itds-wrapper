@@ -31,6 +31,7 @@ public partial class AppDelegate : AvaloniaAppDelegate<App>
             {
                 IosControllerInputDriver inputDriver = new();
                 ((App)b.Instance!).AudioBackend = new IosAudioDriver();
+                ((App)b.Instance).CameraBackend = new IosCameraBackend();
                 ((App)b.Instance).PauseDriver = new(useActivatableLifetime: true);
                 ((App)b.Instance).HapticsBackend = new IosHapticsBackend();
                 ((App)b.Instance).BorderLocator = new IosBorderLocator();
