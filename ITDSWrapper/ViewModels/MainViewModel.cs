@@ -436,7 +436,7 @@ public partial class MainViewModel : ViewModelBase
         _borderLocator = ((App)Application.Current!).BorderLocator ?? new DefaultBorderLocator();
         _borderFadeTimer.Elapsed += (_, _) => FadeBorder();
         _borderFadeTimer.Stop();
-        _logInterpreter = ((App)Application.Current!).LogInterpreter ?? new();
+        _logInterpreter = ((App)Application.Current).LogInterpreter ?? new();
         _logInterpreter.SetNextBorder = border =>
         {
             _borders[_nextBorderIdx] = border;
@@ -604,6 +604,7 @@ public partial class MainViewModel : ViewModelBase
             _dontUpdatePositionOnMonitorChange = true;
             CurrentMonitor = window.Screens.All.IndexOf(window.Screens.ScreenFromPoint(WindowPosition));
             _dontUpdatePositionOnMonitorChange = false;
+            _logInterpreter?.Window = window;
         }
     }
 

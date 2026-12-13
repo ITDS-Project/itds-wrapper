@@ -1,6 +1,10 @@
 using System;
+using Avalonia.Input.Platform;
+using Avalonia.Media;
+using Avalonia.Media.Imaging;
 using Avalonia.Threading;
 using ITDSWrapper.Core;
+using ITDSWrapper.Graphics;
 using ITDSWrapper.Input;
 using Libretro.NET.Bindings;
 
@@ -66,6 +70,28 @@ public class SteamLogInterpreter(SdlInputDriver inputDriver, InputSwitcher input
             
             case TimelineRangeEventVerb:
                 break;
+
+            case CustomOutfitVerb:
+            {
+                try
+                {
+                    if (Window?.Clipboard is not null)
+                    {
+                        string outfitBase64 = log[(endIndex + 2)..];
+                        byte[] outfit = Convert.FromBase64String(outfitBase64);
+                        Qr qr = new(outfit);
+                        Dispatcher.UIThread.Invoke(async () =>
+                        {
+                            await Window.Clipboard.SetBitmapAsync(qr.RenderBitmap());
+                        });
+                    }
+                }
+                catch (Exception ex)
+                {
+                    Console.WriteLine($"Failed to handle custom outfit: {ex.Message}");
+                }
+                break;
+            }
             
             case InputChangeStartVerb:
                 inputSwitcher.SetInputDelegate(new(InputChangeStartVerb, (_, _, _, id) =>

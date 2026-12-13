@@ -1,9 +1,13 @@
 using System;
 using System.Collections.Generic;
 using System.Text.RegularExpressions;
+using System.Threading;
 using System.Threading.Tasks;
 using ITDSWrapper.Accessibility;
 using ITDSWrapper.Playtest;
+using ITDSWrapper.Views;
+
+// ReSharper disable InconsistentNaming
 
 namespace ITDSWrapper.Core;
 
@@ -17,6 +21,7 @@ public partial class LogInterpreter : IDisposable
     private const string StartupReceivedVerb = "STARTUP_RECEIVED";
     private const string LanguageReceivedVerb = "LANG_RECEIVED";
     private const string SaveTraceVerb = "SAVE_TRACE";
+    protected const string CustomOutfitVerb = "CUSTOM_OUTFIT";
 
     public bool WatchForSdCreate { get; set; }
     public Action<string>? SetNextBorder { get; set; }
@@ -35,7 +40,9 @@ public partial class LogInterpreter : IDisposable
     
     public PlaytestApiClient PlaytestApiClient { get; } = new();
     private readonly List<string> _recentLogs = [];
-    private readonly object _recentLogsLock = new();
+    private readonly Lock _recentLogsLock = new();
+    
+    public MainWindow? Window { get; set; }
 
     public virtual int InterpretLog(string log)
     {
