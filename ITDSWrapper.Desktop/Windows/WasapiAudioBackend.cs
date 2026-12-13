@@ -1,6 +1,10 @@
-﻿using System.Collections.Generic;
-using ITDSWrapper.AudioVideo;
+﻿using ITDSWrapper.AudioVideo;
+using System.Collections.Generic;
 #if IS_WINDOWS
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using ITDSWrapper.Assets;
 using NAudio.CoreAudioApi;
 using NAudio.Wave;
 #endif
