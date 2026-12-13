@@ -40,27 +40,16 @@ jobs:
         AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY }}
         AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_KEY }}
         S3_ENDPOINT_URL: "https://${{ secrets.R2_ACCOUNT_ID }}.r2.cloudflarestorage.com"
-      
-    - name: 'Checkout melonDS DS'
-      uses: actions/checkout@v5
-      with:
-        repository: ITDS-Project/melonds-ds
-        ref: use-my-fork
-        path: melondsds
-        clean: false
-    - name: Install Dependencies (iOS)
-      shell: bash
-      run: brew install pkg-config cmake ninja ccache
 
-    # Build melonDS DS
-    - name: 'Build melonDS DS'
-      run: |
-        pushd melondsds
-        cmake -B build -Wno-deprecated -DCMAKE_BUILD_TYPE="Release" --toolchain ./cmake/toolchain/ios.toolchain.cmake -DPLATFORM=OS64 -DDEPLOYMENT_TARGET=14 -DENABLE_OGLRENDERER=OFF -DCMAKE_APPLE_SILICON_PROCESSOR="arm64" -DENABLE_JIT=OFF -DBUILD_AS_SHARED_LIBRARY=ON
-        cmake --build build
-        popd
-        cp melondsds/build/src/libretro/melondsds_libretro.dylib ITDSWrapper.iOS/melondsds_libretro.framework/melondsds_libretro
-        install_name_tool -id @rpath/melondsds_libretro.framework/melondsds_libretro ITDSWrapper.iOS/melondsds_libretro.framework/melondsds_libretro
+    - name: 'Download melonDS DS'
+      run: s5cmd cp s3://into-the-dream-spring-builds/melondsds_ios-arm64.dylib ./ITDSWrapper.iOS/melondsds_libretro.framework/melondsds_libretro
+      env:
+        AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY }}
+        AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_KEY }}
+        S3_ENDPOINT_URL: "https://${{ secrets.R2_ACCOUNT_ID }}.r2.cloudflarestorage.com"
+
+    - name: 'Setup melonDS DS'
+      run: install_name_tool -id @rpath/melondsds_libretro.framework/melondsds_libretro ITDSWrapper.iOS/melondsds_libretro.framework/melondsds_libretro
 
     - name: 'Set version in plist'
       run: sed -i '' -e "s/WRAPPER_VERSION/$Version/g" ITDSWrapper.iOS/Info.plist
@@ -146,19 +135,6 @@ jobs:
         AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY }}
         AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_KEY }}
         S3_ENDPOINT_URL: "https://${{ secrets.R2_ACCOUNT_ID }}.r2.cloudflarestorage.com"
-      
-    - name: 'Checkout melonDS DS'
-      uses: actions/checkout@v5
-      with:
-        repository: ITDS-Project/melonds-ds
-        ref: use-my-fork
-        path: melondsds
-        clean: false
-    - name: Install Dependencies (Linux)
-      uses: awalsh128/cache-apt-pkgs-action@v1.4.3
-      with:
-        packages: ccache cmake libepoxy-dev libopengl0 libopengl-dev ninja-build p7zip-full x11-xserver-utils xdg-utils xvfb
-        version: 1.2
 
     # Android-specific setup
     - name: Set up JDK 17
@@ -170,23 +146,17 @@ jobs:
       uses: android-actions/setup-android@v3
       with:
         packages: platform-tools
-    - name: Setup Android NDK
-      uses: nttld/setup-ndk@v1.5.0
-      with:
-        ndk-version: r26d
     - name: Install Android .NET workload
       run: dotnet workload install android
     - name: Make libs dir
       run: mkdir -p ITDSWrapper.Android/libs/arm64-v8a
 
-    # Build melonDS DS
-    - name: 'Build melonDS DS'
-      run: |
-        pushd melondsds
-        cmake -B build -Wno-deprecated -DCMAKE_BUILD_TYPE="Release" -DENABLE_OGLRENDERER=OFF -DANDROID_ABI=arm64-v8a -DANDROID_PLATFORM=24 -DCMAKE_TOOLCHAIN_FILE="$ANDROID_NDK/build/cmake/android.toolchain.cmake" -DENABLE_LTO_RELEASE=OFF
-        cmake --build build
-        popd
-        cp melondsds/build/src/libretro/melondsds_libretro_android.so ITDSWrapper.Android/libs/arm64-v8a/libmelondsds_libretro.so
+    - name: 'Download melonDS DS'
+      run: s5cmd cp s3://into-the-dream-spring-builds/melondsds_android-arm64.so ./ITDSWrapper.Android/libs/arm64-v8a/libmelondsds_libretro.so
+      env:
+        AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY }}
+        AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_KEY }}
+        S3_ENDPOINT_URL: "https://${{ secrets.R2_ACCOUNT_ID }}.r2.cloudflarestorage.com"
 
     # Build & Publish
     - name: Decode upload keystore
@@ -221,7 +191,7 @@ jobs:
             tfm: net10.0
             rid: 'linux-x64'
             single_file: true
-            melondsds_src: build/src/libretro/melondsds_libretro.so
+            melondsds_src: melondsds_linux-x64.so
             melondsds_dst: ITDSWrapper.Desktop/melondsds_libretro.so
             cmake_flags: ''
             shell: 'bash'
@@ -232,7 +202,7 @@ jobs:
             tfm: net10.0
             rid: 'win-x64'
             single_file: true
-            melondsds_src: build/src/libretro/melondsds_libretro.dll
+            melondsds_src: melondsds_windows-x64.dll
             melondsds_dst: ITDSWrapper.Desktop/melondsds_libretro.dll
             cmake_flags: '-DENABLE_SCCACHE=ON -DSCCACHE="C:/Users/runneradmin/.cargo/bin/sccache.exe" -DENABLE_LTO_RELEASE=OFF'
                           # Temporarily disable LTO until a regression in GCC 15 is resolved https://github.com/msys2/MINGW-packages/issues/24152
@@ -262,44 +232,14 @@ jobs:
         AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY }}
         AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_KEY }}
         S3_ENDPOINT_URL: "https://${{ secrets.R2_ACCOUNT_ID }}.r2.cloudflarestorage.com"
-
-    - name: 'Checkout melonDS DS'
-      uses: actions/checkout@v5
-      with:
-        repository: ITDS-Project/melonds-ds
-        ref: use-my-fork
-        path: melondsds
-        clean: false
-    - name: Install Dependencies (Linux)
-      if: ${{ matrix.platform.image == 'ubuntu-latest' }}
-      uses: awalsh128/cache-apt-pkgs-action@v1.4.3
-      with:
-        packages: ccache cmake libepoxy-dev libopengl0 libopengl-dev ninja-build p7zip-full x11-xserver-utils xdg-utils xvfb
-        version: 1.2
-    - name: Install MSYS2 Dependencies (Windows)
-      uses: msys2/setup-msys2@v2
-      if: ${{ matrix.platform.image == 'windows-latest' }}
-      with:
-        msystem: MINGW64
-        update: true
-        install: git pkgconf mingw-w64-x86_64-toolchain mingw-w64-x86_64-cmake
-    - name: Install CCache
-      uses: hendrikmuhs/ccache-action@53911442209d5c18de8a31615e0923161e435875
-      if: ${{ matrix.platform.image == 'windows-latest' }}
-      with:
-        key: win-x64-Release
-        variant: 'sccache'
-        # Using sccache on Windows due to https://github.com/hendrikmuhs/ccache-action/issues/112
-        verbose: 2
-        evict-old-files: job
     
-    - name: 'Build melonDS DS'
-      run: |
-        pushd melondsds
-        cmake -B build -Wno-deprecated -DCMAKE_BUILD_TYPE="Release" ${{ matrix.platform.cmake_flags }}
-        cmake --build build
-        popd
-        cp melondsds/${{ matrix.platform.melondsds_src }} ${{ matrix.platform.melondsds_dst }}
+    - name: 'Download melonDS DS'
+      run: s5cmd cp s3://into-the-dream-spring-builds/${{ matrix.platform.melondsds_src }} ${{ matrix.platform.melondsds_dst }}
+      shell: pwsh
+      env:
+        AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY }}
+        AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_KEY }}
+        S3_ENDPOINT_URL: "https://${{ secrets.R2_ACCOUNT_ID }}.r2.cloudflarestorage.com"
 
     - name: Restore & Publish Wrapper
       run: |
@@ -348,26 +288,16 @@ jobs:
         AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY }}
         AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_KEY }}
         S3_ENDPOINT_URL: "https://${{ secrets.R2_ACCOUNT_ID }}.r2.cloudflarestorage.com"
-    - name: Install Dependencies
-      shell: bash
-      run: brew install pkg-config cmake ninja ccache
-
-    - name: 'Checkout melonDS DS'
-      uses: actions/checkout@v5
-      with:
-        repository: ITDS-Project/melonds-ds
-        ref: use-my-fork
-        path: melondsds
-        clean: false
-    - name: 'Build melonDS DS'
+        
+    - name: 'Download melonDS DS'
       run: |
-        pushd melondsds
-        cmake -B build-x64 -Wno-deprecated -DCMAKE_BUILD_TYPE="Release" -DCMAKE_OSX_ARCHITECTURES:STRING="x86_64" -DCMAKE_OSX_DEPLOYMENT_TARGET=13.0 -DENABLE_OGLRENDERER=OFF -DCMAKE_APPLE_SILICON_PROCESSOR="x86_64" -DBUILD_AS_SHARED_LIBRARY=ON
-        cmake --build build-x64
-        cmake -B build-arm64 -Wno-deprecated -DCMAKE_BUILD_TYPE="Release" -DCMAKE_OSX_ARCHITECTURES:STRING="arm64" -DCMAKE_OSX_DEPLOYMENT_TARGET=13.0 -DENABLE_OGLRENDERER=OFF -DCMAKE_APPLE_SILICON_PROCESSOR="arm64" -DENABLE_JIT=OFF -DBUILD_AS_SHARED_LIBRARY=ON
-        cmake --build build-arm64
-        popd
-        lipo -create melondsds/build-x64/src/libretro/melondsds_libretro.dylib melondsds/build-arm64/src/libretro/melondsds_libretro.dylib -output ITDSWrapper.Desktop/melondsds_libretro.dylib
+        s5cmd cp s3://into-the-dream-spring-builds/melondsds_macos-x64.dylib ./melondsds_macos-x64.dylib
+        s5cmd cp s3://into-the-dream-spring-builds/melondsds_macos-arm64.dylib ./melondsds_macos-arm64.dylib
+        lipo -create melondsds_macos-x64.dylib melondsds_macos-arm64.dylib -output ITDSWrapper.Desktop/melondsds_libretro.dylib
+      env:
+        AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY }}
+        AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_KEY }}
+        S3_ENDPOINT_URL: "https://${{ secrets.R2_ACCOUNT_ID }}.r2.cloudflarestorage.com"
 
     - name: Install macOS Workload
       run: dotnet workload install macos
