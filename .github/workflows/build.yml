@@ -193,7 +193,6 @@ jobs:
             single_file: true
             melondsds_src: melondsds_linux-x64.so
             melondsds_dst: ITDSWrapper.Desktop/melondsds_libretro.so
-            cmake_flags: ''
             shell: 'bash'
             artifact: 'publish'
             steamworks_target: 'publish'
@@ -204,8 +203,6 @@ jobs:
             single_file: true
             melondsds_src: melondsds_windows-x64.dll
             melondsds_dst: ITDSWrapper.Desktop/melondsds_libretro.dll
-            cmake_flags: '-DENABLE_SCCACHE=ON -DSCCACHE="C:/Users/runneradmin/.cargo/bin/sccache.exe" -DENABLE_LTO_RELEASE=OFF'
-                          # Temporarily disable LTO until a regression in GCC 15 is resolved https://github.com/msys2/MINGW-packages/issues/24152
             shell: 'msys2 {0}'
             artifact: 'publish'
             steamworks_target: 'publish'
