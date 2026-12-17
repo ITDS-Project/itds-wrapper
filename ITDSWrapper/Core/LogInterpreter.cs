@@ -3,8 +3,10 @@ using System.Collections.Generic;
 using System.Text.RegularExpressions;
 using System.Threading;
 using System.Threading.Tasks;
+using Avalonia.Threading;
 using ITDSWrapper.Accessibility;
 using ITDSWrapper.Playtest;
+using ITDSWrapper.ViewModels;
 using ITDSWrapper.Views;
 
 // ReSharper disable InconsistentNaming
@@ -21,6 +23,7 @@ public partial class LogInterpreter : IDisposable
     private const string StartupReceivedVerb = "STARTUP_RECEIVED";
     private const string LanguageReceivedVerb = "LANG_RECEIVED";
     private const string SaveTraceVerb = "SAVE_TRACE";
+    private const string RecommendedScreenLayoutVerb = "RECOMMENDED_SCREEN_LAYOUT";
     protected const string CustomOutfitVerb = "CUSTOM_OUTFIT";
 
     public bool WatchForSdCreate { get; set; }
@@ -94,6 +97,36 @@ public partial class LogInterpreter : IDisposable
             case ScreenReaderVerb:
                 ScreenReader?.Speak(TextColorRegex().Replace(logParam, ""));
                 break;
+
+            case RecommendedScreenLayoutVerb:
+            {
+                string layout = log[(endIndex + 2)..^1];
+                Dispatcher.UIThread.InvokeAsync(() =>
+                {
+                    var view = (MainViewModel)Window!.DataContext;
+                    switch (layout)
+                    {
+                        case "Horizontal":
+                            view?.RecommendedScreenLayoutIdx = (int)ScreenLayout.LEFT_RIGHT;
+                            if (view?.TargetScreenLayoutOptionIdx == (int)ScreenLayoutSetting.AUTO)
+                            {
+                                view.ChangeScreenLayout(ScreenLayout.LEFT_RIGHT, true);
+                            }
+                            break;
+                        case "Vertical":
+                            view?.RecommendedScreenLayoutIdx = (int)ScreenLayout.TOP_BOTTOM;
+                            if (view?.TargetScreenLayoutOptionIdx == (int)ScreenLayoutSetting.AUTO)
+                            {
+                                view.ChangeScreenLayout(ScreenLayout.TOP_BOTTOM, true);
+                            }
+                            break;
+                        default:
+                            Console.WriteLine($"Unknown recommended screen layout: {layout}");
+                            break;
+                    }
+                });
+                break;
+            }
 
             case StartupReceivedVerb:
                 StartupReceived = true;
