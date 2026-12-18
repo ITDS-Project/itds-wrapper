@@ -364,7 +364,16 @@ namespace ITDSWrapper.Assets {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Horizontal (Bottom on Right).
+        ///   Looks up a localized string similar to Auto.
+        /// </summary>
+        public static string ScreenLayoutAuto {
+            get {
+                return ResourceManager.GetString("ScreenLayoutAuto", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Touch Screen on Right.
         /// </summary>
         public static string ScreenLayoutLeftRight {
             get {
@@ -373,7 +382,7 @@ namespace ITDSWrapper.Assets {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Horizontal (Bottom on Left).
+        ///   Looks up a localized string similar to Touch Screen on Left.
         /// </summary>
         public static string ScreenLayoutRightLeft {
             get {

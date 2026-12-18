@@ -145,6 +145,36 @@ public partial class MainViewModel : ViewModelBase
     [Reactive] public partial bool TargetScreenLayoutLocked { get; set; } = false;
     [Reactive] public partial string TargetScreenLayoutDesc { get; set; } = Strings.ScreenLayoutTopBottom;
 
+    public int TargetScreenLayoutOptionIdx
+    {
+        get;
+        set
+        {
+            if (value < 0 || value >= Enum.GetNames<ScreenLayoutSetting>().Length)
+                return;
+            field = value;
+            TargetScreenLayoutDesc = new[]
+            {
+                Strings.ScreenLayoutAuto, Strings.ScreenLayoutTopBottom, Strings.ScreenLayoutLeftRight, Strings.ScreenLayoutRightLeft
+            }[value];
+        }
+    }
+    
+    public int RecommendedScreenLayoutIdx
+    {
+        get;
+        set
+        {
+            if (value < 0 || value >= Enum.GetNames<ScreenLayout>().Length)
+                return;
+            field = value;
+            if (TargetScreenLayoutOptionIdx == (int)ScreenLayoutSetting.AUTO)
+            {
+                TargetScreenLayoutIdx = value;
+            }
+        }
+    }
+    
     public int TargetScreenLayoutIdx
     {
         get;
@@ -153,10 +183,6 @@ public partial class MainViewModel : ViewModelBase
             if (value < 0 || value >= Enum.GetNames<ScreenLayout>().Length)
                 return;
             field = value;
-            TargetScreenLayoutDesc = new[]
-            {
-                Strings.ScreenLayoutTopBottom, Strings.ScreenLayoutLeftRight, Strings.ScreenLayoutRightLeft
-            }[value];
         }
     }
 
@@ -416,7 +442,7 @@ public partial class MainViewModel : ViewModelBase
     public MainViewModel()
     {
         WrapperSettings = Settings.Load(RetroWrapper.GetDirectoryForPlatform("settings"));
-        TargetScreenLayoutIdx = IsMobile ? (int)ScreenLayout.TOP_BOTTOM : (int)WrapperSettings.CurrentScreenLayout;
+        TargetScreenLayoutOptionIdx = TargetScreenLayoutIdx = IsMobile ? (int)ScreenLayout.TOP_BOTTOM : (int)WrapperSettings.CurrentScreenLayout;
         LinuxRenderingModeIdx = (int)WrapperSettings.LinuxRenderingMode;
         MacOsRenderingModeIdx = (int)WrapperSettings.MacOsRenderingMode;
         WindowsRenderingModeIdx = (int)WrapperSettings.WindowsRenderingMode;
@@ -829,17 +855,17 @@ public partial class MainViewModel : ViewModelBase
 
     private void ChangeScreenLayout(bool forward)
     {
-        if (!forward && TargetScreenLayoutIdx == 0)
+        if (!forward && TargetScreenLayoutOptionIdx == 0)
         {
-            TargetScreenLayoutIdx = Enum.GetValues<ScreenLayout>().Length - 1;
+            TargetScreenLayoutOptionIdx = Enum.GetValues<ScreenLayoutSetting>().Length - 1;
         }
         else
         {
-            TargetScreenLayoutIdx =
-                (TargetScreenLayoutIdx + (forward ? 1 : -1)) % Enum.GetValues<ScreenLayout>().Length;
+            TargetScreenLayoutOptionIdx =
+                (TargetScreenLayoutOptionIdx + (forward ? 1 : -1)) % Enum.GetValues<ScreenLayoutSetting>().Length;
         }
 
-        if (TargetScreenLayoutIdx == (int)WrapperSettings.CurrentScreenLayout)
+        if (TargetScreenLayoutOptionIdx == (int)WrapperSettings.CurrentScreenLayout)
         {
             _settingsChangesBuffer.Remove(Setting.SCREEN_LAYOUT);
         }
@@ -847,7 +873,8 @@ public partial class MainViewModel : ViewModelBase
         {
             _settingsChangesBuffer[Setting.SCREEN_LAYOUT] = () =>
             {
-                int numPresses = TargetScreenLayoutIdx - (int)WrapperSettings.CurrentScreenLayout;
+                int numPresses = TargetScreenLayoutIdx - (WrapperSettings.CurrentScreenLayout == ScreenLayoutSetting.AUTO
+                    ? RecommendedScreenLayoutIdx : (int)WrapperSettings.CurrentScreenLayout - 1);
                 numPresses = numPresses < 0 ? Enum.GetValues<ScreenLayout>().Length + numPresses : numPresses;
 
                 ChangeEmulatedScreenLayout();
@@ -856,11 +883,11 @@ public partial class MainViewModel : ViewModelBase
         }
     }
 
-    private void ChangeScreenLayout(ScreenLayout targetLayout)
+    public void ChangeScreenLayout(ScreenLayout targetLayout, bool doNow = false)
     {
         TargetScreenLayoutIdx = (int)targetLayout;
 
-        if (TargetScreenLayoutIdx == (int)WrapperSettings.CurrentScreenLayout)
+        if (TargetScreenLayoutIdx == (WrapperSettings.CurrentScreenLayout == ScreenLayoutSetting.AUTO ? RecommendedScreenLayoutIdx : (int)WrapperSettings.CurrentScreenLayout - 1))
         {
             _settingsChangesBuffer.Remove(Setting.SCREEN_LAYOUT);
         }
@@ -868,12 +895,23 @@ public partial class MainViewModel : ViewModelBase
         {
             _settingsChangesBuffer[Setting.SCREEN_LAYOUT] = () =>
             {
-                int numPresses = TargetScreenLayoutIdx - (int)WrapperSettings.CurrentScreenLayout;
+                int numPresses = TargetScreenLayoutIdx - (WrapperSettings.CurrentScreenLayout == ScreenLayoutSetting.AUTO
+                                     ? RecommendedScreenLayoutIdx : (int)WrapperSettings.CurrentScreenLayout - 1);
                 numPresses = numPresses < 0 ? Enum.GetValues<ScreenLayout>().Length + numPresses : numPresses;
 
                 ChangeEmulatedScreenLayout();
                 SendLayoutChangeToCore(numPresses);
             };
+        }
+
+        if (doNow)
+        {
+            foreach (Setting setting in _settingsChangesBuffer.Keys)
+            {
+                _settingsChangesBuffer[setting].Invoke();
+            }
+
+            _settingsChangesBuffer.Clear();
         }
     }
 
@@ -1065,8 +1103,12 @@ public partial class MainViewModel : ViewModelBase
 
     public void ChangeEmulatedScreenLayout()
     {
-        WrapperSettings.CurrentScreenLayout = (ScreenLayout)TargetScreenLayoutIdx;
-        switch (WrapperSettings.CurrentScreenLayout)
+        if (TargetScreenLayoutOptionIdx == (int)ScreenLayoutSetting.AUTO)
+        {
+            TargetScreenLayoutOptionIdx = RecommendedScreenLayoutIdx;
+        }
+        WrapperSettings.CurrentScreenLayout = (ScreenLayoutSetting)TargetScreenLayoutOptionIdx;
+        switch ((ScreenLayout)TargetScreenLayoutOptionIdx)
         {
             default:
             case ScreenLayout.TOP_BOTTOM:
@@ -1165,7 +1207,7 @@ public partial class MainViewModel : ViewModelBase
         if (pressedArgs is not null)
         {
             Point pos = pressedArgs.GetCurrentPoint(relativeTo).Position;
-            _pointerState?.Press(pos.X, pos.Y, WrapperSettings.CurrentScreenLayout);
+            _pointerState?.Press(pos.X, pos.Y, (ScreenLayout)TargetScreenLayoutIdx);
         }
         else if (releasedArgs is not null)
         {
@@ -1174,7 +1216,7 @@ public partial class MainViewModel : ViewModelBase
         else if (movedArgs is not null && (_pointerState?.Pressed ?? false))
         {
             Point pos = movedArgs.GetCurrentPoint(relativeTo).Position;
-            _pointerState.Press(pos.X, pos.Y, WrapperSettings.CurrentScreenLayout);
+            _pointerState.Press(pos.X, pos.Y, (ScreenLayout)TargetScreenLayoutIdx);
         }
     }
 

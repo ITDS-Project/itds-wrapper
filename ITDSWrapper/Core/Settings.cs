@@ -22,7 +22,7 @@ public class Settings
     public WindowingMode WindowingMode { get; set; } = WindowingMode.FULL_SCREEN;
     public int WindowLocationX { get; set; }
     public int WindowLocationY { get; set; }
-    public ScreenLayout CurrentScreenLayout { get; set; } = ScreenLayout.TOP_BOTTOM;
+    public ScreenLayoutSetting CurrentScreenLayout { get; set; } = ScreenLayoutSetting.AUTO;
     public DualScreenSettings DualScreenMode { get; set; } = DualScreenSettings.AUTO;
     public WindowsRenderingMode WindowsRenderingMode { get; set; } = WindowsRenderingMode.ANGLE_EGL;
     public MacOsRenderingMode MacOsRenderingMode { get; set; } = MacOsRenderingMode.OPENGL;
@@ -53,6 +53,14 @@ public enum WindowingMode
     FULL_SCREEN,
     BORDERLESS,
     WINDOWED,
+}
+
+public enum ScreenLayoutSetting
+{
+    AUTO,
+    TOP_BOTTOM,
+    LEFT_RIGHT,
+    RIGHT_LEFT,
 }
 
 public enum ScreenLayout
