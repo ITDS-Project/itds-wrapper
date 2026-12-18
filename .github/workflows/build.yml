@@ -320,8 +320,8 @@ jobs:
         mv ITDSWrapper.Desktop/bin/Release/net10.0-macos/ITDSWrapper.Desktop.app "./Into the Dream Spring.app"
       shell: pwsh
     - name: Zip wrapper
-      run: Compress-Archive -Path "./Into the Dream Spring.app" -DestinationPath ./macos.zip
-      shell: pwsh
+      run: ditto -c -k --keepParent "Into the Dream Spring.app" macos.zip
+      shell: bash
     - name: 'Upload wrappers to bucket'
       run: |
         s5cmd cp macos.zip s3://into-the-dream-spring-wrapper/
