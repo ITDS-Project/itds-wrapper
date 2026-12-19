@@ -316,8 +316,8 @@ jobs:
         mv helper-x64/SteamworksHelper "ITDSWrapper.Desktop/bin/Release/net10.0-macos/Into the Dream Spring.app/Contents/MacOS/SteamworksHelper-x64"
         mv helper-arm64/SteamworksHelper "ITDSWrapper.Desktop/bin/Release/net10.0-macos/Into the Dream Spring.app/Contents/MacOS/SteamworksHelper-arm64"
         mv helper-arm64/libsteam_api.dylib "ITDSWrapper.Desktop/bin/Release/net10.0-macos/Into the Dream Spring.app/Contents/MacOS/"
-        cp ITDSWrapper.Desktop/macos/ITDSWrapper ITDSWRapper.Desktop/bin/Release/net10.0-macos/Into the Dream Spring.app/Contents/MacOS/ITDSWrapper
-        mv ITDSWrapper.Desktop/bin/Release/net10.0-macos/Into the Dream Spring.app "./Into the Dream Spring.app"
+        cp ITDSWrapper.Desktop/macos/ITDSWrapper "ITDSWrapper.Desktop/bin/Release/net10.0-macos/Into the Dream Spring.app/Contents/MacOS/ITDSWrapper"
+        mv "ITDSWrapper.Desktop/bin/Release/net10.0-macos/Into the Dream Spring.app" "./Into the Dream Spring.app"
       shell: pwsh
     - name: Zip wrapper
       run: ditto -c -k --keepParent "Into the Dream Spring.app" macos.zip

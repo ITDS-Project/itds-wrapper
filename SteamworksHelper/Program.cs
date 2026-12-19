@@ -56,12 +56,16 @@ public static class Program
             {
                 ProcessStartInfo psi =
                     new(RuntimeInformation.OSArchitecture == Architecture.Arm64
-                        ? "/usr/bin/arch -arm64 \"./Into the Dream Spring\""
+                        ? "/usr/bin/arch"
                         : "./Into the Dream Spring")
                     {
                         UseShellExecute = false,
                         CreateNoWindow = false,
                     };
+                if (RuntimeInformation.OSArchitecture == Architecture.Arm64)
+                {
+                    psi.Arguments = "-arm64 \"./Into the Dream Spring\"";
+                }
                 Process.Start(psi);
             }
             else
