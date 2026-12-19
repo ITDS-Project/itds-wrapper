@@ -42,6 +42,7 @@ public partial class LogInterpreter : IDisposable
     }
 
     public ScreenLayout RecommendedScreenLayout { get; set; }
+    public ScreenLayout CurrentAutoScreenLayout { get; set; }
 
     public PlaytestApiClient PlaytestApiClient { get; } = new();
     private readonly List<string> _recentLogs = [];

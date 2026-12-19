@@ -427,7 +427,7 @@ public partial class MainViewModel : ViewModelBase
     public MainViewModel()
     {
         WrapperSettings = Settings.Load(RetroWrapper.GetDirectoryForPlatform("settings"));
-        TargetScreenLayoutOptionIdx = TargetScreenLayoutIdx = IsMobile ? (int)ScreenLayout.TOP_BOTTOM : (int)WrapperSettings.CurrentScreenLayout;
+        TargetScreenLayoutOptionIdx = IsMobile ? (int)ScreenLayout.TOP_BOTTOM : (int)WrapperSettings.CurrentScreenLayout;
         LinuxRenderingModeIdx = (int)WrapperSettings.LinuxRenderingMode;
         MacOsRenderingModeIdx = (int)WrapperSettings.MacOsRenderingMode;
         WindowsRenderingModeIdx = (int)WrapperSettings.WindowsRenderingMode;
@@ -457,6 +457,10 @@ public partial class MainViewModel : ViewModelBase
         {
             StartScreenReader();
         }
+
+        _logInterpreter.CurrentAutoScreenLayout = WrapperSettings.CurrentScreenLayout == ScreenLayoutSetting.AUTO
+            ? ScreenLayout.TOP_BOTTOM
+            : (ScreenLayout)(WrapperSettings.CurrentScreenLayout - 1);
 
         Wrapper.OnReceiveLog = HandleLog;
         Wrapper.LoadCore();
@@ -850,20 +854,30 @@ public partial class MainViewModel : ViewModelBase
                 (TargetScreenLayoutOptionIdx + (forward ? 1 : -1)) % Enum.GetValues<ScreenLayoutSetting>().Length;
         }
 
-        if (TargetScreenLayoutOptionIdx == (int)WrapperSettings.CurrentScreenLayout)
+        TargetScreenLayoutIdx = TargetScreenLayoutOptionIdx == 0
+            ? (int)(_logInterpreter?.RecommendedScreenLayout ?? 0)
+            : TargetScreenLayoutOptionIdx - 1;
+        if (TargetScreenLayoutIdx == (WrapperSettings.CurrentScreenLayout == ScreenLayoutSetting.AUTO
+                ? (int)(_logInterpreter?.CurrentAutoScreenLayout ?? 0)
+                : (int)WrapperSettings.CurrentScreenLayout - 1))
         {
-            _settingsChangesBuffer.Remove(Setting.SCREEN_LAYOUT);
+            _settingsChangesBuffer[Setting.SCREEN_LAYOUT] = () =>
+            {
+                WrapperSettings.CurrentScreenLayout = (ScreenLayoutSetting)TargetScreenLayoutOptionIdx;
+            };
         }
         else
         {
             _settingsChangesBuffer[Setting.SCREEN_LAYOUT] = () =>
             {
                 int numPresses = TargetScreenLayoutIdx - (WrapperSettings.CurrentScreenLayout == ScreenLayoutSetting.AUTO
-                    ? (int)(_logInterpreter?.RecommendedScreenLayout ?? 0) : (int)WrapperSettings.CurrentScreenLayout - 1);
+                    ? (int)(_logInterpreter?.CurrentAutoScreenLayout ?? 0) : (int)WrapperSettings.CurrentScreenLayout - 1);
                 numPresses = numPresses < 0 ? Enum.GetValues<ScreenLayout>().Length + numPresses : numPresses;
 
                 ChangeEmulatedScreenLayout();
                 SendLayoutChangeToCore(numPresses);
+                if (TargetScreenLayoutOptionIdx == (int)ScreenLayoutSetting.AUTO)
+                    _logInterpreter?.CurrentAutoScreenLayout = (ScreenLayout)TargetScreenLayoutIdx;
             };
         }
     }
@@ -872,22 +886,27 @@ public partial class MainViewModel : ViewModelBase
     {
         TargetScreenLayoutIdx = (int)targetLayout;
 
-        if (TargetScreenLayoutIdx == (WrapperSettings.CurrentScreenLayout == ScreenLayoutSetting.AUTO
-                ? (int)(_logInterpreter?.RecommendedScreenLayout ?? 0)
+        if ((int)targetLayout == (WrapperSettings.CurrentScreenLayout == ScreenLayoutSetting.AUTO
+                ? (int)(_logInterpreter?.CurrentAutoScreenLayout ?? 0)
                 : (int)WrapperSettings.CurrentScreenLayout - 1))
         {
-            _settingsChangesBuffer.Remove(Setting.SCREEN_LAYOUT);
+            _settingsChangesBuffer[Setting.SCREEN_LAYOUT] = () =>
+            {
+                WrapperSettings.CurrentScreenLayout = (ScreenLayoutSetting)TargetScreenLayoutOptionIdx;
+            };
         }
         else
         {
             _settingsChangesBuffer[Setting.SCREEN_LAYOUT] = () =>
             {
                 int numPresses = TargetScreenLayoutIdx - (WrapperSettings.CurrentScreenLayout == ScreenLayoutSetting.AUTO
-                                     ? (int)(_logInterpreter?.RecommendedScreenLayout ?? 0) : (int)WrapperSettings.CurrentScreenLayout - 1);
+                                     ? (int)(_logInterpreter?.CurrentAutoScreenLayout ?? 0) : (int)WrapperSettings.CurrentScreenLayout - 1);
                 numPresses = numPresses < 0 ? Enum.GetValues<ScreenLayout>().Length + numPresses : numPresses;
 
                 ChangeEmulatedScreenLayout();
                 SendLayoutChangeToCore(numPresses);
+                if (TargetScreenLayoutOptionIdx == (int)ScreenLayoutSetting.AUTO)
+                    _logInterpreter?.CurrentAutoScreenLayout = (ScreenLayout)TargetScreenLayoutIdx;
             };
         }
 
@@ -1092,10 +1111,10 @@ public partial class MainViewModel : ViewModelBase
     {
         if (TargetScreenLayoutOptionIdx == (int)ScreenLayoutSetting.AUTO)
         {
-            TargetScreenLayoutOptionIdx = (int)(_logInterpreter?.RecommendedScreenLayout ?? 0);
+            TargetScreenLayoutIdx = (int)(_logInterpreter?.RecommendedScreenLayout ?? 0);
         }
         WrapperSettings.CurrentScreenLayout = (ScreenLayoutSetting)TargetScreenLayoutOptionIdx;
-        switch ((ScreenLayout)TargetScreenLayoutOptionIdx)
+        switch ((ScreenLayout)TargetScreenLayoutIdx)
         {
             default:
             case ScreenLayout.TOP_BOTTOM:
@@ -1234,6 +1253,13 @@ public partial class MainViewModel : ViewModelBase
                 {
                     logTicks = 0;
                     _ = Task.Run(async () => await _logInterpreter?.FlushLogs());
+                }
+
+                if (WrapperSettings.CurrentScreenLayout == ScreenLayoutSetting.AUTO &&
+                    _logInterpreter is not null &&
+                    _logInterpreter!.RecommendedScreenLayout != (ScreenLayout)TargetScreenLayoutIdx)
+                {
+                    ChangeScreenLayout(_logInterpreter.RecommendedScreenLayout, true);
                 }
 
                 while (DateTime.Now < nextTick)
