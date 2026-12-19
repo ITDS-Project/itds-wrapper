@@ -40,7 +40,9 @@ public partial class LogInterpreter : IDisposable
         get => PlaytestApiClient.Username;
         set => PlaytestApiClient.Username = value;
     }
-    
+
+    public ScreenLayout RecommendedScreenLayout { get; set; }
+
     public PlaytestApiClient PlaytestApiClient { get; } = new();
     private readonly List<string> _recentLogs = [];
     private readonly Lock _recentLogsLock = new();
@@ -103,22 +105,13 @@ public partial class LogInterpreter : IDisposable
                 string layout = log[(endIndex + 2)..^1];
                 Dispatcher.UIThread.InvokeAsync(() =>
                 {
-                    var view = (MainViewModel)Window!.DataContext;
                     switch (layout)
                     {
                         case "Horizontal":
-                            view?.RecommendedScreenLayoutIdx = (int)ScreenLayout.LEFT_RIGHT;
-                            if (view?.TargetScreenLayoutOptionIdx == (int)ScreenLayoutSetting.AUTO)
-                            {
-                                view.ChangeScreenLayout(ScreenLayout.LEFT_RIGHT, true);
-                            }
+                            RecommendedScreenLayout = ScreenLayout.LEFT_RIGHT;
                             break;
                         case "Vertical":
-                            view?.RecommendedScreenLayoutIdx = (int)ScreenLayout.TOP_BOTTOM;
-                            if (view?.TargetScreenLayoutOptionIdx == (int)ScreenLayoutSetting.AUTO)
-                            {
-                                view.ChangeScreenLayout(ScreenLayout.TOP_BOTTOM, true);
-                            }
+                            RecommendedScreenLayout = ScreenLayout.TOP_BOTTOM;
                             break;
                         default:
                             Console.WriteLine($"Unknown recommended screen layout: {layout}");

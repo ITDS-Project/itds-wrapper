@@ -160,21 +160,6 @@ public partial class MainViewModel : ViewModelBase
         }
     }
     
-    public int RecommendedScreenLayoutIdx
-    {
-        get;
-        set
-        {
-            if (value < 0 || value >= Enum.GetNames<ScreenLayout>().Length)
-                return;
-            field = value;
-            if (TargetScreenLayoutOptionIdx == (int)ScreenLayoutSetting.AUTO)
-            {
-                TargetScreenLayoutIdx = value;
-            }
-        }
-    }
-    
     public int TargetScreenLayoutIdx
     {
         get;
@@ -874,7 +859,7 @@ public partial class MainViewModel : ViewModelBase
             _settingsChangesBuffer[Setting.SCREEN_LAYOUT] = () =>
             {
                 int numPresses = TargetScreenLayoutIdx - (WrapperSettings.CurrentScreenLayout == ScreenLayoutSetting.AUTO
-                    ? RecommendedScreenLayoutIdx : (int)WrapperSettings.CurrentScreenLayout - 1);
+                    ? (int)(_logInterpreter?.RecommendedScreenLayout ?? 0) : (int)WrapperSettings.CurrentScreenLayout - 1);
                 numPresses = numPresses < 0 ? Enum.GetValues<ScreenLayout>().Length + numPresses : numPresses;
 
                 ChangeEmulatedScreenLayout();
@@ -887,7 +872,9 @@ public partial class MainViewModel : ViewModelBase
     {
         TargetScreenLayoutIdx = (int)targetLayout;
 
-        if (TargetScreenLayoutIdx == (WrapperSettings.CurrentScreenLayout == ScreenLayoutSetting.AUTO ? RecommendedScreenLayoutIdx : (int)WrapperSettings.CurrentScreenLayout - 1))
+        if (TargetScreenLayoutIdx == (WrapperSettings.CurrentScreenLayout == ScreenLayoutSetting.AUTO
+                ? (int)(_logInterpreter?.RecommendedScreenLayout ?? 0)
+                : (int)WrapperSettings.CurrentScreenLayout - 1))
         {
             _settingsChangesBuffer.Remove(Setting.SCREEN_LAYOUT);
         }
@@ -896,7 +883,7 @@ public partial class MainViewModel : ViewModelBase
             _settingsChangesBuffer[Setting.SCREEN_LAYOUT] = () =>
             {
                 int numPresses = TargetScreenLayoutIdx - (WrapperSettings.CurrentScreenLayout == ScreenLayoutSetting.AUTO
-                                     ? RecommendedScreenLayoutIdx : (int)WrapperSettings.CurrentScreenLayout - 1);
+                                     ? (int)(_logInterpreter?.RecommendedScreenLayout ?? 0) : (int)WrapperSettings.CurrentScreenLayout - 1);
                 numPresses = numPresses < 0 ? Enum.GetValues<ScreenLayout>().Length + numPresses : numPresses;
 
                 ChangeEmulatedScreenLayout();
@@ -1105,7 +1092,7 @@ public partial class MainViewModel : ViewModelBase
     {
         if (TargetScreenLayoutOptionIdx == (int)ScreenLayoutSetting.AUTO)
         {
-            TargetScreenLayoutOptionIdx = RecommendedScreenLayoutIdx;
+            TargetScreenLayoutOptionIdx = (int)(_logInterpreter?.RecommendedScreenLayout ?? 0);
         }
         WrapperSettings.CurrentScreenLayout = (ScreenLayoutSetting)TargetScreenLayoutOptionIdx;
         switch ((ScreenLayout)TargetScreenLayoutOptionIdx)
