@@ -3,8 +3,10 @@ using System.Collections.Generic;
 using System.Text.RegularExpressions;
 using System.Threading;
 using System.Threading.Tasks;
+using Avalonia.Threading;
 using ITDSWrapper.Accessibility;
 using ITDSWrapper.Playtest;
+using ITDSWrapper.ViewModels;
 using ITDSWrapper.Views;
 
 // ReSharper disable InconsistentNaming
@@ -21,6 +23,7 @@ public partial class LogInterpreter : IDisposable
     private const string StartupReceivedVerb = "STARTUP_RECEIVED";
     private const string LanguageReceivedVerb = "LANG_RECEIVED";
     private const string SaveTraceVerb = "SAVE_TRACE";
+    private const string RecommendedScreenLayoutVerb = "RECOMMENDED_SCREEN_LAYOUT";
     protected const string CustomOutfitVerb = "CUSTOM_OUTFIT";
 
     public bool WatchForSdCreate { get; set; }
@@ -37,7 +40,10 @@ public partial class LogInterpreter : IDisposable
         get => PlaytestApiClient.Username;
         set => PlaytestApiClient.Username = value;
     }
-    
+
+    public ScreenLayout RecommendedScreenLayout { get; set; }
+    public ScreenLayout CurrentAutoScreenLayout { get; set; }
+
     public PlaytestApiClient PlaytestApiClient { get; } = new();
     private readonly List<string> _recentLogs = [];
     private readonly Lock _recentLogsLock = new();
@@ -94,6 +100,27 @@ public partial class LogInterpreter : IDisposable
             case ScreenReaderVerb:
                 ScreenReader?.Speak(TextColorRegex().Replace(logParam, ""));
                 break;
+
+            case RecommendedScreenLayoutVerb:
+            {
+                string layout = log[(endIndex + 2)..^1];
+                Dispatcher.UIThread.InvokeAsync(() =>
+                {
+                    switch (layout)
+                    {
+                        case "Horizontal":
+                            RecommendedScreenLayout = ScreenLayout.LEFT_RIGHT;
+                            break;
+                        case "Vertical":
+                            RecommendedScreenLayout = ScreenLayout.TOP_BOTTOM;
+                            break;
+                        default:
+                            Console.WriteLine($"Unknown recommended screen layout: {layout}");
+                            break;
+                    }
+                });
+                break;
+            }
 
             case StartupReceivedVerb:
                 StartupReceived = true;

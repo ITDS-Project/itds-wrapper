@@ -54,13 +54,13 @@
         <value>Windowing Mode</value>
     </data>
     <data name="ScreenLayoutLeftRight" xml:space="preserve">
-        <value>Horizontal (Bottom on Right)</value>
+        <value>Touch Screen on Right</value>
     </data>
     <data name="ScreenLayoutTopBottom" xml:space="preserve">
         <value>Vertical</value>
     </data>
     <data name="ScreenLayoutRightLeft" xml:space="preserve">
-        <value>Horizontal (Bottom on Left)</value>
+        <value>Touch Screen on Left</value>
     </data>
     <data name="SettingsGeneral" xml:space="preserve">
         <value>General Settings</value>
@@ -259,5 +259,8 @@
     </data>
     <data name="StaticCameraSelect" xml:space="preserve">
         <value>Get an outfit QR code!</value>
+    </data>
+    <data name="ScreenLayoutAuto" xml:space="preserve">
+        <value>Auto</value>
     </data>
 </root>
