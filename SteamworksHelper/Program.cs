@@ -65,7 +65,7 @@ public static class Program
                 if (RuntimeInformation.OSArchitecture == Architecture.Arm64)
                 {
                     psi.ArgumentList.Add("-arm64"); 
-                    psi.ArgumentList.Add("\"./Into the Dream Spring\"");
+                    psi.ArgumentList.Add("./Into the Dream Spring");
                 }
                 Process.Start(psi);
             }
