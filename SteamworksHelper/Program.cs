@@ -3,6 +3,7 @@ using System.Diagnostics;
 using System.IO;
 using System.IO.Pipes;
 using System.Linq;
+using System.Runtime.InteropServices;
 using System.Text;
 using System.Threading.Tasks;
 using Steamworks;
@@ -13,7 +14,7 @@ public static class Program
 {
     private const string ResetAchievementsEnvironmentVariable = "RESET_ACHIEVEMENTS";
     private const string GamePathEnvironmentVariable = "ITDS_PATH";
-    
+
     private static void Main(string[] args)
     {
         MainAsync().GetAwaiter().GetResult();
@@ -49,29 +50,37 @@ public static class Program
         {
             if (OperatingSystem.IsWindows())
             {
-                Process.Start(".\\ITDSWrapper.Desktop.exe");
+                Process.Start(".\\Into the Dream Spring.exe");
             }
             else if (OperatingSystem.IsMacOS())
             {
-                ProcessStartInfo psi = new("./ITDSWrapper.Desktop")
+                ProcessStartInfo psi =
+                    new(RuntimeInformation.OSArchitecture == Architecture.Arm64
+                        ? "/usr/bin/arch"
+                        : Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Into the Dream Spring"))
+                    {
+                        UseShellExecute = false,
+                        CreateNoWindow = false,
+                    };
+                if (RuntimeInformation.OSArchitecture == Architecture.Arm64)
                 {
-                    UseShellExecute = false,
-                    CreateNoWindow = false,
-                };
+                    psi.ArgumentList.Add("-arm64"); 
+                    psi.ArgumentList.Add(Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Into the Dream Spring"));
+                }
                 Process.Start(psi);
             }
             else
             {
-                Process.Start("./ITDSWrapper.Desktop");
+                Process.Start("./Into the Dream Spring");
             }
         }
-        
+
         NamedPipeServerStream steamworksServer = new("SteamworksHelperPipe");
         NamedPipeClientStream steamworksClient = new("SteamworksReturnPipe");
         await steamworksClient.ConnectAsync();
         bool loop = true;
         await steamworksServer.WaitForConnectionAsync();
-        
+
         for (int i = 0; loop;)
         {
             try
