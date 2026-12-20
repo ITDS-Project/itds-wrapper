@@ -57,7 +57,7 @@ public static class Program
                 ProcessStartInfo psi =
                     new(RuntimeInformation.OSArchitecture == Architecture.Arm64
                         ? "/usr/bin/arch"
-                        : "./Into the Dream Spring")
+                        : Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Into the Dream Spring"))
                     {
                         UseShellExecute = false,
                         CreateNoWindow = false,
