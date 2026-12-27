@@ -14,5 +14,5 @@ public class ITDSModManifest
 
 public record ModFolder(string Path, string RomPath);
 public record ModFile(string Path, string RomPath);
-public record Arm9PatchData(uint Address, byte[] Data);
+public record Arm9PatchData(uint Address, string Data);
 public record Arm9PatchFile(uint Address, string Path);

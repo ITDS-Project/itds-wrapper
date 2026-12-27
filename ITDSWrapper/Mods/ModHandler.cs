@@ -1,12 +1,15 @@
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.IO;
 using System.IO.Compression;
 using System.Linq;
 using System.Text.Json;
 using System.Threading.Tasks;
+using DiscUtils.Streams;
 using HaroohieClub.NitroPacker.Nitro.Card;
 using HaroohieClub.NitroPacker.Nitro.Fs;
+using HaroohieClub.NitroPacker.Patcher.Nitro;
 
 namespace ITDSWrapper.Mods;
 
@@ -72,6 +75,38 @@ public static class ModHandler
                 byte[] entryData = new byte[entry!.Length];
                 entryStream.ReadExactly(entryData);
                 SetRomFileData(rom, romPath, entryData);
+            }
+
+            foreach (Arm9PatchData patch in manifest.Arm9Patches)
+            {
+                if (patch.Data.Length % 2 != 0)
+                    continue;
+                
+                List<byte> data = [];
+                for (int i = 0; i < patch.Data.Length; i += 2)
+                {
+                    data.Add(byte.Parse(patch.Data[i..(i + 2)], NumberStyles.HexNumber));
+                }
+
+                for (int i = 0; i < data.Count; i++)
+                {
+                    rom.Arm9Binary[patch.Address - rom.Header.Arm9RamAddress + i] = data[i];
+                }
+            }
+
+            foreach (Arm9PatchFile patch in manifest.Arm9PatchFiles)
+            {
+                ZipArchiveEntry? entry = zip.GetEntry(patch.Path);
+                using Stream? entryStream = entry?.Open();
+                if (entryStream is null)
+                    continue;
+                byte[] data = new byte[entry!.Length];
+                entryStream.ReadExactly(data);
+
+                for (int i = 0; i < data.Length; i++)
+                {
+                    rom.Arm9Binary[patch.Address - rom.Header.Arm9RamAddress + i] = data[i];
+                }
             }
 
             return rom.Write();
