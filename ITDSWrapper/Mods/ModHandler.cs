@@ -1,0 +1,133 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.IO.Compression;
+using System.Linq;
+using System.Text.Json;
+using HaroohieClub.NitroPacker.Nitro.Card;
+using HaroohieClub.NitroPacker.Nitro.Fs;
+
+namespace ITDSWrapper.Mods;
+
+public static class ModHandler
+{
+    public static byte[] ApplyMod(Stream romStream, string modName)
+    {
+        try
+        {
+            string modsDir;
+            if (OperatingSystem.IsWindows() || OperatingSystem.IsLinux())
+            {
+                modsDir = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "mods");
+            }
+            else if (OperatingSystem.IsMacOS())
+            {
+                modsDir = Path.Combine(
+                    Directory.GetParent(Directory.GetParent(AppDomain.CurrentDomain.BaseDirectory)!.FullName)!.FullName,
+                    "mods");
+            }
+            else
+            {
+                modsDir = string.Empty;
+            }
+            Rom rom = new(romStream);
+            
+            using FileStream zipStream = File.OpenRead(Path.Combine(modsDir, $"{modName}.itdspatch"));
+            using ZipArchive zip = new(zipStream);
+            using Stream? manifestStream = zip.GetEntry("manifest.json")?.Open();
+            if (manifestStream is null)
+                return GetRomBytes(romStream);
+
+            ITDSModManifest? manifest = JsonSerializer.Deserialize<ITDSModManifest>(manifestStream);
+            if (manifest is null)
+                return GetRomBytes(romStream);
+            
+            // TODO: Check game version eventually, return if no match
+
+            foreach (ModFolder folder in manifest.Folders)
+            {
+                string folderPath = folder.Path.EndsWith('/') ? folder.Path : $"{folder.Path}/";
+                string romPath = folder.RomPath.StartsWith('/') ? folder.RomPath : $"/{folder.RomPath}";
+                
+                foreach (ZipArchiveEntry entry in zip.Entries)
+                {
+                    if (entry.FullName.StartsWith(folderPath) && !entry.FullName.Equals(folderPath))
+                    {
+                        using Stream entryStream = entry.Open();
+                        byte[] entryData = new byte[entry.Length];
+                        entryStream.ReadExactly(entryData);
+                        SetRomFileData(rom, Path.Combine(romPath, entry.FullName[folderPath.Length..]), entryData);
+                    }
+                }
+            }
+
+            return rom.Write();
+        }
+        catch
+        {
+            // TODO: Bubble up errors safely
+        }
+
+        return GetRomBytes(romStream);
+    }
+
+    private static byte[] GetRomBytes(Stream romStream)
+    {
+        byte[] romBytes = new byte[romStream.Length];
+        romStream.ReadExactly(romBytes);
+        return romBytes;
+    }
+
+    private static void SetRomFileData(Rom rom, string path, byte[] data)
+    {
+        int dirId = 0;
+        string dirName = Path.GetDirectoryName(path.StartsWith('/') ? path[1..] : path)!;
+        string[] parts = dirName.Split('/');
+
+        if (parts.Length == 0 || parts[0].Length == 0)
+        {
+            dirId = 0;
+        }
+        else
+        {
+            int partIdx = 0;
+            bool done = false;
+            while (partIdx < parts.Length && !done)
+            {
+                foreach (NameTableEntry entry in rom.FileNameTable.NameTable[dirId])
+                {
+                    if (entry.Type == NameTableEntryType.Directory)
+                    {
+                        if (entry.Name != parts[partIdx])
+                            continue;
+
+                        dirId = entry.DirectoryId & 0xFFF;
+
+                        if (++partIdx == parts.Length)
+                            done = true;
+
+                        break;
+                    }
+                }
+            }
+        }
+        
+        int fileId = rom.FileNameTable.DirectoryTable[dirId].EntryFileId;
+        for (int i = 0; i < rom.FileNameTable.NameTable[dirId].Length; i++)
+        {
+            NameTableEntry entry = rom.FileNameTable.NameTable[dirId][i];
+
+            if (entry.Type == NameTableEntryType.EndOfDirectory)
+                break;
+
+            if (entry.Type == NameTableEntryType.File)
+            {
+                if (entry.Name == Path.GetFileName(path))
+                {
+                    rom.FileData[fileId].Data = data;
+                }
+                fileId++;
+            }
+        }
+    }
+}

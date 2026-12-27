@@ -25,6 +25,7 @@ using ITDSWrapper.Core;
 using ITDSWrapper.Graphics;
 using ITDSWrapper.Haptics;
 using ITDSWrapper.Input;
+using ITDSWrapper.Mods;
 using ITDSWrapper.Playtest;
 using ITDSWrapper.ViewModels.Controls;
 using ITDSWrapper.Views;
@@ -465,8 +466,7 @@ public partial class MainViewModel : ViewModelBase
         Wrapper.OnReceiveLog = HandleLog;
         Wrapper.LoadCore();
         using Stream ndsStream = Assembly.GetExecutingAssembly().GetManifestResourceStream("ITDSWrapper.itds.nds")!;
-        byte[] data = new byte[ndsStream.Length];
-        ndsStream.ReadExactly(data);
+        byte[] data = ModHandler.ApplyMod(ndsStream, "Test");
         Wrapper.LoadGame(data);
 
         if (WrapperSettings.BordersEnabled)
