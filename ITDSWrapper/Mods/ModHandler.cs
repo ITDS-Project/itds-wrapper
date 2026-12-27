@@ -15,10 +15,13 @@ namespace ITDSWrapper.Mods;
 
 public static class ModHandler
 {
-    public static byte[] ApplyMod(Stream romStream, string modName)
+    public static byte[] ApplyMod(Stream romStream, string? modName)
     {
         try
         {
+            if (string.IsNullOrEmpty(modName))
+                return GetRomBytes(romStream);
+                
             string modsDir;
             if (OperatingSystem.IsWindows() || OperatingSystem.IsLinux())
             {
@@ -32,8 +35,9 @@ public static class ModHandler
             }
             else
             {
-                modsDir = string.Empty;
+                return GetRomBytes(romStream);
             }
+            
             Rom rom = new(romStream);
             
             using FileStream zipStream = File.OpenRead(Path.Combine(modsDir, $"{modName}.itdspatch"));
