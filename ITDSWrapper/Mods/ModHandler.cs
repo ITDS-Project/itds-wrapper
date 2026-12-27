@@ -48,93 +48,105 @@ public static class ModHandler
         return mods;
     }
 
-    public static (bool Modded, byte[] Data) ApplyMod(Stream romStream, string? modName)
+    public static (bool Modded, byte[] Data) ApplyMod(Stream romStream, List<string> modNames)
     {
         try
         {
-            if (string.IsNullOrEmpty(modName))
+            if (modNames.Count == 0)
                 return GetRomBytes(romStream);
 
             string? modsDir = GetModsDir();
             if (string.IsNullOrEmpty(modsDir))
                 return GetRomBytes(romStream);
 
-            string modPath = Path.Combine(modsDir, $"{modName}.itdspatch");
-            if (!File.Exists(modPath))
-                return GetRomBytes(romStream);
+            List<(ITDSModManifest, ZipArchive)> mods = [];
+            foreach (string modName in modNames)
+            {
+                string modPath = Path.Combine(modsDir, $"{modName}.itdspatch");
+                if (!File.Exists(modPath))
+                    continue;
 
-            Rom rom = new(romStream);
+                using FileStream zipStream = File.OpenRead(modPath);
+                using ZipArchive zip = new(zipStream);
+                using Stream? manifestStream = zip.GetEntry("manifest.json")?.Open();
+                if (manifestStream is null)
+                    continue;
 
-            using FileStream zipStream = File.OpenRead(modPath);
-            using ZipArchive zip = new(zipStream);
-            using Stream? manifestStream = zip.GetEntry("manifest.json")?.Open();
-            if (manifestStream is null)
-                return GetRomBytes(romStream);
-
-            ITDSModManifest? manifest = JsonSerializer.Deserialize<ITDSModManifest>(manifestStream);
-            if (manifest is null)
+                ITDSModManifest? manifest = JsonSerializer.Deserialize<ITDSModManifest>(manifestStream);
+                if (manifest is null)
+                    continue;
+                
+                mods.Add((manifest, zip));
+            }
+            
+            if (mods.Count == 0)
                 return GetRomBytes(romStream);
 
             // TODO: Check game version eventually, return if no match
 
-            foreach (ModFolder folder in manifest.Folders)
-            {
-                string folderPath = folder.Path.EndsWith('/') ? folder.Path : $"{folder.Path}/";
-                string romPath = folder.RomPath.StartsWith('/') ? folder.RomPath : $"/{folder.RomPath}";
+            Rom rom = new(romStream);
 
-                Parallel.ForEach(zip.Entries, entry =>
+            foreach ((ITDSModManifest manifest, ZipArchive zip) in mods)
+            {
+                foreach (ModFolder folder in manifest.Folders)
                 {
-                    if (entry.FullName.StartsWith(folderPath) && entry.Length > 0)
+                    string folderPath = folder.Path.EndsWith('/') ? folder.Path : $"{folder.Path}/";
+                    string romPath = folder.RomPath.StartsWith('/') ? folder.RomPath : $"/{folder.RomPath}";
+
+                    Parallel.ForEach(zip.Entries, entry =>
                     {
-                        using Stream entryStream = entry.Open();
-                        byte[] entryData = new byte[entry.Length];
-                        entryStream.ReadExactly(entryData);
-                        SetRomFileData(rom, Path.Combine(romPath, entry.FullName[folderPath.Length..]), entryData);
+                        if (entry.FullName.StartsWith(folderPath) && entry.Length > 0)
+                        {
+                            using Stream entryStream = entry.Open();
+                            byte[] entryData = new byte[entry.Length];
+                            entryStream.ReadExactly(entryData);
+                            SetRomFileData(rom, Path.Combine(romPath, entry.FullName[folderPath.Length..]), entryData);
+                        }
+                    });
+                }
+
+                foreach (ModFile file in manifest.Files)
+                {
+                    string romPath = file.RomPath.StartsWith('/') ? file.RomPath : $"/{file.RomPath}";
+                    ZipArchiveEntry? entry = zip.GetEntry(file.Path);
+                    using Stream? entryStream = entry?.Open();
+                    if (entryStream is null)
+                        continue;
+                    byte[] entryData = new byte[entry!.Length];
+                    entryStream.ReadExactly(entryData);
+                    SetRomFileData(rom, romPath, entryData);
+                }
+
+                foreach (Arm9PatchData patch in manifest.Arm9Patches)
+                {
+                    if (patch.Data.Length % 2 != 0)
+                        continue;
+
+                    List<byte> data = [];
+                    for (int i = 0; i < patch.Data.Length; i += 2)
+                    {
+                        data.Add(byte.Parse(patch.Data[i..(i + 2)], NumberStyles.HexNumber));
                     }
-                });
-            }
 
-            foreach (ModFile file in manifest.Files)
-            {
-                string romPath = file.RomPath.StartsWith('/') ? file.RomPath : $"/{file.RomPath}";
-                ZipArchiveEntry? entry = zip.GetEntry(file.Path);
-                using Stream? entryStream = entry?.Open();
-                if (entryStream is null)
-                    continue;
-                byte[] entryData = new byte[entry!.Length];
-                entryStream.ReadExactly(entryData);
-                SetRomFileData(rom, romPath, entryData);
-            }
-
-            foreach (Arm9PatchData patch in manifest.Arm9Patches)
-            {
-                if (patch.Data.Length % 2 != 0)
-                    continue;
-
-                List<byte> data = [];
-                for (int i = 0; i < patch.Data.Length; i += 2)
-                {
-                    data.Add(byte.Parse(patch.Data[i..(i + 2)], NumberStyles.HexNumber));
+                    for (int i = 0; i < data.Count; i++)
+                    {
+                        rom.Arm9Binary[patch.Address - rom.Header.Arm9RamAddress + i] = data[i];
+                    }
                 }
 
-                for (int i = 0; i < data.Count; i++)
+                foreach (Arm9PatchFile patch in manifest.Arm9PatchFiles)
                 {
-                    rom.Arm9Binary[patch.Address - rom.Header.Arm9RamAddress + i] = data[i];
-                }
-            }
+                    ZipArchiveEntry? entry = zip.GetEntry(patch.Path);
+                    using Stream? entryStream = entry?.Open();
+                    if (entryStream is null)
+                        continue;
+                    byte[] data = new byte[entry!.Length];
+                    entryStream.ReadExactly(data);
 
-            foreach (Arm9PatchFile patch in manifest.Arm9PatchFiles)
-            {
-                ZipArchiveEntry? entry = zip.GetEntry(patch.Path);
-                using Stream? entryStream = entry?.Open();
-                if (entryStream is null)
-                    continue;
-                byte[] data = new byte[entry!.Length];
-                entryStream.ReadExactly(data);
-
-                for (int i = 0; i < data.Length; i++)
-                {
-                    rom.Arm9Binary[patch.Address - rom.Header.Arm9RamAddress + i] = data[i];
+                    for (int i = 0; i < data.Length; i++)
+                    {
+                        rom.Arm9Binary[patch.Address - rom.Header.Arm9RamAddress + i] = data[i];
+                    }
                 }
             }
 
