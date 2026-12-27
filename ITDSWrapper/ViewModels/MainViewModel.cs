@@ -466,7 +466,7 @@ public partial class MainViewModel : ViewModelBase
         Wrapper.OnReceiveLog = HandleLog;
         Wrapper.LoadCore();
         using Stream ndsStream = Assembly.GetExecutingAssembly().GetManifestResourceStream("ITDSWrapper.itds.nds")!;
-        (bool modded, byte[] data) = ModHandler.ApplyMod(ndsStream, ["Test"]);
+        (bool modded, byte[] data) = ModHandler.ApplyMods(ndsStream, ["Test"]);
         Wrapper.LoadGame(data);
 
         if (WrapperSettings.BordersEnabled)

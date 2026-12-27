@@ -48,7 +48,7 @@ public static class ModHandler
         return mods;
     }
 
-    public static (bool Modded, byte[] Data) ApplyMod(Stream romStream, List<string> modNames)
+    public static (bool Modded, byte[] Data) ApplyMods(Stream romStream, List<string> modNames)
     {
         try
         {
