@@ -15,7 +15,7 @@ namespace ITDSWrapper.Mods;
 
 public static class ModHandler
 {
-    public static byte[] ApplyMod(Stream romStream, string? modName)
+    public static (bool Modded, byte[] Data) ApplyMod(Stream romStream, string? modName)
     {
         try
         {
@@ -113,7 +113,7 @@ public static class ModHandler
                 }
             }
 
-            return rom.Write();
+            return (true, rom.Write());
         }
         catch
         {
@@ -123,11 +123,11 @@ public static class ModHandler
         return GetRomBytes(romStream);
     }
 
-    private static byte[] GetRomBytes(Stream romStream)
+    private static (bool, byte[]) GetRomBytes(Stream romStream)
     {
         byte[] romBytes = new byte[romStream.Length];
         romStream.ReadExactly(romBytes);
-        return romBytes;
+        return (false, romBytes);
     }
 
     private static void SetRomFileData(Rom rom, string path, byte[] data)
