@@ -36,7 +36,7 @@ public static class ModHandler
                 ITDSModManifest? manifest = JsonSerializer.Deserialize<ITDSModManifest>(manifestStream);
                 if (manifest is null)
                     continue;
-                
+
                 mods.Add(Path.GetFileNameWithoutExtension(modPath), manifest);
             }
             catch
@@ -50,17 +50,17 @@ public static class ModHandler
 
     public static (bool Modded, byte[] Data) ApplyMods(Stream romStream, List<string> modNames)
     {
-        try
+        if (modNames.Count == 0)
+            return GetRomBytes(romStream);
+
+        string? modsDir = GetModsDir();
+        if (string.IsNullOrEmpty(modsDir))
+            return GetRomBytes(romStream);
+
+        List<(ITDSModManifest, ZipArchive)> mods = [];
+        foreach (string modName in modNames)
         {
-            if (modNames.Count == 0)
-                return GetRomBytes(romStream);
-
-            string? modsDir = GetModsDir();
-            if (string.IsNullOrEmpty(modsDir))
-                return GetRomBytes(romStream);
-
-            List<(ITDSModManifest, ZipArchive)> mods = [];
-            foreach (string modName in modNames)
+            try
             {
                 string modPath = Path.Combine(modsDir, $"{modName}.itdspatch");
                 if (!File.Exists(modPath))
@@ -75,15 +75,24 @@ public static class ModHandler
                 ITDSModManifest? manifest = JsonSerializer.Deserialize<ITDSModManifest>(manifestStream);
                 if (manifest is null)
                     continue;
-                
+
                 mods.Add((manifest, zip));
             }
-            
-            if (mods.Count == 0)
-                return GetRomBytes(romStream);
+            catch
+            {
+                // TODO: Bubble up errors safely
+            }
+        }
 
-            // TODO: Check game version eventually, return if no match
+        if (mods.Count == 0)
+            return GetRomBytes(romStream);
 
+        // TODO: Check game version eventually, return if no match
+
+        // We split this try out from the above -- if any mod fails to apply, we don't want to apply any of them
+        // because of unexpected effects
+        try
+        {
             Rom rom = new(romStream);
 
             foreach ((ITDSModManifest manifest, ZipArchive zip) in mods)
