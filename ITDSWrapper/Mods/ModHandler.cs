@@ -15,32 +15,57 @@ namespace ITDSWrapper.Mods;
 
 public static class ModHandler
 {
+    public static Dictionary<string, ITDSModManifest> GetAvailableMods()
+    {
+        string? modsDir = GetModsDir();
+        if (string.IsNullOrEmpty(modsDir))
+            return [];
+
+        string[] modPaths = [.. Directory.GetFiles(modsDir, "*.itdspatch").Where(m => !string.IsNullOrEmpty(m))];
+        Dictionary<string, ITDSModManifest> mods = new();
+        foreach (string modPath in modPaths)
+        {
+            try
+            {
+                using FileStream zipStream = File.OpenRead(modPath);
+                using ZipArchive zip = new(zipStream);
+                using Stream? manifestStream = zip.GetEntry("manifest.json")?.Open();
+                if (manifestStream is null)
+                    continue;
+
+                ITDSModManifest? manifest = JsonSerializer.Deserialize<ITDSModManifest>(manifestStream);
+                if (manifest is null)
+                    continue;
+                
+                mods.Add(Path.GetFileNameWithoutExtension(modPath), manifest);
+            }
+            catch
+            {
+                // ignored
+            }
+        }
+
+        return mods;
+    }
+
     public static (bool Modded, byte[] Data) ApplyMod(Stream romStream, string? modName)
     {
         try
         {
             if (string.IsNullOrEmpty(modName))
                 return GetRomBytes(romStream);
-                
-            string modsDir;
-            if (OperatingSystem.IsWindows() || OperatingSystem.IsLinux())
-            {
-                modsDir = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "mods");
-            }
-            else if (OperatingSystem.IsMacOS())
-            {
-                modsDir = Path.Combine(
-                    Directory.GetParent(Directory.GetParent(AppDomain.CurrentDomain.BaseDirectory)!.FullName)!.FullName,
-                    "mods");
-            }
-            else
-            {
+
+            string? modsDir = GetModsDir();
+            if (string.IsNullOrEmpty(modsDir))
                 return GetRomBytes(romStream);
-            }
-            
+
+            string modPath = Path.Combine(modsDir, $"{modName}.itdspatch");
+            if (!File.Exists(modPath))
+                return GetRomBytes(romStream);
+
             Rom rom = new(romStream);
-            
-            using FileStream zipStream = File.OpenRead(Path.Combine(modsDir, $"{modName}.itdspatch"));
+
+            using FileStream zipStream = File.OpenRead(modPath);
             using ZipArchive zip = new(zipStream);
             using Stream? manifestStream = zip.GetEntry("manifest.json")?.Open();
             if (manifestStream is null)
@@ -49,7 +74,7 @@ public static class ModHandler
             ITDSModManifest? manifest = JsonSerializer.Deserialize<ITDSModManifest>(manifestStream);
             if (manifest is null)
                 return GetRomBytes(romStream);
-            
+
             // TODO: Check game version eventually, return if no match
 
             foreach (ModFolder folder in manifest.Folders)
@@ -85,7 +110,7 @@ public static class ModHandler
             {
                 if (patch.Data.Length % 2 != 0)
                     continue;
-                
+
                 List<byte> data = [];
                 for (int i = 0; i < patch.Data.Length; i += 2)
                 {
@@ -121,6 +146,27 @@ public static class ModHandler
         }
 
         return GetRomBytes(romStream);
+    }
+
+    public static string? GetModsDir()
+    {
+        string? modsDir;
+        if (OperatingSystem.IsWindows() || OperatingSystem.IsLinux())
+        {
+            modsDir = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "mods");
+        }
+        else if (OperatingSystem.IsMacOS())
+        {
+            modsDir = Path.Combine(
+                Directory.GetParent(Directory.GetParent(AppDomain.CurrentDomain.BaseDirectory)!.FullName)!.FullName,
+                "mods");
+        }
+        else
+        {
+            return null;
+        }
+
+        return modsDir;
     }
 
     private static (bool, byte[]) GetRomBytes(Stream romStream)
@@ -163,7 +209,7 @@ public static class ModHandler
                 }
             }
         }
-        
+
         int fileId = rom.FileNameTable.DirectoryTable[dirId].EntryFileId;
         for (int i = 0; i < rom.FileNameTable.NameTable[dirId].Length; i++)
         {
@@ -178,6 +224,7 @@ public static class ModHandler
                 {
                     rom.FileData[fileId].Data = data;
                 }
+
                 fileId++;
             }
         }
