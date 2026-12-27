@@ -4,6 +4,7 @@ using System.IO;
 using System.IO.Compression;
 using System.Linq;
 using System.Text.Json;
+using System.Threading.Tasks;
 using HaroohieClub.NitroPacker.Nitro.Card;
 using HaroohieClub.NitroPacker.Nitro.Fs;
 
@@ -48,17 +49,29 @@ public static class ModHandler
             {
                 string folderPath = folder.Path.EndsWith('/') ? folder.Path : $"{folder.Path}/";
                 string romPath = folder.RomPath.StartsWith('/') ? folder.RomPath : $"/{folder.RomPath}";
-                
-                foreach (ZipArchiveEntry entry in zip.Entries)
+
+                Parallel.ForEach(zip.Entries, entry =>
                 {
-                    if (entry.FullName.StartsWith(folderPath) && !entry.FullName.Equals(folderPath))
+                    if (entry.FullName.StartsWith(folderPath) && entry.Length > 0)
                     {
                         using Stream entryStream = entry.Open();
                         byte[] entryData = new byte[entry.Length];
                         entryStream.ReadExactly(entryData);
                         SetRomFileData(rom, Path.Combine(romPath, entry.FullName[folderPath.Length..]), entryData);
                     }
-                }
+                });
+            }
+
+            foreach (ModFile file in manifest.Files)
+            {
+                string romPath = file.RomPath.StartsWith('/') ? file.RomPath : $"/{file.RomPath}";
+                ZipArchiveEntry? entry = zip.GetEntry(file.Path);
+                using Stream? entryStream = entry?.Open();
+                if (entryStream is null)
+                    continue;
+                byte[] entryData = new byte[entry!.Length];
+                entryStream.ReadExactly(entryData);
+                SetRomFileData(rom, romPath, entryData);
             }
 
             return rom.Write();
