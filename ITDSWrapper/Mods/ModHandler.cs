@@ -6,21 +6,28 @@ using System.IO.Compression;
 using System.Linq;
 using System.Text.Json;
 using System.Threading.Tasks;
-using DiscUtils.Streams;
 using HaroohieClub.NitroPacker.Nitro.Card;
 using HaroohieClub.NitroPacker.Nitro.Fs;
-using HaroohieClub.NitroPacker.Patcher.Nitro;
 
 namespace ITDSWrapper.Mods;
 
 public static class ModHandler
 {
+    public static readonly int ModFileFormat = 1;
+    public static readonly int ModNameMaxLength = 32;
+    public static readonly int ModAuthorMaxLength = 32;
+    public static readonly int ModVersionMaxLength = 10;
+    public static readonly int ModGameVersionMaxLength = 32;
+    
     public static Dictionary<string, ITDSModManifest> GetAvailableMods()
     {
         string? modsDir = GetModsDir();
         if (string.IsNullOrEmpty(modsDir))
             return [];
-
+        
+        if (!Directory.Exists(modsDir))
+            Directory.CreateDirectory(modsDir);
+        
         string[] modPaths = [.. Directory.GetFiles(modsDir, "*.itdspatch").Where(m => !string.IsNullOrEmpty(m))];
         Dictionary<string, ITDSModManifest> mods = new();
         foreach (string modPath in modPaths)
@@ -36,7 +43,10 @@ public static class ModHandler
                 ITDSModManifest? manifest = JsonSerializer.Deserialize<ITDSModManifest>(manifestStream);
                 if (manifest is null)
                     continue;
-
+                if (!string.IsNullOrWhiteSpace(manifest.Tag) &&
+                    !Enum.TryParse(manifest.Tag, true, out ModTag _))
+                    continue;
+                
                 mods.Add(Path.GetFileNameWithoutExtension(modPath), manifest);
             }
             catch
@@ -76,6 +86,23 @@ public static class ModHandler
                 if (manifest is null)
                     continue;
 
+                if (manifest.FileFormat != ModFileFormat)
+                {
+                    // bad file format
+                    continue;
+                }
+                
+                if (string.IsNullOrWhiteSpace(manifest.Name))
+                {
+                    manifest.Name = modName;
+                }
+                
+                // Truncate to limits
+                manifest.Name = manifest.Name.Length > ModNameMaxLength ? manifest.Name.Substring(0, ModNameMaxLength) : manifest.Name;
+                manifest.Author = manifest.Author.Length > ModAuthorMaxLength ? manifest.Author.Substring(0, ModAuthorMaxLength) : manifest.Author;
+                manifest.Version = manifest.Version.Length > ModVersionMaxLength ? manifest.Version.Substring(0, ModVersionMaxLength) : manifest.Version;
+                manifest.GameVersion = manifest.GameVersion.Length > ModGameVersionMaxLength ? manifest.GameVersion.Substring(0, ModGameVersionMaxLength) : manifest.GameVersion;
+                
                 mods.Add((manifest, zip));
             }
             catch
@@ -167,6 +194,14 @@ public static class ModHandler
         }
 
         return GetRomBytes(romStream);
+    }
+
+    public static bool IsModCompatible(ITDSModManifest manifest)
+    {
+        // todo replace this with something that checks the version string (We dont have this yet lol)
+        // temporary
+        if (manifest.Name.Equals("Test ARM9 Mod")) return false;
+        return true;
     }
 
     public static string? GetModsDir()

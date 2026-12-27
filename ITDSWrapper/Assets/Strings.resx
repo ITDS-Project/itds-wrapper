@@ -270,4 +270,88 @@
     <data name="ScreenLayoutAuto" xml:space="preserve">
         <value>Auto</value>
     </data>
+    <data name="ModsHeader" xml:space="preserve">
+        <value>Mods</value>
+    </data>
+    <data name="ApplyChanges" xml:space="preserve">
+        <value>Apply Changes</value>
+    </data>
+    <data name="ModListModEnabled" xml:space="preserve">
+        <value>Enabled</value>
+    </data>
+    <data name="ModListModCompatibility" xml:space="preserve">
+        <value>Compatibility</value>
+    </data>
+    <data name="ModListModTag" xml:space="preserve">
+        <value>Tag</value>
+    </data>
+    <data name="ModListModVersion" xml:space="preserve">
+        <value>Version</value>
+    </data>
+    <data name="ModListModDetails" xml:space="preserve">
+        <value>Mod Details</value>
+    </data>
+    <data name="ModListModAuthor" xml:space="preserve">
+        <value>by </value>
+    </data>
+    <data name="ModListModTypeCodeAndAssets" xml:space="preserve">
+        <value>Code &amp; Assets</value>
+    </data>
+    <data name="ModListModTypeCodeOnly" xml:space="preserve">
+        <value>Code</value>
+    </data>
+    <data name="ModListModTypeAssetsOnly" xml:space="preserve">
+        <value>Assets</value>
+    </data>
+    <data name="ModListModCompatibilityStateCompatible" xml:space="preserve">
+        <value>Compatible</value>
+    </data>
+    <data name="ModListModCompatibilityStateIncompatible" xml:space="preserve">
+        <value>Incompatible</value>
+    </data>
+    <data name="ModListModCompatibilitySupports" xml:space="preserve">
+        <value>Supports </value>
+    </data>
+    <data name="ModListModTagQualityOfLife" xml:space="preserve">
+        <value>Quality of Life</value>
+    </data>
+    <data name="ModListModTagTexturePack" xml:space="preserve">
+        <value>Texture Pack</value>
+    </data>
+    <data name="ModListModTagModelsPack" xml:space="preserve">
+        <value>Models Pack</value>
+    </data>
+    <data name="ModListModTagAudioPack" xml:space="preserve">
+        <value>Audio Pack</value>
+    </data>
+    <data name="ModListModTagCombat" xml:space="preserve">
+        <value>Combat</value>
+    </data>
+    <data name="ModListModTagGameplay" xml:space="preserve">
+        <value>Gameplay</value>
+    </data>
+    <data name="ModListModTagEquipmentAndItems" xml:space="preserve">
+        <value>Equipment &amp; Items</value>
+    </data>
+    <data name="ModListModTagNewStory" xml:space="preserve">
+        <value>New Story</value>
+    </data>
+    <data name="ModListModTagLocalisation" xml:space="preserve">
+        <value>Localisation</value>
+    </data>
+    <data name="ModListModTagQuests" xml:space="preserve">
+        <value>Quests</value>
+    </data>
+    <data name="ModListModTagNPCs" xml:space="preserve">
+        <value>NPCs</value>
+    </data>
+    <data name="ModListModTagMisc" xml:space="preserve">
+        <value>Misc</value>
+    </data>
+    <data name="ModListModTagLocations" xml:space="preserve">
+        <value>Locations</value>
+    </data>
+    <data name="ModListUnknownAuthor" xml:space="preserve">
+        <value>Unknown Author</value>
+    </data>
 </root>

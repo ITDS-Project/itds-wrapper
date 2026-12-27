@@ -274,6 +274,7 @@ public partial class MainViewModel : ViewModelBase
     [Reactive] public partial bool SystemSettingsMenuOpen { get; set; }
     [Reactive] public partial bool ControllerSettingsMenuOpen { get; set; }
     [Reactive] public partial bool KeyBindingsSettingsMenuOpen { get; set; }
+    [Reactive] public partial bool ModsMenuOpen  { get; set; }
     [Reactive] public partial bool LegalMenuOpen { get; set; }
     [Reactive] public partial bool FeedbackModalOpen { get; set; }
     [Reactive] public partial bool ShowSidebar { get; set; }
@@ -352,6 +353,8 @@ public partial class MainViewModel : ViewModelBase
     private readonly List<IInputDriver> _inputDrivers;
     public int NumInputDrivers => _inputDrivers.Count;
 
+    public AvaloniaList<ModListEntry> ModList { get; } = [];
+
     public int CurrentInputDriver
     {
         get;
@@ -380,6 +383,7 @@ public partial class MainViewModel : ViewModelBase
     public ICommand CloseMenuOverlayCommand { get; }
     public ICommand OpenSystemSettingsMenuCommand { get; }
     public ICommand OpenControllerSettingsMenuCommand { get; }
+    public ICommand OpenModMenuCommand { get; }
     public ICommand OpenFeedbackCommand { get; }
     public ICommand OpenLegalMenuCommand { get; }
     public ICommand OpenKeyBindingsCommand { get; }
@@ -405,6 +409,7 @@ public partial class MainViewModel : ViewModelBase
     public ICommand ProblemFeedbackCommand { get; }
 
     public ICommand SettingsBackCommand { get; }
+    public ICommand ApplyModChangesCommand { get; }
 
     public VirtualButtonViewModel? AButton { get; set; }
     public VirtualButtonViewModel? BButton { get; set; }
@@ -573,6 +578,7 @@ public partial class MainViewModel : ViewModelBase
         CloseMenuOverlayCommand = ReactiveCommand.Create(ToggleMenuOverlay);
         OpenSystemSettingsMenuCommand = ReactiveCommand.Create(OpenSystemSettings);
         OpenControllerSettingsMenuCommand = ReactiveCommand.Create(OpenControllerSettings);
+        OpenModMenuCommand = ReactiveCommand.Create(OpenModMenu);
         OpenFeedbackCommand = ReactiveCommand.Create(OpenFeedback);
         OpenLegalMenuCommand = ReactiveCommand.Create(OpenLegal);
         OpenKeyBindingsCommand = ReactiveCommand.Create(OpenKeyBindingsSettings);
@@ -601,6 +607,7 @@ public partial class MainViewModel : ViewModelBase
             ReactiveCommand.Create<TextBox>(comment => GiveFeedback(FeedbackSentiment.Problem, comment));
 
         SettingsBackCommand = ReactiveCommand.Create(CloseSubMenu);
+        ApplyModChangesCommand = ReactiveCommand.Create(ApplyModChanges);
 
         Wrapper.OnFrame = DisplayFrame;
         Wrapper.OnSample = PlaySample;
@@ -651,8 +658,29 @@ public partial class MainViewModel : ViewModelBase
     private void OpenSystemSettings()
     {
         SystemSettingsMenuOpen = true;
-        LegalMenuOpen = ControllerSettingsMenuOpen = KeyBindingsSettingsMenuOpen = false;
+        LegalMenuOpen = ControllerSettingsMenuOpen = KeyBindingsSettingsMenuOpen = ModsMenuOpen = false;
         ShowSidebar = !IsMobile;
+    }
+
+    private void OpenModMenu()
+    {
+        ModList.Clear();
+        ModsMenuOpen = true;
+        LegalMenuOpen = ControllerSettingsMenuOpen = KeyBindingsSettingsMenuOpen = SystemSettingsMenuOpen = false;
+        ShowSidebar = !IsMobile;
+
+        List<ModListEntry> entries = [];
+        foreach (var manifest in ModHandler.GetAvailableMods())
+        {
+            entries.Add(new()
+            {
+                ModManifest = manifest.Value,
+                Enabled = false, // todo - read the initial state from file instead
+                ModFile = manifest.Key
+            });
+        }
+        entries = entries.OrderByDescending(e => e.IsCompatible).ThenBy(e => e.NameString, StringComparer.Ordinal).ToList();
+        ModList.AddRange(entries);
     }
 
     private void OpenKeyBindingsSettings()
@@ -691,14 +719,14 @@ public partial class MainViewModel : ViewModelBase
         }
 
         KeyBindingsSettingsMenuOpen = true;
-        LegalMenuOpen = SystemSettingsMenuOpen = ControllerSettingsMenuOpen = false;
+        LegalMenuOpen = SystemSettingsMenuOpen = ControllerSettingsMenuOpen = ModsMenuOpen = false;
         ShowSidebar = !IsMobile;
     }
 
     private void OpenControllerSettings()
     {
         ControllerSettingsMenuOpen = true;
-        LegalMenuOpen = SystemSettingsMenuOpen = KeyBindingsSettingsMenuOpen = false;
+        LegalMenuOpen = SystemSettingsMenuOpen = KeyBindingsSettingsMenuOpen = ModsMenuOpen = false;
         ShowSidebar = !IsMobile;
         IInputDriver controllerDriver = _inputDrivers.Find(i => i.GetControllerBrand() != ControllerBrand.NONE)
                                         ?? _inputDrivers.Find(i => i is not DefaultInputDriver)
@@ -709,7 +737,7 @@ public partial class MainViewModel : ViewModelBase
     private void OpenFeedback()
     {
         FeedbackModalOpen = true;
-        SystemSettingsMenuOpen = ControllerSettingsMenuOpen = KeyBindingsSettingsMenuOpen = LegalMenuOpen = false;
+        SystemSettingsMenuOpen = ControllerSettingsMenuOpen = KeyBindingsSettingsMenuOpen = LegalMenuOpen = ModsMenuOpen = false;
         ShowSidebar = false;
     }
 
@@ -758,22 +786,39 @@ public partial class MainViewModel : ViewModelBase
     private void OpenLegal()
     {
         LegalMenuOpen = true;
-        SystemSettingsMenuOpen = ControllerSettingsMenuOpen = KeyBindingsSettingsMenuOpen = false;
+        SystemSettingsMenuOpen = ControllerSettingsMenuOpen = KeyBindingsSettingsMenuOpen = ModsMenuOpen = false;
         ShowSidebar = !IsMobile;
     }
 
     private void CloseSubMenu()
     {
-        SystemSettingsMenuOpen = ControllerSettingsMenuOpen = KeyBindingsSettingsMenuOpen =
+        SystemSettingsMenuOpen = ControllerSettingsMenuOpen = KeyBindingsSettingsMenuOpen = ModsMenuOpen =
             LegalMenuOpen = FeedbackModalOpen = false;
         ShowSidebar = true;
+    }
+
+    private void ApplyModChanges()
+    {
+        List<string> modsToApply = new();
+        foreach (ModListEntry mod in ModList)
+        {
+            if (mod.Enabled)
+            {
+                modsToApply.Add(mod.ModFile);
+            }
+        }
+        //todo write ModsToApply to disk so we can auto load enabled mods on startup
+        // todo make this work lol? >:)
+        // using Stream ndsStream = Assembly.GetExecutingAssembly().GetManifestResourceStream("ITDSWrapper.itds.nds")!;
+        // (bool modded, byte[] data) = ModHandler.ApplyMods(ndsStream, modsToApply);
+        // Wrapper.LoadGame(data);
     }
 
     private void ToggleMenuOverlay()
     {
         DisplayMenuOverlay = !DisplayMenuOverlay;
         _pauseDriver.PushPauseState(DisplayMenuOverlay);
-        SystemSettingsMenuOpen = ControllerSettingsMenuOpen = KeyBindingsSettingsMenuOpen =
+        SystemSettingsMenuOpen = ControllerSettingsMenuOpen = KeyBindingsSettingsMenuOpen = ModsMenuOpen =
             LegalMenuOpen = FeedbackModalOpen = false;
         ShowSidebar = true;
 
@@ -1362,7 +1407,7 @@ public partial class MainViewModel : ViewModelBase
                             {
                                 OpenControllerSettings();
                             }
-                            else if (SystemSettingsMenuOpen || ControllerSettingsMenuOpen || LegalMenuOpen)
+                            else if (SystemSettingsMenuOpen || ControllerSettingsMenuOpen || LegalMenuOpen || ModsMenuOpen)
                             {
                                 CloseSubMenu();
                             }

@@ -131,6 +131,46 @@
             </On>
             <On Options="Default">
                 <Styles>
+                    <Style Selector="CheckBox">
+                        <Setter Property="Width" Value="48" />
+                        <Setter Property="Height" Value="48" />
+                        <Setter Property="MinWidth" Value="0" />
+                        <Setter Property="MinHeight" Value="0" />
+                        <Setter Property="Padding" Value="0" />
+                        <Setter Property="Cursor" Value="Hand" />
+                        <Setter Property="Template">
+                            <ControlTemplate>
+                                <Border x:Name="Box"
+                                        Width="{TemplateBinding Width}"
+                                        Height="{TemplateBinding Height}"
+                                        Background="Transparent"
+                                        BorderBrush="White"
+                                        BorderThickness="4"
+                                        CornerRadius="0">
+                                    <Path x:Name="CheckTick"
+                                          Data="M 2.0,12.6 L 5.3,9.3 L 9.4,13.5 L 17.5,5.3 L 20.8,8.6 L 9.4,20.0 Z"
+                                          Fill="White"
+                                          Stretch="Uniform"
+                                          HorizontalAlignment="Stretch"
+                                          VerticalAlignment="Stretch"
+                                          Margin="4.5 6.5"
+                                          IsVisible="False" />
+                                </Border>
+                            </ControlTemplate>
+                        </Setter>
+                    </Style>
+
+                    <Style Selector="CheckBox:checked /template/ Path#CheckTick">
+                        <Setter Property="IsVisible" Value="True" />
+                    </Style>
+
+                    <Style Selector="CheckBox:pointerover /template/ Border#Box">
+                        <Setter Property="BorderBrush" Value="#4A9484" />
+                    </Style>
+                    <Style Selector="CheckBox:pointerover /template/ Path#CheckTick">
+                        <Setter Property="Fill" Value="#4A9484" />
+                    </Style>
+                    
                     <Style Selector="ScrollViewer.menucontainerscroller">
                         <Setter Property="Margin" Value="65 70 10 10" />
                     </Style>
@@ -256,6 +296,53 @@
                         <Setter Property="HorizontalContentAlignment" Value="Stretch" />
                         <Setter Property="VerticalAlignment" Value="Center" />
                         <Setter Property="FocusAdorner" Value="{x:Null}" />
+                    </Style>
+
+                    <Style Selector="Label.modlist-header">
+                        <Setter Property="FontFamily" Value="{StaticResource GupterFont}" />
+                        <Setter Property="FontSize" Value="28" />
+                        <Setter Property="Foreground" Value="#E0E0E0" />
+                        <Setter Property="Background" Value="Transparent" />
+                        <Setter Property="BorderThickness" Value="0" />
+                        <Setter Property="Padding" Value="10 10" />
+                        <Setter Property="Margin" Value="0 0 10 0" />
+                        <Setter Property="HorizontalAlignment" Value="Stretch" />
+                        <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+                        <Setter Property="VerticalAlignment" Value="Center" />
+                        <Setter Property="FocusAdorner" Value="{x:Null}" />
+                    </Style>
+
+                    <Style Selector="Label.modlist-entry">
+                        <Setter Property="FontFamily" Value="{StaticResource GupterFont}" />
+                        <Setter Property="FontSize" Value="26" />
+                        <Setter Property="Foreground" Value="#E0E0E0" />
+                        <Setter Property="Background" Value="Transparent" />
+                        <Setter Property="BorderThickness" Value="0" />
+                        <Setter Property="Padding" Value="10 10" />
+                        <Setter Property="Margin" Value="0 0 10 0" />
+                        <Setter Property="HorizontalAlignment" Value="Stretch" />
+                        <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+                        <Setter Property="VerticalAlignment" Value="Center" />
+                        <Setter Property="FocusAdorner" Value="{x:Null}" />
+                    </Style>
+                    
+                    <Style Selector="Label.modlist-subentry">
+                        <Setter Property="FontFamily" Value="{StaticResource GupterFont}" />
+                        <Setter Property="FontSize" Value="20" />
+                        <Setter Property="Foreground" Value="#E0E0E0" />
+                        <Setter Property="Background" Value="Transparent" />
+                        <Setter Property="BorderThickness" Value="0" />
+                        <Setter Property="Padding" Value="10 0 0 10" />
+                        <Setter Property="Margin" Value="0 0 10 0" />
+                        <Setter Property="HorizontalAlignment" Value="Stretch" />
+                        <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+                        <Setter Property="VerticalAlignment" Value="Center" />
+                        <Setter Property="FocusAdorner" Value="{x:Null}" />
+                    </Style>
+                    
+                    <Style Selector="Border.modlist-modicon">
+                        <Setter Property="CornerRadius" Value="6" />
+                        <Setter Property="ClipToBounds" Value="True" />
                     </Style>
 
                     <Style Selector="Label.setting-value">

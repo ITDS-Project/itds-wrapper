@@ -263,4 +263,10 @@
     <data name="ScreenLayoutAuto" xml:space="preserve">
         <value>Auto</value>
     </data>
+    <data name="ModsHeader" xml:space="preserve">
+        <value>Mods</value>
+    </data>
+    <data name="ApplyChanges" xml:space="preserve">
+        <value>Apply Changes</value>
+    </data>
 </root>
