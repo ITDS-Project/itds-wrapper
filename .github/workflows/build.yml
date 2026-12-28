@@ -48,13 +48,22 @@ on:
       ANDROID_KEY_PASS:
         description: Android key password
         required: false
+      ANDROID_KEY_ALIAS:
+        description: Android signing key alias
+        required: false
+      STEAM_USERNAME:
+        description: Steam username for uploading build
+        required: false
+      STEAM_CONFIG_VDF:
+        description: The config VDF to upload to Steam
+        required: false
       PLAYTEST_API_TOKEN:
         description: API token for playtest server
         required: false
 
 env:
-  Version: ${{ inputs.version == '' && format('1.0.{0}', github.run_number) || inputs.version }}
-  AssemblyVersion: ${{ inputs.version == '' && format('1.0.{0}', github.run_number) || inputs.version }}
+  Version: ${{ inputs.version == '' && format('1.1.{0}', github.run_number) || inputs.version }}
+  AssemblyVersion: ${{ inputs.version == '' && format('1.1.{0}', github.run_number) || inputs.version }}
   AndroidVersion: ${{ github.run_number }}
 
 jobs:
