@@ -25,6 +25,7 @@
         <PackageReference Include="AvaloniaUI.DiagnosticsSupport" />
         <PackageReference Include="DynamicData" />
         <PackageReference Include="HanumanInstitute.LibMpv.Avalonia" />
+        <PackageReference Include="HaroohieClub.NitroPacker" />
         <PackageReference Include="libmpv-package" />
         <PackageReference Include="LTRData.DiscUtils.Fat" />
         <PackageReference Include="QRCoder.Core" />

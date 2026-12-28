@@ -58,6 +58,15 @@ namespace ITDSWrapper.Assets {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Apply Changes.
+        /// </summary>
+        public static string ApplyChanges {
+            get {
+                return ResourceManager.GetString("ApplyChanges", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Confirm/Advance Text.
         /// </summary>
         public static string BindingADescription {
@@ -184,6 +193,24 @@ namespace ITDSWrapper.Assets {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Are you sure you want to quit? Unsaved progress will be lost..
+        /// </summary>
+        public static string ConfirmQuitToDesktop {
+            get {
+                return ResourceManager.GetString("ConfirmQuitToDesktop", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Reload the game and update the list of enabled mods? Any unsaved progress will be lost and the game will return to the title screen..
+        /// </summary>
+        public static string ConfirmReloadMods {
+            get {
+                return ResourceManager.GetString("ConfirmReloadMods", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to (Default).
         /// </summary>
         public static string DefaultAudioDevice {
@@ -216,6 +243,15 @@ namespace ITDSWrapper.Assets {
         public static string GameTitle {
             get {
                 return ResourceManager.GetString("GameTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Reload the game with your imported save file? This action will overwrite all current save data. Creating a backup of your current save data first using the Export Save option is recommended. Choosing &apos;confirm&apos; will reload the game and return you to the title screen..
+        /// </summary>
+        public static string ImportSaveReloadGameConfirm {
+            get {
+                return ResourceManager.GetString("ImportSaveReloadGameConfirm", resourceCulture);
             }
         }
         
@@ -337,6 +373,42 @@ namespace ITDSWrapper.Assets {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Back.
+        /// </summary>
+        public static string ModalBackButton {
+            get {
+                return ResourceManager.GetString("ModalBackButton", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Cancel.
+        /// </summary>
+        public static string ModalCancelButton {
+            get {
+                return ResourceManager.GetString("ModalCancelButton", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Confirm.
+        /// </summary>
+        public static string ModalConfirmButton {
+            get {
+                return ResourceManager.GetString("ModalConfirmButton", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to OK.
+        /// </summary>
+        public static string ModalOkButton {
+            get {
+                return ResourceManager.GetString("ModalOkButton", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Modify Control Bindings.
         /// </summary>
         public static string ModifyControlBindings {
@@ -346,11 +418,281 @@ namespace ITDSWrapper.Assets {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to No Controller Detected.
+        ///   Looks up a localized string similar to by .
+        /// </summary>
+        public static string ModListModAuthor {
+            get {
+                return ResourceManager.GetString("ModListModAuthor", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Compatibility.
+        /// </summary>
+        public static string ModListModCompatibility {
+            get {
+                return ResourceManager.GetString("ModListModCompatibility", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Compatible.
+        /// </summary>
+        public static string ModListModCompatibilityStateCompatible {
+            get {
+                return ResourceManager.GetString("ModListModCompatibilityStateCompatible", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Incompatible.
+        /// </summary>
+        public static string ModListModCompatibilityStateIncompatible {
+            get {
+                return ResourceManager.GetString("ModListModCompatibilityStateIncompatible", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Supports .
+        /// </summary>
+        public static string ModListModCompatibilitySupports {
+            get {
+                return ResourceManager.GetString("ModListModCompatibilitySupports", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Mod Details.
+        /// </summary>
+        public static string ModListModDetails {
+            get {
+                return ResourceManager.GetString("ModListModDetails", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Enabled.
+        /// </summary>
+        public static string ModListModEnabled {
+            get {
+                return ResourceManager.GetString("ModListModEnabled", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Tag.
+        /// </summary>
+        public static string ModListModTag {
+            get {
+                return ResourceManager.GetString("ModListModTag", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Audio Pack.
+        /// </summary>
+        public static string ModListModTagAudioPack {
+            get {
+                return ResourceManager.GetString("ModListModTagAudioPack", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Combat.
+        /// </summary>
+        public static string ModListModTagCombat {
+            get {
+                return ResourceManager.GetString("ModListModTagCombat", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Equipment &amp; Items.
+        /// </summary>
+        public static string ModListModTagEquipmentAndItems {
+            get {
+                return ResourceManager.GetString("ModListModTagEquipmentAndItems", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Gameplay.
+        /// </summary>
+        public static string ModListModTagGameplay {
+            get {
+                return ResourceManager.GetString("ModListModTagGameplay", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Localisation.
+        /// </summary>
+        public static string ModListModTagLocalisation {
+            get {
+                return ResourceManager.GetString("ModListModTagLocalisation", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Locations.
+        /// </summary>
+        public static string ModListModTagLocations {
+            get {
+                return ResourceManager.GetString("ModListModTagLocations", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Misc.
+        /// </summary>
+        public static string ModListModTagMisc {
+            get {
+                return ResourceManager.GetString("ModListModTagMisc", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Models Pack.
+        /// </summary>
+        public static string ModListModTagModelsPack {
+            get {
+                return ResourceManager.GetString("ModListModTagModelsPack", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to New Story.
+        /// </summary>
+        public static string ModListModTagNewStory {
+            get {
+                return ResourceManager.GetString("ModListModTagNewStory", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to NPCs.
+        /// </summary>
+        public static string ModListModTagNPCs {
+            get {
+                return ResourceManager.GetString("ModListModTagNPCs", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Quality of Life.
+        /// </summary>
+        public static string ModListModTagQualityOfLife {
+            get {
+                return ResourceManager.GetString("ModListModTagQualityOfLife", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Quests.
+        /// </summary>
+        public static string ModListModTagQuests {
+            get {
+                return ResourceManager.GetString("ModListModTagQuests", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Texture Pack.
+        /// </summary>
+        public static string ModListModTagTexturePack {
+            get {
+                return ResourceManager.GetString("ModListModTagTexturePack", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Assets.
+        /// </summary>
+        public static string ModListModTypeAssetsOnly {
+            get {
+                return ResourceManager.GetString("ModListModTypeAssetsOnly", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Code &amp; Assets.
+        /// </summary>
+        public static string ModListModTypeCodeAndAssets {
+            get {
+                return ResourceManager.GetString("ModListModTypeCodeAndAssets", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Code.
+        /// </summary>
+        public static string ModListModTypeCodeOnly {
+            get {
+                return ResourceManager.GetString("ModListModTypeCodeOnly", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Version.
+        /// </summary>
+        public static string ModListModVersion {
+            get {
+                return ResourceManager.GetString("ModListModVersion", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Unknown Author.
+        /// </summary>
+        public static string ModListUnknownAuthor {
+            get {
+                return ResourceManager.GetString("ModListUnknownAuthor", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Mods.
+        /// </summary>
+        public static string ModsHeader {
+            get {
+                return ResourceManager.GetString("ModsHeader", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to No controller detected.
         /// </summary>
         public static string NoControllerDetected {
             get {
                 return ResourceManager.GetString("NoControllerDetected", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to No mods detected in folder.
+        /// </summary>
+        public static string NoModsDetectedInFolder {
+            get {
+                return ResourceManager.GetString("NoModsDetectedInFolder", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Open Folder.
+        /// </summary>
+        public static string OpenModsListFolder {
+            get {
+                return ResourceManager.GetString("OpenModsListFolder", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Refresh.
+        /// </summary>
+        public static string RefreshModList {
+            get {
+                return ResourceManager.GetString("RefreshModList", resourceCulture);
             }
         }
         

@@ -1,7 +1,5 @@
 using System;
 using Avalonia.Input.Platform;
-using Avalonia.Media;
-using Avalonia.Media.Imaging;
 using Avalonia.Threading;
 using ITDSWrapper.Core;
 using ITDSWrapper.Graphics;

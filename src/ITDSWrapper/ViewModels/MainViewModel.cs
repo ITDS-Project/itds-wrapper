@@ -25,6 +25,7 @@ using ITDSWrapper.Core;
 using ITDSWrapper.Graphics;
 using ITDSWrapper.Haptics;
 using ITDSWrapper.Input;
+using ITDSWrapper.Mods;
 using ITDSWrapper.Playtest;
 using ITDSWrapper.ViewModels.Controls;
 using ITDSWrapper.Views;
@@ -53,6 +54,29 @@ public partial class MainViewModel : ViewModelBase
     [Reactive] public partial WindowDecorations Decorations { get; set; }
     [Reactive] public partial bool ExtendClientArea { get; set; }
     [Reactive] public partial string WindowingModeDesc { get; set; } = Strings.WindowStateFullScreen;
+
+    [Reactive] public partial bool DisplayModal { get; set; }
+    [Reactive] public partial string ModalHeader { get; set; }
+    [Reactive] public partial string ModalBody { get; set; }
+    [Reactive] public partial Action<ModalButton> ModalOnClick { get; set; }
+    [Reactive] public partial int ModalPageIndex { get; set; }
+
+    public AvaloniaList<ModalButton> ModalButtons
+    {
+        get;
+        set
+        {
+            field = value;
+            this.RaisePropertyChanged(nameof(ShowBackButton));
+            this.RaisePropertyChanged(nameof(ShowCancelButton));
+            this.RaisePropertyChanged(nameof(ShowOkButton));
+            this.RaisePropertyChanged(nameof(ShowConfirmButton));
+        }
+    } = [];
+    public bool ShowBackButton => ModalButtons.Contains(ModalButton.Back);
+    public bool ShowCancelButton => ModalButtons.Contains(ModalButton.Cancel);
+    public bool ShowOkButton => ModalButtons.Contains(ModalButton.Ok);
+    public bool ShowConfirmButton => ModalButtons.Contains(ModalButton.Confirm);
 
     private bool _ignoreFullScreenReposition;
 
@@ -159,7 +183,7 @@ public partial class MainViewModel : ViewModelBase
             }[value];
         }
     }
-    
+
     public int TargetScreenLayoutIdx
     {
         get;
@@ -273,6 +297,7 @@ public partial class MainViewModel : ViewModelBase
     [Reactive] public partial bool SystemSettingsMenuOpen { get; set; }
     [Reactive] public partial bool ControllerSettingsMenuOpen { get; set; }
     [Reactive] public partial bool KeyBindingsSettingsMenuOpen { get; set; }
+    [Reactive] public partial bool ModsMenuOpen  { get; set; }
     [Reactive] public partial bool LegalMenuOpen { get; set; }
     [Reactive] public partial bool FeedbackModalOpen { get; set; }
     [Reactive] public partial bool ShowSidebar { get; set; }
@@ -351,6 +376,9 @@ public partial class MainViewModel : ViewModelBase
     private readonly List<IInputDriver> _inputDrivers;
     public int NumInputDrivers => _inputDrivers.Count;
 
+    public AvaloniaList<ModListEntry> ModList { get; } = [];
+    public bool ModListEmpty => ModList.Count <= 0;
+
     public int CurrentInputDriver
     {
         get;
@@ -379,6 +407,7 @@ public partial class MainViewModel : ViewModelBase
     public ICommand CloseMenuOverlayCommand { get; }
     public ICommand OpenSystemSettingsMenuCommand { get; }
     public ICommand OpenControllerSettingsMenuCommand { get; }
+    public ICommand OpenModMenuCommand { get; }
     public ICommand OpenFeedbackCommand { get; }
     public ICommand OpenLegalMenuCommand { get; }
     public ICommand OpenKeyBindingsCommand { get; }
@@ -386,6 +415,8 @@ public partial class MainViewModel : ViewModelBase
     public ICommand ImportSaveCommand { get; }
     public ICommand OpenDiscordUrlCommand { get; }
     public ICommand QuitToDesktopCommand { get; }
+
+    public ICommand CloseModalCommand { get; }
 
     public ICommand ChangeWindowingSettingsCommand { get; }
     public ICommand ChangeCurrentMonitorCommand { get; }
@@ -404,6 +435,8 @@ public partial class MainViewModel : ViewModelBase
     public ICommand ProblemFeedbackCommand { get; }
 
     public ICommand SettingsBackCommand { get; }
+    public ICommand ApplyModChangesCommand { get; }
+    public ICommand OpenModsFolderCommand { get; }
 
     public VirtualButtonViewModel? AButton { get; set; }
     public VirtualButtonViewModel? BButton { get; set; }
@@ -463,11 +496,7 @@ public partial class MainViewModel : ViewModelBase
             : (ScreenLayout)(WrapperSettings.CurrentScreenLayout - 1);
 
         Wrapper.OnReceiveLog = HandleLog;
-        Wrapper.LoadCore();
-        using Stream ndsStream = Assembly.GetExecutingAssembly().GetManifestResourceStream("ITDSWrapper.itds.nds")!;
-        byte[] data = new byte[ndsStream.Length];
-        ndsStream.ReadExactly(data);
-        Wrapper.LoadGame(data);
+        LoadGame();
 
         if (WrapperSettings.BordersEnabled)
         {
@@ -573,6 +602,7 @@ public partial class MainViewModel : ViewModelBase
         CloseMenuOverlayCommand = ReactiveCommand.Create(ToggleMenuOverlay);
         OpenSystemSettingsMenuCommand = ReactiveCommand.Create(OpenSystemSettings);
         OpenControllerSettingsMenuCommand = ReactiveCommand.Create(OpenControllerSettings);
+        OpenModMenuCommand = ReactiveCommand.Create(OpenModMenu);
         OpenFeedbackCommand = ReactiveCommand.Create(OpenFeedback);
         OpenLegalMenuCommand = ReactiveCommand.Create(OpenLegal);
         OpenKeyBindingsCommand = ReactiveCommand.Create(OpenKeyBindingsSettings);
@@ -580,6 +610,8 @@ public partial class MainViewModel : ViewModelBase
         ImportSaveCommand = ReactiveCommand.CreateFromTask(ImportSave);
         OpenDiscordUrlCommand = ReactiveCommand.Create(() => OpenUrl("https://discord.com"));
         QuitToDesktopCommand = ReactiveCommand.Create(CloseApplication);
+
+        CloseModalCommand = ReactiveCommand.Create<string>(CloseModal);
 
         ChangeWindowingSettingsCommand = ReactiveCommand.Create<bool>(ChangeWindowingSettings);
         ChangeCurrentMonitorCommand = ReactiveCommand.Create<bool>(ChangeCurrentMonitor);
@@ -601,6 +633,8 @@ public partial class MainViewModel : ViewModelBase
             ReactiveCommand.Create<TextBox>(comment => GiveFeedback(FeedbackSentiment.Problem, comment));
 
         SettingsBackCommand = ReactiveCommand.Create(CloseSubMenu);
+        ApplyModChangesCommand = ReactiveCommand.Create(ApplyModChanges);
+        OpenModsFolderCommand = ReactiveCommand.CreateFromTask(OpenModsFolder);
 
         Wrapper.OnFrame = DisplayFrame;
         Wrapper.OnSample = PlaySample;
@@ -608,6 +642,15 @@ public partial class MainViewModel : ViewModelBase
         _inputSwitcher.SetInputDelegate(new("startup", HandleStartupInput));
         Wrapper.OnRumble = DoRumble;
         ThreadPool.QueueUserWorkItem(_ => Run());
+    }
+
+    private void LoadGame()
+    {
+        Wrapper.LoadCore();
+        using Stream ndsStream = Assembly.GetExecutingAssembly().GetManifestResourceStream("ITDSWrapper.itds.nds")!;
+        _logInterpreter?.AchievementManager?.ModsApplied = WrapperSettings.AppliedMods.Count > 0;
+        byte[] data = ModHandler.ApplyMods(ndsStream, WrapperSettings.AppliedMods);
+        Wrapper.LoadGame(data);
     }
 
     public void SetupWindowing()
@@ -640,19 +683,47 @@ public partial class MainViewModel : ViewModelBase
 
     private void CloseApplication()
     {
-        // todo a modal warning?
-        _updater?.Die();
-        if (Application.Current?.ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktopApp)
-        {
-            desktopApp.Shutdown();
-        }
+        ShowModal(Strings.SettingsQuitToDesktop, Strings.ConfirmQuitToDesktop, [ModalButton.Cancel, ModalButton.Confirm],
+            (btn) =>
+            {
+                if (btn != ModalButton.Confirm)
+                    return;
+
+                _updater?.Die();
+                if (Application.Current?.ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktopApp)
+                {
+                    desktopApp.Shutdown();
+                }
+            });
     }
 
     private void OpenSystemSettings()
     {
         SystemSettingsMenuOpen = true;
-        LegalMenuOpen = ControllerSettingsMenuOpen = KeyBindingsSettingsMenuOpen = false;
+        LegalMenuOpen = ControllerSettingsMenuOpen = KeyBindingsSettingsMenuOpen = ModsMenuOpen = false;
         ShowSidebar = !IsMobile;
+    }
+
+    private void OpenModMenu()
+    {
+        ModList.Clear();
+        ModsMenuOpen = true;
+        LegalMenuOpen = ControllerSettingsMenuOpen = KeyBindingsSettingsMenuOpen = SystemSettingsMenuOpen = false;
+        ShowSidebar = !IsMobile;
+
+        List<ModListEntry> entries =
+        [
+            .. ModHandler.GetAvailableMods()
+                .Select(manifest => new ModListEntry
+                {
+                    ModManifest = manifest.Value,
+                    Enabled = WrapperSettings.AppliedMods.Contains(manifest.Key),
+                    ModFile = manifest.Key,
+                })
+        ];
+        entries = [.. entries.OrderByDescending(e => e.IsCompatible).ThenBy(e => e.NameString, StringComparer.Ordinal)];
+        ModList.AddRange(entries);
+        this.RaisePropertyChanged(nameof(ModListEmpty));
     }
 
     private void OpenKeyBindingsSettings()
@@ -691,14 +762,14 @@ public partial class MainViewModel : ViewModelBase
         }
 
         KeyBindingsSettingsMenuOpen = true;
-        LegalMenuOpen = SystemSettingsMenuOpen = ControllerSettingsMenuOpen = false;
+        LegalMenuOpen = SystemSettingsMenuOpen = ControllerSettingsMenuOpen = ModsMenuOpen = false;
         ShowSidebar = !IsMobile;
     }
 
     private void OpenControllerSettings()
     {
         ControllerSettingsMenuOpen = true;
-        LegalMenuOpen = SystemSettingsMenuOpen = KeyBindingsSettingsMenuOpen = false;
+        LegalMenuOpen = SystemSettingsMenuOpen = KeyBindingsSettingsMenuOpen = ModsMenuOpen = false;
         ShowSidebar = !IsMobile;
         IInputDriver controllerDriver = _inputDrivers.Find(i => i.GetControllerBrand() != ControllerBrand.NONE)
                                         ?? _inputDrivers.Find(i => i is not DefaultInputDriver)
@@ -709,7 +780,7 @@ public partial class MainViewModel : ViewModelBase
     private void OpenFeedback()
     {
         FeedbackModalOpen = true;
-        SystemSettingsMenuOpen = ControllerSettingsMenuOpen = KeyBindingsSettingsMenuOpen = LegalMenuOpen = false;
+        SystemSettingsMenuOpen = ControllerSettingsMenuOpen = KeyBindingsSettingsMenuOpen = LegalMenuOpen = ModsMenuOpen = false;
         ShowSidebar = false;
     }
 
@@ -742,61 +813,105 @@ public partial class MainViewModel : ViewModelBase
 
         if (file is not null)
         {
-            await using Stream stream = await file.OpenReadAsync();
-            byte[] saveFile = new byte[stream.Length];
-            await stream.ReadExactlyAsync(saveFile);
-            Wrapper.Unload();
-            await SaveFileManager.SetSaveFile(saveFile);
-            Wrapper.LoadCore();
-            await using Stream ndsStream = Assembly.GetExecutingAssembly().GetManifestResourceStream("ITDSWrapper.itds.nds")!;
-            byte[] data = new byte[ndsStream.Length];
-            ndsStream.ReadExactly(data);
-            Wrapper.LoadGame(data);
+            ShowModal(Strings.SettingsImportSave, Strings.ImportSaveReloadGameConfirm, [ModalButton.Cancel, ModalButton.Confirm],
+                async void (btn) =>
+                {
+                    if (btn != ModalButton.Confirm) return;
+
+                    await using Stream stream = await file.OpenReadAsync();
+                    byte[] saveFile = new byte[stream.Length];
+                    await stream.ReadExactlyAsync(saveFile);
+                    Wrapper.Unload();
+                    await SaveFileManager.SetSaveFile(saveFile);
+                    LoadGame();
+                });
         }
     }
 
     private void OpenLegal()
     {
         LegalMenuOpen = true;
-        SystemSettingsMenuOpen = ControllerSettingsMenuOpen = KeyBindingsSettingsMenuOpen = false;
+        SystemSettingsMenuOpen = ControllerSettingsMenuOpen = KeyBindingsSettingsMenuOpen = ModsMenuOpen = false;
         ShowSidebar = !IsMobile;
     }
 
     private void CloseSubMenu()
     {
-        SystemSettingsMenuOpen = ControllerSettingsMenuOpen = KeyBindingsSettingsMenuOpen =
+        SystemSettingsMenuOpen = ControllerSettingsMenuOpen = KeyBindingsSettingsMenuOpen = ModsMenuOpen =
             LegalMenuOpen = FeedbackModalOpen = false;
         ShowSidebar = true;
     }
 
+    private void ApplyModChanges()
+    {
+        ShowModal(Strings.ApplyChanges, Strings.ConfirmReloadMods, [ModalButton.Cancel, ModalButton.Confirm],
+            (button) =>
+            {
+                if (button != ModalButton.Confirm)
+                    return;
+
+                WrapperSettings.AppliedMods = [.. ModList.Where(m => m.Enabled).Select(m => m.ModFile)];
+                WrapperSettings.Save(RetroWrapper.GetDirectoryForPlatform("settings"));
+                Wrapper.Unload();
+                LoadGame();
+                ToggleMenuOverlay();
+            });
+    }
+
+    private static async Task OpenModsFolder()
+    {
+        string? modsDir = ModHandler.GetModsDir();
+        if (modsDir is null) return;
+        Directory.CreateDirectory(modsDir);
+
+        if (Application.Current?.ApplicationLifetime is IClassicDesktopStyleApplicationLifetime { MainWindow: { } window })
+        {
+            await window.Launcher.LaunchDirectoryInfoAsync(new DirectoryInfo(modsDir));
+        }
+    }
+
+    public enum ModalButton
+    {
+        Back,
+        Cancel,
+        Ok,
+        Confirm,
+    }
+
+    public void ShowModal(string header, string body, AvaloniaList<ModalButton> buttons, Action<ModalButton> onClick)
+    {
+        DisplayModal = true;
+        ModalHeader = header;
+        ModalBody = body;
+        ModalButtons = buttons;
+        ModalOnClick = onClick;
+        ModalPageIndex = 0;
+    }
+
+    private void CloseModal(string button)
+    {
+        DisplayModal = false;
+        ModalHeader = string.Empty;
+        ModalBody = string.Empty;
+        ModalButtons = [];
+
+        ModalOnClick.Invoke(Enum.Parse<ModalButton>(button));
+    }
+
     private void ToggleMenuOverlay()
     {
+        if (DisplayModal)
+        {
+            return;
+        }
+
         DisplayMenuOverlay = !DisplayMenuOverlay;
         _pauseDriver.PushPauseState(DisplayMenuOverlay);
-        SystemSettingsMenuOpen = ControllerSettingsMenuOpen = KeyBindingsSettingsMenuOpen =
+        SystemSettingsMenuOpen = ControllerSettingsMenuOpen = KeyBindingsSettingsMenuOpen = ModsMenuOpen =
             LegalMenuOpen = FeedbackModalOpen = false;
         ShowSidebar = true;
 
-        // Update blur effect (fade in/out)
-        ScreenEffect ??= new BlurEffect { Radius = DisplayMenuOverlay ? 0 : 50 };
-        var timer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(240.0 / 60) };
-        timer.Tick += (s, e) =>
-        {
-            if (ScreenEffect is not BlurEffect blur || (DisplayMenuOverlay && blur.Radius >= 50) ||
-                (!DisplayMenuOverlay && blur.Radius <= 0))
-            {
-                timer.Stop();
-                if (!DisplayMenuOverlay)
-                {
-                    ScreenEffect = null;
-                }
-
-                return;
-            }
-
-            blur.Radius += DisplayMenuOverlay ? 2 : -2;
-        };
-        timer.Start();
+        ToggleBlurEffect(DisplayMenuOverlay);
 
         if (!DisplayMenuOverlay)
         {
@@ -808,6 +923,30 @@ public partial class MainViewModel : ViewModelBase
             _settingsChangesBuffer.Clear();
             WrapperSettings.Save(RetroWrapper.GetDirectoryForPlatform("settings"));
         }
+    }
+
+    private void ToggleBlurEffect(bool enabled)
+    {
+        // Update blur effect (fade in/out)
+        ScreenEffect ??= new BlurEffect { Radius = enabled ? 0 : 50 };
+        var timer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(240.0 / 60) };
+        timer.Tick += (s, e) =>
+        {
+            if (ScreenEffect is not BlurEffect blur || (enabled && blur.Radius >= 50) ||
+                (!enabled && blur.Radius <= 0))
+            {
+                timer.Stop();
+                if (!enabled)
+                {
+                    ScreenEffect = null;
+                }
+
+                return;
+            }
+
+            blur.Radius += enabled ? 2 : -2;
+        };
+        timer.Start();
     }
 
     private void OpenUrl(string url)
@@ -1362,11 +1501,11 @@ public partial class MainViewModel : ViewModelBase
                             {
                                 OpenControllerSettings();
                             }
-                            else if (SystemSettingsMenuOpen || ControllerSettingsMenuOpen || LegalMenuOpen)
+                            else if (SystemSettingsMenuOpen || ControllerSettingsMenuOpen || LegalMenuOpen || ModsMenuOpen)
                             {
                                 CloseSubMenu();
                             }
-                            else if (DisplayMenuOverlay)
+                            else if (DisplayMenuOverlay && !DisplayModal)
                             {
                                 ToggleMenuOverlay();
                             }
