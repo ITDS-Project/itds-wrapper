@@ -12,26 +12,24 @@ public class BootTests : WrapperTestBase
     [AvaloniaTest]
     public void Boot_ReachesTitleScreen()
     {
-        string? border = null;
         bool heardAudio = false;
 
         OpenWrapper();
-        LogInterpreter!.SetNextBorder += b => border = b;
 
         Assert.That(Helpers.WaitFor(() =>
         {
             heardAudio |= Audio!.CurrentSamples.Any(s => s != 0);
-            return border == "TITLE_BG" && heardAudio && IsShowingPicture();
+            return LogInterpreter!.ReachedTitleScreen && heardAudio && IsShowingPicture();
         }, 30), Is.True);
         CaptureFrame();
 
-        Assert.Multiple(() =>
+        using (Assert.EnterMultipleScope())
         {
             Assert.That(LogInterpreter?.StartupReceived, Is.True);
             Assert.That(LogInterpreter?.LangReceived, Is.True);
             Assert.That(MainVm?.Wrapper.Fps, Is.EqualTo(59.83).Within(0.01));
             Assert.That(Audio?.CurrentDevice, Is.EqualTo("headless 1"));
-        });
+        }
     }
 
     [AvaloniaTest]
@@ -70,10 +68,10 @@ public class BootTests : WrapperTestBase
         Assert.That(Helpers.WaitFor(IsShowingPicture), Is.True);
         CaptureFrame();
 
-        Assert.Multiple(() =>
+        using (Assert.EnterMultipleScope())
         {
             Assert.That(MainVm?.TargetScreenLayoutIdx, Is.EqualTo((int)expectedLayout));
             Assert.That(MainVm?.CurrentFrame?.Size, Is.EqualTo(new Size(expectedWidth, expectedHeight)));
-        });
+        }
     }
 }

@@ -34,11 +34,11 @@ public class InputDescriptionsTests
     {
         string glyph = InputDescriptions.GetInputGlyph(ControllerBrand.GENERIC, button);
 
-        Assert.Multiple(() =>
+        using (Assert.EnterMultipleScope())
         {
             Assert.That(InputDescriptions.GetInputGlyph(ControllerBrand.XBOX, button), Is.EqualTo(glyph));
             Assert.That(InputDescriptions.GetInputGlyph(ControllerBrand.PLAYSTATION, button), Is.EqualTo(glyph));
             Assert.That(InputDescriptions.GetInputGlyph(ControllerBrand.NINTENDO_SWITCH, button), Is.EqualTo(glyph));
-        });
+        }
     }
 }

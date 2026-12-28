@@ -58,12 +58,12 @@ public class ScreenLayoutTests : WrapperTestBase
     {
         Assert.That(Helpers.WaitFor(() => IsLogoOnTopScreen(layout), 20), Is.True, $"Game is not in {layout}");
         CaptureFrame();
-        Assert.Multiple(() =>
+        using (Assert.EnterMultipleScope())
         {
             Assert.That(MainVm?.TargetScreenLayoutIdx, Is.EqualTo((int)layout));
             Assert.That(MainVm?.CurrentFrame?.Size,
                 Is.EqualTo(layout == ScreenLayout.TOP_BOTTOM ? new Size(256, 384) : new Size(512, 192)));
-        });
+        }
     }
 
     private short GetPointerInput(uint id)
@@ -114,8 +114,11 @@ public class ScreenLayoutTests : WrapperTestBase
         OpenToTitleScreen(ScreenLayoutSetting.RIGHT_LEFT);
 
         RecommendLayout("Horizontal");
-        Assert.That(Helpers.WaitFor(() => LogInterpreter?.RecommendedScreenLayout == ScreenLayout.LEFT_RIGHT), Is.True);
-        Assert.That(Helpers.WaitFor(() => IsLogoOnTopScreen(ScreenLayout.LEFT_RIGHT), 1), Is.False);
+        using (Assert.EnterMultipleScope())
+        {
+            Assert.That(Helpers.WaitFor(() => LogInterpreter?.RecommendedScreenLayout == ScreenLayout.LEFT_RIGHT), Is.True);
+            Assert.That(Helpers.WaitFor(() => IsLogoOnTopScreen(ScreenLayout.LEFT_RIGHT), 1), Is.False);
+        }
         AssertLayout(ScreenLayout.RIGHT_LEFT);
 
         SelectLayout(ScreenLayoutSetting.AUTO);
@@ -148,14 +151,14 @@ public class ScreenLayoutTests : WrapperTestBase
         OpenToTitleScreen(layout);
 
         Window!.MouseDown(GetScreenPoint(touchX, touchY), MouseButton.Left);
-        Assert.Multiple(() =>
+        using (Assert.EnterMultipleScope())
         {
             Assert.That(GetPointerInput(RetroBindings.RETRO_DEVICE_ID_POINTER_PRESSED), Is.EqualTo(1));
             Assert.That(GetPointerInput(RetroBindings.RETRO_DEVICE_ID_POINTER_X),
                 Is.EqualTo(ushort.MaxValue * (touchX - 0.5)).Within(100));
             Assert.That(GetPointerInput(RetroBindings.RETRO_DEVICE_ID_POINTER_Y),
                 Is.EqualTo(ushort.MaxValue * (touchY - 0.5)).Within(100));
-        });
+        }
 
         Window!.MouseUp(GetScreenPoint(touchX, touchY), MouseButton.Left);
         Assert.That(GetPointerInput(RetroBindings.RETRO_DEVICE_ID_POINTER_PRESSED), Is.Zero);

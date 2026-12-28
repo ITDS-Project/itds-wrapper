@@ -13,6 +13,7 @@ using Avalonia.Collections;
 using Avalonia.Controls;
 using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Input;
+using Avalonia.Interactivity;
 using Avalonia.Media;
 using Avalonia.Platform;
 using Avalonia.Platform.Storage;
@@ -1182,6 +1183,9 @@ public partial class MainViewModel : ViewModelBase
 
     private async Task RecordControllerBinding(Button button)
     {
+        if (_inputDrivers.Any(d => d.IsRecordingInput))
+            return;
+
         InputBinding binding = (InputBinding)button.DataContext!;
         _menuBButtonDisabled = true;
         _menuBButtonTimer.Start();
@@ -1198,7 +1202,7 @@ public partial class MainViewModel : ViewModelBase
         {
             if (_inputDrivers.FirstOrDefault(d => d is DefaultInputDriver) is DefaultInputDriver driver)
             {
-                TopLevel.GetTopLevel(Top)!.AddHandler(InputElement.KeyDownEvent, driver.KeyPressed);
+                TopLevel.GetTopLevel(Top)!.AddHandler(InputElement.KeyDownEvent, driver.KeyPressed, RoutingStrategies.Tunnel);
                 newBinding = await driver.RecordInput(binding);
                 TopLevel.GetTopLevel(Top)!.RemoveHandler(InputElement.KeyDownEvent, driver.KeyPressed);
             }

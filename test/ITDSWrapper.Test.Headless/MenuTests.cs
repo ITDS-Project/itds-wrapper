@@ -10,24 +10,24 @@ public class MenuTests : WrapperTestBase
 {
     private void AssertMenuOpen(bool open)
     {
-        Assert.Multiple(() =>
+        using (Assert.EnterMultipleScope())
         {
             Assert.That(MainVm?.DisplayMenuOverlay, Is.EqualTo(open));
             Assert.That(PauseDriver?.IsPaused(), Is.EqualTo(open));
             Assert.That(Audio?.IsPaused, Is.EqualTo(open));
-        });
+        }
     }
 
     private void AssertSubmenuOpen(bool system = false, bool controller = false, bool keyBindings = false,
         bool mods = false)
     {
-        Assert.Multiple(() =>
+        using (Assert.EnterMultipleScope())
         {
             Assert.That(MainVm?.SystemSettingsMenuOpen, Is.EqualTo(system));
             Assert.That(MainVm?.ControllerSettingsMenuOpen, Is.EqualTo(controller));
             Assert.That(MainVm?.KeyBindingsSettingsMenuOpen, Is.EqualTo(keyBindings));
             Assert.That(MainVm?.ModsMenuOpen, Is.EqualTo(mods));
-        });
+        }
     }
 
     [AvaloniaTest]
@@ -103,11 +103,11 @@ public class MenuTests : WrapperTestBase
         Window!.PressKey(PhysicalKey.Escape);
 
         Window!.ClickButton(Strings.SettingsQuitToDesktop);
-        Assert.Multiple(() =>
+        using (Assert.EnterMultipleScope())
         {
             Assert.That(MainVm?.DisplayModal, Is.True);
             Assert.That(MainVm?.ModalBody, Is.EqualTo(Strings.ConfirmQuitToDesktop));
-        });
+        }
         CaptureFrame();
 
         Window!.PressKey(PhysicalKey.Escape);

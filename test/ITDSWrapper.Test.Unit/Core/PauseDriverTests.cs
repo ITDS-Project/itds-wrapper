@@ -18,11 +18,11 @@ public class PauseDriverTests
 
     private void AssertPaused(bool paused)
     {
-        Assert.Multiple(() =>
+        using (Assert.EnterMultipleScope())
         {
             Assert.That(_pauseDriver.IsPaused(), Is.EqualTo(paused));
             Assert.That(_audio.IsPaused, Is.EqualTo(paused));
-        });
+        }
     }
 
     [Test]

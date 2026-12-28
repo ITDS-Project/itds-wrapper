@@ -30,13 +30,13 @@ public class VirtualDPadTests
 
     private void AssertDirections(bool up = false, bool right = false, bool down = false, bool left = false)
     {
-        Assert.Multiple(() =>
+        using (Assert.EnterMultipleScope())
         {
             Assert.That(_dpad.Up?.AssociatedInput?.IsSet, Is.EqualTo(up));
             Assert.That(_dpad.Right?.AssociatedInput?.IsSet, Is.EqualTo(right));
             Assert.That(_dpad.Down?.AssociatedInput?.IsSet, Is.EqualTo(down));
             Assert.That(_dpad.Left?.AssociatedInput?.IsSet, Is.EqualTo(left));
-        });
+        }
     }
 
     [Test]

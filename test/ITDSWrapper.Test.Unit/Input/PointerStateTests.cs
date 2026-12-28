@@ -29,12 +29,12 @@ public class PointerStateTests
         pointer.Press(100, 300, ScreenLayout.TOP_BOTTOM);
         pointer.Press(50, 50, ScreenLayout.TOP_BOTTOM);
 
-        Assert.Multiple(() =>
+        using (Assert.EnterMultipleScope())
         {
             Assert.That(pointer.Pressed, Is.False);
             Assert.That(pointer.X, Is.EqualTo(100));
             Assert.That(pointer.Y, Is.EqualTo(300));
-        });
+        }
     }
 
     [Test]
@@ -54,12 +54,12 @@ public class PointerStateTests
         PointerState pointer = new(512, 768);
         pointer.Press(128, 288, ScreenLayout.TOP_BOTTOM, true);
 
-        Assert.Multiple(() =>
+        using (Assert.EnterMultipleScope())
         {
             Assert.That(pointer.Pressed, Is.True);
             Assert.That(pointer.X, Is.EqualTo(256));
             Assert.That(pointer.Y, Is.EqualTo(576));
-        });
+        }
     }
 
     [Test]
@@ -68,11 +68,11 @@ public class PointerStateTests
         PointerState pointer = new(256, 384);
         pointer.Press(128, 288, ScreenLayout.TOP_BOTTOM);
 
-        Assert.Multiple(() =>
+        using (Assert.EnterMultipleScope())
         {
             Assert.That(pointer.RetroX, Is.Zero.Within(1));
             Assert.That(pointer.RetroY, Is.EqualTo(short.MaxValue / 2).Within(1));
-        });
+        }
     }
 
     [Test]
@@ -81,11 +81,11 @@ public class PointerStateTests
         PointerState pointer = new(256, 384);
         pointer.Press(256, 384, ScreenLayout.TOP_BOTTOM);
 
-        Assert.Multiple(() =>
+        using (Assert.EnterMultipleScope())
         {
             Assert.That(pointer.Pressed, Is.True);
             Assert.That(pointer.RetroX, Is.EqualTo(short.MaxValue));
             Assert.That(pointer.RetroY, Is.EqualTo(short.MaxValue));
-        });
+        }
     }
 }

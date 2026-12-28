@@ -33,7 +33,7 @@ public class SettingsTests
     {
         Settings settings = Settings.Load(_settingsDir);
 
-        Assert.Multiple(() =>
+        using (Assert.EnterMultipleScope())
         {
             Assert.That(settings.BordersEnabled, Is.True);
             Assert.That(settings.ScreenReaderEnabled, Is.False);
@@ -44,7 +44,7 @@ public class SettingsTests
             Assert.That(settings.CurrentScreenLayout, Is.EqualTo(ScreenLayoutSetting.AUTO));
             Assert.That(settings.KeyBindings, Is.Empty);
             Assert.That(settings.ControllerBindings, Is.Empty);
-        });
+        }
     }
 
     [Test]
@@ -82,7 +82,7 @@ public class SettingsTests
         settings.Save(_settingsDir);
         Settings loaded = Settings.Load(_settingsDir);
 
-        Assert.Multiple(() =>
+        using (Assert.EnterMultipleScope())
         {
             Assert.That(loaded.BordersEnabled, Is.False);
             Assert.That(loaded.ScreenReaderEnabled, Is.True);
@@ -97,7 +97,7 @@ public class SettingsTests
             Assert.That(loaded.LinuxRenderingMode, Is.EqualTo(LinuxRenderingMode.EGL));
             Assert.That(loaded.KeyBindings, Is.EqualTo(settings.KeyBindings));
             Assert.That(loaded.ControllerBindings, Is.EqualTo(settings.ControllerBindings));
-        });
+        }
     }
 
     [Test]

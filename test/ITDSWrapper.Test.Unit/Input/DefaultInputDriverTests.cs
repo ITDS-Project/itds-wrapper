@@ -48,11 +48,11 @@ public class DefaultInputDriverTests
     {
         _driver.Push(PhysicalKey.Escape);
 
-        Assert.Multiple(() =>
+        using (Assert.EnterMultipleScope())
         {
             Assert.That(_timesSettingsOpened, Is.EqualTo(1));
             Assert.That(_driver.QueryInput(RetroBindings.RETRO_DEVICE_ID_JOYPAD_SELECT), Is.False);
-        });
+        }
     }
 
     [Test]
@@ -73,12 +73,12 @@ public class DefaultInputDriverTests
         _driver.KeyPressed(null, new() { PhysicalKey = PhysicalKey.J });
         object? newKey = await _driver.RecordInput(new() { Action = RetroBindings.RETRO_DEVICE_ID_JOYPAD_A });
 
-        Assert.Multiple(() =>
+        using (Assert.EnterMultipleScope())
         {
             Assert.That(newKey, Is.EqualTo(PhysicalKey.J));
             Assert.That(_driver.IsRecordingInput, Is.False);
             Assert.That(_driver.GetKeyBindings()[RetroBindings.RETRO_DEVICE_ID_JOYPAD_A], Is.EqualTo(PhysicalKey.J));
-        });
+        }
 
         _driver.Push(PhysicalKey.X);
         Assert.That(_driver.QueryInput(RetroBindings.RETRO_DEVICE_ID_JOYPAD_A), Is.False);
@@ -100,12 +100,12 @@ public class DefaultInputDriverTests
         };
         _driver.RestoreInputs(settings);
 
-        Assert.Multiple(() =>
+        using (Assert.EnterMultipleScope())
         {
             Assert.That(_driver.GetKeyBindings()[RetroBindings.RETRO_DEVICE_ID_JOYPAD_A], Is.EqualTo(PhysicalKey.J));
             Assert.That(_driver.GetKeyBindings()[RetroBindings.RETRO_DEVICE_ID_JOYPAD_B], Is.Null);
             Assert.That(_driver.GetKeyBindings()[RetroBindings.RETRO_DEVICE_ID_JOYPAD_X], Is.EqualTo(PhysicalKey.S));
-        });
+        }
     }
 
     [Test]
@@ -113,10 +113,10 @@ public class DefaultInputDriverTests
     {
         DefaultInputDriver mobileDriver = new(true, () => { });
 
-        Assert.Multiple(() =>
+        using (Assert.EnterMultipleScope())
         {
             Assert.That(mobileDriver.GetInputKeys(), Is.EquivalentTo(_driver.GetInputKeys()));
             Assert.That(mobileDriver.GetKeyBindings().Values, Is.All.Null);
-        });
+        }
     }
 }

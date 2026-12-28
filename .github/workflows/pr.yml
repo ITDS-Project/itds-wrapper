@@ -36,7 +36,7 @@ jobs:
         - { name: 'Unit', path: 'test/ITDSWrapper.Test.Unit/ITDSWrapper.Test.Unit.csproj' }
         - { name: 'Headless', path: 'test/ITDSWrapper.Test.Headless/ITDSWrapper.Test.Headless.csproj' }
       fail-fast: false
-    name: Run Tests (${{ matrix.platform.name }}, ${{ matrix.project.name }})
+    name: Run ${{ matrix.project.name }} Tests (${{ matrix.platform.name }})
     runs-on: ${{ matrix.platform.image }}
     steps:
       - name: Check out itds-wrapper

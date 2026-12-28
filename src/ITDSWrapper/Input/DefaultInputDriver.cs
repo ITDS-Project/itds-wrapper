@@ -170,7 +170,7 @@ public class DefaultInputDriver : IInputDriver
         }
         _recordedKey = null;
         IsRecordingInput = false;
-        
+
         return keyInput?.PhysicalKey;
     }
 
@@ -188,5 +188,6 @@ public class DefaultInputDriver : IInputDriver
     public void KeyPressed(object? sender, KeyEventArgs eventArgs)
     {
         _recordedKey = eventArgs.PhysicalKey;
+        eventArgs.Handled = true;
     }
 }
