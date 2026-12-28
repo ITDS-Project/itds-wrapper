@@ -32,6 +32,9 @@ jobs:
         - { name: 'Linux', rid: 'linux-x64', image: 'ubuntu-latest', melondsds_src: 'melondsds_linux-x64.so', melondsds_dst: 'src/ITDSWrapper.Desktop/melondsds_libretro.so' }
         - { name: 'macOS', rid: 'osx-arm64', image: 'xcode-27', melondsds_src: 'melondsds_macos-arm64.dylib', melondsds_dst: 'src/ITDSWrapper.Desktop/melondsds_libretro.dylib' }
         - { name: 'Windows', rid: 'win-x64', image: 'windows-latest', melondsds_src: 'melondsds_windows-x64.dll', melondsds_dst: 'src/ITDSWrapper.Desktop/melondsds_libretro.dll' }
+        project:
+        - { name: 'Unit', path: 'test/ITDSWrapper.Test.Unit/ITDSWrapper.Test.Unit.csproj' }
+        - { name: 'Headless', path 'test/ITDSWrapper.Test.Headless/ITDSWrapper.Test.Headless.csproj' }
       fail-fast: false
     name: Run Tests (${{ matrix.platform.name }})
     runs-on: ${{ matrix.platform.image }}
@@ -61,10 +64,8 @@ jobs:
           AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_KEY }}
           S3_ENDPOINT_URL: "https://${{ secrets.R2_ACCOUNT_ID }}.r2.cloudflarestorage.com"
 
-      - name: Run Unit Tests
-        run: dotnet test test/ITDSWrapper.Test.Unit/ITDSWrapper.Test.Unit.csproj --logger trx --results-directory ./TestResults
-      - name: Run Headless Tests
-        run: dotnet test test/ITDSWrapper.Test.Headless/ITDSWrapper.Test.Headless.csproj --logger trx --results-directory ./TestResults
+      - name: Run ${{ matrix.project.name }} Tests
+        run: dotnet test ${{ matrix.project.path }} --logger trx --results-directory ./TestResults
 
       - name: Parse TRX
         uses: NasAmin/trx-parser@v0.8.1
