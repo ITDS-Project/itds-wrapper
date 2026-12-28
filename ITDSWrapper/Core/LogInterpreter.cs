@@ -6,7 +6,6 @@ using System.Threading.Tasks;
 using Avalonia.Threading;
 using ITDSWrapper.Accessibility;
 using ITDSWrapper.Playtest;
-using ITDSWrapper.ViewModels;
 using ITDSWrapper.Views;
 
 // ReSharper disable InconsistentNaming
