@@ -65,7 +65,7 @@ jobs:
           S3_ENDPOINT_URL: "https://${{ secrets.R2_ACCOUNT_ID }}.r2.cloudflarestorage.com"
 
       - name: Run ${{ matrix.project.name }} Tests
-        run: dotnet test ${{ matrix.project.path }} --logger trx --results-directory ./TestResults
+        run: dotnet test ${{ matrix.project.path }} --blame --logger trx --logger "console;verbosity=detailed" --results-directory ./TestResults
 
       - name: Parse TRX
         uses: NasAmin/trx-parser@v0.8.1
