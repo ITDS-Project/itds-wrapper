@@ -11,7 +11,8 @@
     <Project Path="src/Libretro.NET/Libretro.NET.csproj" />
   </Folder>
   <Folder Name="/test/">
-    <Project Path="test/ITDSWrapper.Test/ITDSWrapper.Test.csproj" />
+    <Project Path="test/ITDSWrapper.Test.Headless/ITDSWrapper.Test.Headless.csproj" />
+    <Project Path="test\ITDSWrapper.Test.Unit\ITDSWrapper.Test.Unit.csproj" />
   </Folder>
   <Project Path="SteamworksHelper/SteamworksHelper.csproj" />
 </Solution>

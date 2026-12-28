@@ -42,17 +42,17 @@ jobs:
         S3_ENDPOINT_URL: "https://${{ secrets.R2_ACCOUNT_ID }}.r2.cloudflarestorage.com"
 
     - name: 'Download melonDS DS'
-      run: s5cmd cp s3://into-the-dream-spring-melonds-ds-builds/melondsds_ios-arm64.dylib ./ITDSWrapper.iOS/melondsds_libretro.framework/melondsds_libretro
+      run: s5cmd cp s3://into-the-dream-spring-melonds-ds-builds/melondsds_ios-arm64.dylib ./src/ITDSWrapper.iOS/melondsds_libretro.framework/melondsds_libretro
       env:
         AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY }}
         AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_KEY }}
         S3_ENDPOINT_URL: "https://${{ secrets.R2_ACCOUNT_ID }}.r2.cloudflarestorage.com"
 
     - name: 'Setup melonDS DS'
-      run: install_name_tool -id @rpath/melondsds_libretro.framework/melondsds_libretro ITDSWrapper.iOS/melondsds_libretro.framework/melondsds_libretro
+      run: install_name_tool -id @rpath/melondsds_libretro.framework/melondsds_libretro src/ITDSWrapper.iOS/melondsds_libretro.framework/melondsds_libretro
 
     - name: 'Set version in plist'
-      run: sed -i '' -e "s/WRAPPER_VERSION/$Version/g" ITDSWrapper.iOS/Info.plist
+      run: sed -i '' -e "s/WRAPPER_VERSION/$Version/g" src/ITDSWrapper.iOS/Info.plist
 
     - name: Import signing certificate
       uses: Apple-Actions/import-codesign-certs@v7
@@ -90,8 +90,8 @@ jobs:
 
     - name: Restore & Publish Wrapper
       run: |
-        dotnet build ITDSWrapper.iOS -f net10.0-ios -c Release -p:RuntimeIdentifier=ios-arm64
-        dotnet publish ITDSWrapper.iOS -f net10.0-ios -c Release -p:ArchiveOnBuild=true -p:RuntimeIdentifier=ios-arm64 -p:CodesignKey="Apple Distribution" -p:CodesignProvision="${{ steps.prof.outputs.uuid }}"
+        dotnet build src/ITDSWrapper.iOS -f net10.0-ios -c Release -p:RuntimeIdentifier=ios-arm64
+        dotnet publish src/ITDSWrapper.iOS -f net10.0-ios -c Release -p:ArchiveOnBuild=true -p:RuntimeIdentifier=ios-arm64 -p:CodesignKey="Apple Distribution" -p:CodesignProvision="${{ steps.prof.outputs.uuid }}"
       shell: pwsh
       env:
         PLAYTEST_API_TOKEN: ${{ secrets.PLAYTEST_API_TOKEN }}
@@ -105,7 +105,7 @@ jobs:
     - name: Upload to TestFlight
       uses: apple-actions/upload-testflight-build@v5
       with: 
-        app-path: 'ITDSWrapper.iOS/bin/Release/net10.0-ios/ios-arm64/publish/ITDSWrapper.iOS.ipa' 
+        app-path: 'src/ITDSWrapper.iOS/bin/Release/net10.0-ios/ios-arm64/publish/ITDSWrapper.iOS.ipa' 
         issuer-id: ${{ secrets.APPSTORE_ISSUER_ID }}
         api-key-id: ${{ secrets.APPSTORE_API_KEY_ID }}
         api-private-key: ${{ secrets.APPSTORE_API_PRIVATE_KEY }}
@@ -149,10 +149,10 @@ jobs:
     - name: Install Android .NET workload
       run: dotnet workload install android
     - name: Make libs dir
-      run: mkdir -p ITDSWrapper.Android/libs/arm64-v8a
+      run: mkdir -p src/ITDSWrapper.Android/libs/arm64-v8a
 
     - name: 'Download melonDS DS'
-      run: s5cmd cp s3://into-the-dream-spring-melonds-ds-builds/melondsds_android-arm64.so ./ITDSWrapper.Android/libs/arm64-v8a/libmelondsds_libretro.so
+      run: s5cmd cp s3://into-the-dream-spring-melonds-ds-builds/melondsds_android-arm64.so ./src/ITDSWrapper.Android/libs/arm64-v8a/libmelondsds_libretro.so
       env:
         AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY }}
         AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_KEY }}
@@ -167,14 +167,14 @@ jobs:
         ANDROID_KEY_PASS: ${{ secrets.ANDROID_KEY_PASS }}
         PLAYTEST_API_TOKEN: ${{ secrets.PLAYTEST_API_TOKEN }}
       run: |
-        dotnet restore ITDSWrapper.Android -r android-arm64
-        dotnet publish ITDSWrapper.Android/ITDSWrapper.Android.csproj -c Release -f net10.0-android -r android-arm64 --self-contained /p:DebugType=None /p:DebugSymbols=false /p:PublishSingleFile=false /p:AndroidKeyStore=true "/p:AndroidSigningKeyStore=$RUNNER_TEMP/upload.keystore" "/p:AndroidSigningKeyAlias=${{ secrets.ANDROID_KEY_ALIAS }}" /p:AndroidSigningStorePass=env:ANDROID_KEYSTORE_PASS /p:AndroidSigningKeyPass=env:ANDROID_KEY_PASS
+        dotnet restore src/ITDSWrapper.Android -r android-arm64
+        dotnet publish src/ITDSWrapper.Android/ITDSWrapper.Android.csproj -c Release -f net10.0-android -r android-arm64 --self-contained /p:DebugType=None /p:DebugSymbols=false /p:PublishSingleFile=false /p:AndroidKeyStore=true "/p:AndroidSigningKeyStore=$RUNNER_TEMP/upload.keystore" "/p:AndroidSigningKeyAlias=${{ secrets.ANDROID_KEY_ALIAS }}" /p:AndroidSigningStorePass=env:ANDROID_KEYSTORE_PASS /p:AndroidSigningKeyPass=env:ANDROID_KEY_PASS
     - name: Upload to Play Store
       uses: r0adkll/upload-google-play@v1
       with:
         serviceAccountJsonPlainText: ${{ secrets.SERVICE_ACCOUNT_JSON }}
         packageName: com.intothedreamspring.itdswrapper
-        releaseFiles: ITDSWrapper.Android/bin/Release/net10.0-android/android-arm64/publish/com.intothedreamspring.itdswrapper-Signed.aab
+        releaseFiles: src/ITDSWrapper.Android/bin/Release/net10.0-android/android-arm64/publish/com.intothedreamspring.itdswrapper-Signed.aab
         tracks: internal
         status: completed
         inAppUpdatePriority: 3
@@ -192,7 +192,7 @@ jobs:
             rid: 'linux-x64'
             single_file: true
             melondsds_src: melondsds_linux-x64.so
-            melondsds_dst: ITDSWrapper.Desktop/melondsds_libretro.so
+            melondsds_dst: src/ITDSWrapper.Desktop/melondsds_libretro.so
             shell: 'bash'
             artifact: 'publish'
             steamworks_target: 'publish'
@@ -202,7 +202,7 @@ jobs:
             rid: 'win-x64'
             single_file: true
             melondsds_src: melondsds_windows-x64.dll
-            melondsds_dst: ITDSWrapper.Desktop/melondsds_libretro.dll
+            melondsds_dst: src/ITDSWrapper.Desktop/melondsds_libretro.dll
             shell: 'msys2 {0}'
             artifact: 'publish'
             steamworks_target: 'publish'
@@ -240,8 +240,8 @@ jobs:
 
     - name: Restore & Publish Wrapper
       run: |
-        dotnet restore ITDSWrapper.Desktop/ITDSWrapper.Desktop.csproj -p:RuntimeIdentifier=${{ matrix.platform.rid }}
-        dotnet publish ITDSWrapper.Desktop/ITDSWrapper.Desktop.csproj -c Release -f ${{ matrix.platform.tfm }} -r ${{ matrix.platform.rid }} --self-contained -p:DebugType=None -p:DebugSymbols=false -p:PublishSingleFile=${{ matrix.platform.single_file }}
+        dotnet restore src/ITDSWrapper.Desktop/ITDSWrapper.Desktop.csproj -p:RuntimeIdentifier=${{ matrix.platform.rid }}
+        dotnet publish src/ITDSWrapper.Desktop/ITDSWrapper.Desktop.csproj -c Release -f ${{ matrix.platform.tfm }} -r ${{ matrix.platform.rid }} --self-contained -p:DebugType=None -p:DebugSymbols=false -p:PublishSingleFile=${{ matrix.platform.single_file }}
       shell: pwsh
       env:
         PLAYTEST_API_TOKEN: ${{ secrets.PLAYTEST_API_TOKEN }}
@@ -249,10 +249,10 @@ jobs:
       run: |
         dotnet restore SteamworksHelper/SteamworksHelper.csproj -p:RuntimeIdentifier=${{ matrix.platform.rid }}
         dotnet publish SteamworksHelper/SteamworksHelper.csproj -c Release -f net10.0 -r ${{ matrix.platform.rid }} --self-contained -p:DebugType=None -p:DebugSymbols=false -p:PublishSingleFile=true
-        mv SteamworksHelper/bin/Release/net10.0/${{ matrix.platform.rid }}/publish/* ITDSWrapper.Desktop/bin/Release/${{ matrix.platform.tfm }}/${{ matrix.platform.rid }}/${{ matrix.platform.steamworks_target }}/
+        mv SteamworksHelper/bin/Release/net10.0/${{ matrix.platform.rid }}/publish/* src/ITDSWrapper.Desktop/bin/Release/${{ matrix.platform.tfm }}/${{ matrix.platform.rid }}/${{ matrix.platform.steamworks_target }}/
       shell: pwsh
     - name: Zip wrapper
-      run: Compress-Archive -Path ITDSWrapper.Desktop/bin/Release/${{ matrix.platform.tfm }}/${{ matrix.platform.rid }}/${{ matrix.platform.artifact }}/* -DestinationPath ./publish.zip
+      run: Compress-Archive -Path src/ITDSWrapper.Desktop/bin/Release/${{ matrix.platform.tfm }}/${{ matrix.platform.rid }}/${{ matrix.platform.artifact }}/* -DestinationPath ./publish.zip
       shell: pwsh
     - name: 'Upload wrappers to bucket'
       run: |
@@ -290,7 +290,7 @@ jobs:
       run: |
         s5cmd cp s3://into-the-dream-spring-melonds-ds-builds/melondsds_macos-x64.dylib ./melondsds_macos-x64.dylib
         s5cmd cp s3://into-the-dream-spring-melonds-ds-builds/melondsds_macos-arm64.dylib ./melondsds_macos-arm64.dylib
-        lipo -create melondsds_macos-x64.dylib melondsds_macos-arm64.dylib -output ITDSWrapper.Desktop/melondsds_libretro.dylib
+        lipo -create melondsds_macos-x64.dylib melondsds_macos-arm64.dylib -output src/ITDSWrapper.Desktop/melondsds_libretro.dylib
       env:
         AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY }}
         AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_KEY }}
@@ -305,7 +305,7 @@ jobs:
 
     - name: Restore & Publish Wrapper
       run: |
-        dotnet publish ITDSWrapper.Desktop/ITDSWrapper.Desktop.csproj -c Release -f net10.0-macos '-p:RuntimeIdentifiers="osx-x64;osx-arm64"' -p:DebugType=None -p:DebugSymbols=false
+        dotnet publish src/ITDSWrapper.Desktop/ITDSWrapper.Desktop.csproj -c Release -f net10.0-macos '-p:RuntimeIdentifiers="osx-x64;osx-arm64"' -p:DebugType=None -p:DebugSymbols=false
       shell: pwsh
       env:
         PLAYTEST_API_TOKEN: ${{ secrets.PLAYTEST_API_TOKEN }}
@@ -313,11 +313,11 @@ jobs:
       run: |
         dotnet publish SteamworksHelper/SteamworksHelper.csproj -c Release -f net10.0 -r osx-x64 --self-contained -p:DebugType=None -p:DebugSymbols=false -p:PublishSingleFile=true -o helper-x64
         dotnet publish SteamworksHelper/SteamworksHelper.csproj -c Release -f net10.0 -r osx-arm64 --self-contained -p:DebugType=None -p:DebugSymbols=false -p:PublishSingleFile=true -o helper-arm64
-        mv helper-x64/SteamworksHelper "ITDSWrapper.Desktop/bin/Release/net10.0-macos/Into the Dream Spring.app/Contents/MacOS/SteamworksHelper-x64"
-        mv helper-arm64/SteamworksHelper "ITDSWrapper.Desktop/bin/Release/net10.0-macos/Into the Dream Spring.app/Contents/MacOS/SteamworksHelper-arm64"
-        mv helper-arm64/libsteam_api.dylib "ITDSWrapper.Desktop/bin/Release/net10.0-macos/Into the Dream Spring.app/Contents/MacOS/"
-        cp ITDSWrapper.Desktop/macos/ITDSWrapper "ITDSWrapper.Desktop/bin/Release/net10.0-macos/Into the Dream Spring.app/Contents/MacOS/ITDSWrapper"
-        mv "ITDSWrapper.Desktop/bin/Release/net10.0-macos/Into the Dream Spring.app" "./Into the Dream Spring.app"
+        mv helper-x64/SteamworksHelper "src/ITDSWrapper.Desktop/bin/Release/net10.0-macos/Into the Dream Spring.app/Contents/MacOS/SteamworksHelper-x64"
+        mv helper-arm64/SteamworksHelper "src/ITDSWrapper.Desktop/bin/Release/net10.0-macos/Into the Dream Spring.app/Contents/MacOS/SteamworksHelper-arm64"
+        mv helper-arm64/libsteam_api.dylib "src/ITDSWrapper.Desktop/bin/Release/net10.0-macos/Into the Dream Spring.app/Contents/MacOS/"
+        cp src/ITDSWrapper.Desktop/macos/ITDSWrapper "src/ITDSWrapper.Desktop/bin/Release/net10.0-macos/Into the Dream Spring.app/Contents/MacOS/ITDSWrapper"
+        mv "src/ITDSWrapper.Desktop/bin/Release/net10.0-macos/Into the Dream Spring.app" "./Into the Dream Spring.app"
       shell: pwsh
     - name: Zip wrapper
       run: ditto -c -k --keepParent "Into the Dream Spring.app" macos.zip
