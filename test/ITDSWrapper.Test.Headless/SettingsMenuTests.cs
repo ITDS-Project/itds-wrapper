@@ -1,3 +1,4 @@
+using System;
 using System.Linq;
 using Avalonia;
 using Avalonia.Controls;
@@ -123,6 +124,13 @@ public class SettingsMenuTests : WrapperTestBase
     {
         OpenWrapper();
         OpenSystemSettings();
+        if (OperatingSystem.IsMacOS())
+        {
+            Assert.That(Window!.GetVisualDescendants().OfType<Label>()
+                .Any(l => l.IsEffectivelyVisible && Strings.SettingsAudioDevice.Equals(l.Content)), Is.False);
+            return;
+        }
+
         Assert.That(GetSettingValue(Strings.SettingsAudioDevice), Is.EqualTo("headless 1"));
 
         ClickNext(Strings.SettingsAudioDevice);
