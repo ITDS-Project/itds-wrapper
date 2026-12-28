@@ -20,7 +20,7 @@ public abstract class WrapperTestBase
 
     protected HeadlessAudioBackend? Audio { get; private set; }
     protected HeadlessScreenReader? ScreenReader { get; private set; }
-    protected LogInterpreter? LogInterpreter { get; private set; }
+    protected HeadlessLogInterpreter? LogInterpreter { get; private set; }
     protected PauseDriver? PauseDriver { get; private set; }
     protected MainViewModel? MainVm { get; private set; }
     protected MainWindow? Window { get; private set; }
@@ -56,8 +56,11 @@ public abstract class WrapperTestBase
 
     protected void OpenWrapper(Settings? settings = null, bool startPaused = false)
     {
-        settings ??= new() { BordersEnabled = false };
-        settings.Save(SettingsDir);
+        if (settings is not null || !File.Exists(Path.Combine(SettingsDir, "settings.json")))
+        {
+            settings ??= new() { BordersEnabled = false };
+            settings.Save(SettingsDir);
+        }
 
         Audio = new();
         ScreenReader = new();

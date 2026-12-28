@@ -30,7 +30,8 @@ public partial class MainWindow : Window
 
     protected override void OnClosing(WindowClosingEventArgs e)
     {
-        ((MainViewModel)DataContext!).Closing = true;
+        ((MainViewModel)DataContext!).SaveWrapperSettings();
+        ((MainViewModel)DataContext).Closing = true;
         base.OnClosing(e);
     }
 

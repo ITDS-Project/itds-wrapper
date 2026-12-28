@@ -472,7 +472,7 @@ public partial class MainViewModel : ViewModelBase
             WrapperSettings.ScreenReaderEnabled ? Strings.SettingSwitchOn : Strings.SettingSwitchOff;
         VirtualButtonsHapticsSettingDesc = WrapperSettings.VirtualButtonHaptics
             ? Strings.SettingSwitchOn
-            : Strings.SettingSwitchDisabled;
+            : Strings.SettingSwitchOff;
         IsFullLayout = WrapperSettings.VirtualButtonFullLayout;
         VirtualButtonsLayoutSettingDesc = IsFullLayout
             ? Strings.SettingsVirtualButtonLayoutFull
@@ -843,6 +843,12 @@ public partial class MainViewModel : ViewModelBase
         ShowSidebar = true;
     }
 
+    public void SaveWrapperSettings()
+    {
+        WrapperSettings.CurrentScreenLayout = (ScreenLayoutSetting)TargetScreenLayoutOptionIdx;
+        WrapperSettings.Save(RetroWrapper.GetDirectoryForPlatform("settings"));
+    }
+
     private void ApplyModChanges()
     {
         ShowModal(Strings.ApplyChanges, Strings.ConfirmReloadMods, [ModalButton.Cancel, ModalButton.Confirm],
@@ -1004,6 +1010,8 @@ public partial class MainViewModel : ViewModelBase
             _settingsChangesBuffer[Setting.ScreenLayout] = () =>
             {
                 WrapperSettings.CurrentScreenLayout = (ScreenLayoutSetting)TargetScreenLayoutOptionIdx;
+                if (TargetScreenLayoutOptionIdx == (int)ScreenLayoutSetting.AUTO)
+                    _logInterpreter?.CurrentAutoScreenLayout = (ScreenLayout)TargetScreenLayoutIdx;
             };
         }
         else
@@ -1033,6 +1041,8 @@ public partial class MainViewModel : ViewModelBase
             _settingsChangesBuffer[Setting.ScreenLayout] = () =>
             {
                 WrapperSettings.CurrentScreenLayout = (ScreenLayoutSetting)TargetScreenLayoutOptionIdx;
+                if (TargetScreenLayoutOptionIdx == (int)ScreenLayoutSetting.AUTO)
+                    _logInterpreter?.CurrentAutoScreenLayout = (ScreenLayout)TargetScreenLayoutIdx;
             };
         }
         else
@@ -1518,6 +1528,7 @@ public partial class MainViewModel : ViewModelBase
                 }
 
                 nextTick = DateTime.Now + interval;
+                Thread.Sleep(10);
             }
         }
 
