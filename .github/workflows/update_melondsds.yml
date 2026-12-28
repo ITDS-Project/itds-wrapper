@@ -51,13 +51,20 @@ jobs:
           shell: bash
           suffix: '.so'
 
+        - name: android-x64
+          image: ubuntu-latest
+          artifact: build/src/libretro/melondsds_libretro_android.so
+          cmake_flags: '-DENABLE_OGLRENDERER=OFF -DANDROID_ABI=x86_64 -DANDROID_PLATFORM=24 -DCMAKE_TOOLCHAIN_FILE="$ANDROID_NDK/build/cmake/android.toolchain.cmake" -DENABLE_LTO_RELEASE=OFF'
+          shell: bash
+          suffix: '.so'
+
         - name: ios-arm64
           image: xcode-27
           artifact: build/src/libretro/melondsds_libretro.dylib
           cmake_flags: '--toolchain ./cmake/toolchain/ios.toolchain.cmake -DPLATFORM=OS64 -DDEPLOYMENT_TARGET=14 -DENABLE_OGLRENDERER=OFF -DCMAKE_APPLE_SILICON_PROCESSOR="arm64" -DENABLE_JIT=OFF -DBUILD_AS_SHARED_LIBRARY=ON'
           shell: bash
           suffix: '.dylib'
-          
+
     runs-on: ${{ matrix.platform.image }}
     name: ${{ matrix.platform.name }}
     defaults:
