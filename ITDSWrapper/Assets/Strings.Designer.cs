@@ -661,11 +661,38 @@ namespace ITDSWrapper.Assets {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to No Controller Detected.
+        ///   Looks up a localized string similar to No controller detected.
         /// </summary>
         public static string NoControllerDetected {
             get {
                 return ResourceManager.GetString("NoControllerDetected", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to No mods detected in folder.
+        /// </summary>
+        public static string NoModsDetectedInFolder {
+            get {
+                return ResourceManager.GetString("NoModsDetectedInFolder", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Open Folder.
+        /// </summary>
+        public static string OpenModsListFolder {
+            get {
+                return ResourceManager.GetString("OpenModsListFolder", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Refresh.
+        /// </summary>
+        public static string RefreshModList {
+            get {
+                return ResourceManager.GetString("RefreshModList", resourceCulture);
             }
         }
         

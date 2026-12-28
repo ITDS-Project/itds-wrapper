@@ -200,9 +200,9 @@
     <data name="BindingUnknown" xml:space="preserve">
         <value>Unknown</value>
     </data>
-    <data name="NoControllerDetected" xml:space="preserve">
-        <value>No Controller Detected</value>
-    </data>
+  <data name="NoControllerDetected" xml:space="preserve">
+    <value>No controller detected</value>
+  </data>
     <data name="ModifyControlBindings" xml:space="preserve">
         <value>Modify Control Bindings</value>
     </data>
@@ -269,4 +269,7 @@
     <data name="ApplyChanges" xml:space="preserve">
         <value>Apply Changes</value>
     </data>
+  <data name="NoModsDetectedInFolder" xml:space="preserve">
+    <value>No mods detected in folder</value>
+  </data>
 </root>

@@ -377,6 +377,7 @@ public partial class MainViewModel : ViewModelBase
     public int NumInputDrivers => _inputDrivers.Count;
 
     public AvaloniaList<ModListEntry> ModList { get; } = [];
+    public bool ModListEmpty => ModList.Count <= 0;
 
     public int CurrentInputDriver
     {
@@ -435,6 +436,7 @@ public partial class MainViewModel : ViewModelBase
 
     public ICommand SettingsBackCommand { get; }
     public ICommand ApplyModChangesCommand { get; }
+    public ICommand OpenModsFolderCommand { get; }
 
     public VirtualButtonViewModel? AButton { get; set; }
     public VirtualButtonViewModel? BButton { get; set; }
@@ -632,6 +634,7 @@ public partial class MainViewModel : ViewModelBase
 
         SettingsBackCommand = ReactiveCommand.Create(CloseSubMenu);
         ApplyModChangesCommand = ReactiveCommand.Create(ApplyModChanges);
+        OpenModsFolderCommand = ReactiveCommand.CreateFromTask(OpenModsFolder);
 
         Wrapper.OnFrame = DisplayFrame;
         Wrapper.OnSample = PlaySample;
@@ -720,6 +723,7 @@ public partial class MainViewModel : ViewModelBase
         ];
         entries = [.. entries.OrderByDescending(e => e.IsCompatible).ThenBy(e => e.NameString, StringComparer.Ordinal)];
         ModList.AddRange(entries);
+        this.RaisePropertyChanged(nameof(ModListEmpty));
     }
 
     private void OpenKeyBindingsSettings()
@@ -850,7 +854,20 @@ public partial class MainViewModel : ViewModelBase
                 WrapperSettings.Save(RetroWrapper.GetDirectoryForPlatform("settings"));
                 Wrapper.Unload();
                 LoadGame();
+                ToggleMenuOverlay();
             });
+    }
+
+    private static async Task OpenModsFolder()
+    {
+        string? modsDir = ModHandler.GetModsDir();
+        if (modsDir is null) return;
+        Directory.CreateDirectory(modsDir);
+
+        if (Application.Current?.ApplicationLifetime is IClassicDesktopStyleApplicationLifetime { MainWindow: { } window })
+        {
+            await window.Launcher.LaunchDirectoryInfoAsync(new DirectoryInfo(modsDir));
+        }
     }
 
     public enum ModalButton
@@ -873,12 +890,12 @@ public partial class MainViewModel : ViewModelBase
 
     private void CloseModal(string button)
     {
-        ModalOnClick.Invoke(Enum.Parse<ModalButton>(button));
-
         DisplayModal = false;
         ModalHeader = string.Empty;
         ModalBody = string.Empty;
         ModalButtons = [];
+
+        ModalOnClick.Invoke(Enum.Parse<ModalButton>(button));
     }
 
     private void ToggleMenuOverlay()

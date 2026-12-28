@@ -210,9 +210,9 @@
     <data name="BindingUnknown" xml:space="preserve">
         <value>Unknown</value>
     </data>
-    <data name="NoControllerDetected" xml:space="preserve">
-        <value>No Controller Detected</value>
-    </data>
+  <data name="NoControllerDetected" xml:space="preserve">
+    <value>No controller detected</value>
+  </data>
     <data name="ModifyControlBindings" xml:space="preserve">
         <value>Modify Control Bindings</value>
     </data>
@@ -375,4 +375,13 @@
     <data name="ImportSaveReloadGameConfirm" xml:space="preserve">
         <value>Reload the game with your imported save file? This action will overwrite all current save data. Creating a backup of your current save data first using the Export Save option is recommended. Choosing 'confirm' will reload the game and return you to the title screen.</value>
     </data>
+  <data name="OpenModsListFolder" xml:space="preserve">
+    <value>Open Folder</value>
+  </data>
+  <data name="NoModsDetectedInFolder" xml:space="preserve">
+    <value>No mods detected in folder</value>
+  </data>
+  <data name="RefreshModList" xml:space="preserve">
+    <value>Refresh</value>
+  </data>
 </root>
