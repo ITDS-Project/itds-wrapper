@@ -15,6 +15,6 @@ jobs:
       R2_SECRET_KEY: ${{ secrets.R2_SECRET_KEY }}
       R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
 
-  test:
-    name: Unit & Headless Tests
-  
+  # test:
+  #   name: Unit & Headless Tests
+  #   steps:
