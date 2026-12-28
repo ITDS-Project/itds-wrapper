@@ -8,6 +8,12 @@ concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.run_id }}
   cancel-in-progress: true
 
+permissions:
+  checks: write
+  actions: write
+  statuses: write
+  pull-requests: write
+
 jobs:
   build-wrappers:
     name: Smoke Test Builds
