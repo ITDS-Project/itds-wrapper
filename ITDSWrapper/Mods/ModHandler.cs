@@ -196,9 +196,12 @@ public static class ModHandler
                     {
                         uint writeOffset = (uint)(patch.Address - rom.Header.Arm9RamAddress + i);
                         if (writeOffset >= rom.Arm9Binary.Length)
+                        {
                             rom.Arm9Binary = [.. rom.Arm9Binary, .. data[i..]];
-                        else
-                            rom.Arm9Binary[writeOffset] = data[i];
+                            break;
+                        }
+
+                        rom.Arm9Binary[writeOffset] = data[i];
                     }
                 }
 
@@ -216,9 +219,12 @@ public static class ModHandler
                     {
                         uint writeOffset = (uint)(patch.Address - rom.Header.Arm9RamAddress + i);
                         if (writeOffset >= rom.Arm9Binary.Length)
+                        {
                             rom.Arm9Binary = [.. rom.Arm9Binary, .. data[i..]];
-                        else
-                            rom.Arm9Binary[writeOffset] = data[i];
+                            break;
+                        }
+
+                        rom.Arm9Binary[writeOffset] = data[i];
                     }
                 }
             }
