@@ -461,6 +461,7 @@ public partial class MainViewModel : ViewModelBase
     {
         WrapperSettings = Settings.Load(RetroWrapper.GetDirectoryForPlatform("settings"));
         TargetScreenLayoutOptionIdx = IsMobile ? (int)ScreenLayout.TOP_BOTTOM : (int)WrapperSettings.CurrentScreenLayout;
+        TargetScreenLayoutIdx = TargetScreenLayoutOptionIdx - 1;
         LinuxRenderingModeIdx = (int)WrapperSettings.LinuxRenderingMode;
         MacOsRenderingModeIdx = (int)WrapperSettings.MacOsRenderingMode;
         WindowsRenderingModeIdx = (int)WrapperSettings.WindowsRenderingMode;
@@ -1257,13 +1258,13 @@ public partial class MainViewModel : ViewModelBase
         {
             default:
             case ScreenLayout.TOP_BOTTOM:
-                CurrentFrame = new(CurrentFrame?.Frame ?? [], 256, 384);
+                CurrentFrame = new(CurrentFrame?.Frame ?? new byte[256 * 384 * 4], 256, 384);
                 EmuRenderRatio = 256.0 / 384.0;
                 break;
 
             case ScreenLayout.LEFT_RIGHT:
             case ScreenLayout.RIGHT_LEFT:
-                CurrentFrame = new(CurrentFrame?.Frame ?? [], 512, 192);
+                CurrentFrame = new(CurrentFrame?.Frame ?? new byte[512 * 192 * 4], 512, 192);
                 EmuRenderRatio = 512.0 / 192.0;
                 break;
         }

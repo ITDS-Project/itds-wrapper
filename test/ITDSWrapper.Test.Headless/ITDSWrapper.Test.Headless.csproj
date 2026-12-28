@@ -21,4 +21,13 @@
       <ProjectReference Include="..\..\src\ITDSWrapper\ITDSWrapper.csproj" />
     </ItemGroup>
 
+    <ItemGroup>
+        <None Condition="$([System.OperatingSystem]::IsLinux())" Include="..\..\src\ITDSWrapper.Desktop\melondsds_libretro.so"
+              Link="melondsds_libretro.so" CopyToOutputDirectory="PreserveNewest" />
+        <None Condition="$([System.OperatingSystem]::IsMacOs())" Include="..\..\src\ITDSWrapper.Desktop\melondsds_libretro.dylib"
+              Link="melondsds_libretro.dylib" CopyToOutputDirectory="PreserveNewest" />
+        <None Condition="$([System.OperatingSystem]::IsWindows())" Include="..\..\src\ITDSWrapper.Desktop\melondsds_libretro.dll"
+              Link="melondsds_libretro.dll" CopyToOutputDirectory="PreserveNewest" />
+    </ItemGroup>
+
 </Project>

@@ -7,6 +7,7 @@ public class HeadlessAudioBackend : IAudioBackend
 {
     public string? CurrentDevice { get; set; }
     public byte[] CurrentSamples { get; private set; } = [];
+    public bool IsPaused { get; private set; }
 
     public void Initialize(double sampleRate)
     {
@@ -15,6 +16,7 @@ public class HeadlessAudioBackend : IAudioBackend
 
     public void TogglePause()
     {
+        IsPaused = !IsPaused;
     }
 
     public void PlaySamples(byte[] samples)
