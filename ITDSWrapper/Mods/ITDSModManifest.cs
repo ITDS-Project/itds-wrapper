@@ -17,11 +17,10 @@ public class ITDSModManifest
     public List<ModFile> Files { get; set; } = [];
     public List<Arm9PatchData> Arm9Patches { get; set; } = [];
     public List<Arm9PatchFile> Arm9PatchFiles { get; set; } = [];
-    
-    public ModTag GetTag() => !string.IsNullOrWhiteSpace(Tag) ? Enum.Parse<ModTag>(Tag, true) : ModTag.Misc;
+
+    public ModTag GetTag() => Enum.TryParse(Tag, true, out ModTag tag) ? tag : ModTag.Misc;
 }
 
-[SuppressMessage("ReSharper", "UnusedMember.Global")]
 public enum ModTag
 {
     Misc,
@@ -37,7 +36,7 @@ public enum ModTag
     NewStory,
     EquipmentAndItems,
     Localisation,
-    Gameplay
+    Gameplay,
 }
 
 public record ModFolder(string Path, string RomPath);

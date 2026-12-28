@@ -14,11 +14,11 @@ namespace ITDSWrapper.Mods;
 
 public static class ModHandler
 {
-    public static readonly int ModFileFormat = 1;
-    public static readonly int ModNameMaxLength = 32;
-    public static readonly int ModAuthorMaxLength = 32;
-    public static readonly int ModVersionMaxLength = 10;
-    public static readonly int ModGameVersionMaxLength = 32;
+    public const int ModFileFormat = 1;
+    public const int ModNameMaxLength = 32;
+    public const int ModAuthorMaxLength = 32;
+    public const int ModVersionMaxLength = 10;
+    public const int ModGameVersionMaxLength = 32;
 
     public static Dictionary<string, ITDSModManifest> GetAvailableMods()
     {
@@ -36,14 +36,20 @@ public static class ModHandler
                 using ZipArchive zip = new(zipStream);
                 using Stream? manifestStream = zip.GetEntry("manifest.json")?.Open();
                 if (manifestStream is null)
+                {
                     continue;
+                }
 
                 ITDSModManifest? manifest = JsonSerializer.Deserialize<ITDSModManifest>(manifestStream);
                 if (manifest is null)
+                {
                     continue;
+                }
                 if (!string.IsNullOrWhiteSpace(manifest.Tag) &&
                     !Enum.TryParse(manifest.Tag, true, out ModTag _))
+                {
                     continue;
+                }
 
                 mods.Add(Path.GetFileNameWithoutExtension(modPath), manifest);
             }

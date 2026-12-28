@@ -76,10 +76,9 @@ public partial class ModListEntry : ViewModelBase
 
     public string TagTypeString => ModifiesCode && ModifiesAssets
         ? Strings.ModListModTypeCodeAndAssets
-        : (ModifiesCode ? Strings.ModListModTypeCodeOnly : Strings.ModListModTypeAssetsOnly);
+        : ModifiesCode ? Strings.ModListModTypeCodeOnly : Strings.ModListModTypeAssetsOnly;
 
-    public bool IsCompatible =>
-        ModHandler.IsModCompatible(ModManifest); // todo return value based on a static method in ModHandler ig
+    public bool IsCompatible => ModHandler.IsModCompatible(ModManifest);
 
     public string CompatibilityString => IsCompatible
         ? Strings.ModListModCompatibilityStateCompatible
