@@ -164,7 +164,9 @@ public static class ModHandler
                             using Stream entryStream = entry.Open();
                             byte[] entryData = new byte[entry.Length];
                             entryStream.ReadExactly(entryData);
-                            SetRomFileData(rom, Path.Combine(romPath, entry.FullName[folderPath.Length..]), entryData);
+                            rom.AddOrReplaceFile(
+                                Path.Combine(romPath, entry.FullName[folderPath.Length..]).Replace('\\', '/'),
+                                entryData);
                         }
                     }
                 }
@@ -178,7 +180,7 @@ public static class ModHandler
                         continue;
                     byte[] entryData = new byte[entry!.Length];
                     entryStream.ReadExactly(entryData);
-                    SetRomFileData(rom, romPath, entryData);
+                    rom.AddOrReplaceFile(romPath, entryData);
                 }
 
                 foreach (Arm9PatchData patch in manifest.Arm9Patches)
@@ -279,59 +281,5 @@ public static class ModHandler
         byte[] romBytes = new byte[romStream.Length];
         romStream.ReadExactly(romBytes);
         return romBytes;
-    }
-
-    private static void SetRomFileData(Rom rom, string path, byte[] data)
-    {
-        int dirId = 0;
-        string dirName = Path.GetDirectoryName(path.StartsWith('/') ? path[1..] : path)!;
-        string[] parts = dirName.Split('/');
-
-        if (parts.Length == 0 || parts[0].Length == 0)
-        {
-            dirId = 0;
-        }
-        else
-        {
-            int partIdx = 0;
-            bool done = false;
-            while (partIdx < parts.Length && !done)
-            {
-                foreach (NameTableEntry entry in rom.FileNameTable.NameTable[dirId])
-                {
-                    if (entry.Type == NameTableEntryType.Directory)
-                    {
-                        if (entry.Name != parts[partIdx])
-                            continue;
-
-                        dirId = entry.DirectoryId & 0xFFF;
-
-                        if (++partIdx == parts.Length)
-                            done = true;
-
-                        break;
-                    }
-                }
-            }
-        }
-
-        int fileId = rom.FileNameTable.DirectoryTable[dirId].EntryFileId;
-        for (int i = 0; i < rom.FileNameTable.NameTable[dirId].Length; i++)
-        {
-            NameTableEntry entry = rom.FileNameTable.NameTable[dirId][i];
-
-            if (entry.Type == NameTableEntryType.EndOfDirectory)
-                break;
-
-            if (entry.Type == NameTableEntryType.File)
-            {
-                if (entry.Name == Path.GetFileName(path))
-                {
-                    rom.FileData[fileId].Data = data;
-                }
-
-                fileId++;
-            }
-        }
     }
 }
