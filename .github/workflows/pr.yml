@@ -39,7 +39,7 @@ jobs:
       - name: Test
         run: dotnet test test/ITDSWrapper.Test.Unit/ITDSWrapper.Test.Unit.csproj --logger trx --results-directory ./TestResults
       - name: Parse TRX
-        uses: NasAmin/trx-parser@v0.8
+        uses: NasAmin/trx-parser@v0.8.1
         with:
           TRX_PATH: ${{ github.workspace }}/TestResults
           REPO_TOKEN: ${{ secrets.GITHUB_TOKEN }}
