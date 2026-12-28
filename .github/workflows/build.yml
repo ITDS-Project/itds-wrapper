@@ -101,6 +101,7 @@ jobs:
         p12-password: ${{ secrets.DISTRIBUTION_CERT_PASSWORD }}
 
     - name: 'Download Provisioning Profiles'
+      if: ${{ inputs.release }}
       uses: apple-actions/download-provisioning-profiles@v7
       id: profiles
       with:
@@ -157,8 +158,8 @@ jobs:
     - name: Upload to TestFlight
       if: ${{ inputs.release }}
       uses: apple-actions/upload-testflight-build@v5
-      with: 
-        app-path: 'src/ITDSWrapper.iOS/bin/Release/net10.0-ios/ios-arm64/publish/ITDSWrapper.iOS.ipa' 
+      with:
+        app-path: 'src/ITDSWrapper.iOS/bin/Release/net10.0-ios/ios-arm64/publish/ITDSWrapper.iOS.ipa'
         issuer-id: ${{ secrets.APPSTORE_ISSUER_ID }}
         api-key-id: ${{ secrets.APPSTORE_API_KEY_ID }}
         api-private-key: ${{ secrets.APPSTORE_API_PRIVATE_KEY }}
@@ -167,8 +168,8 @@ jobs:
         wait-for-processing: 'true'
         backend: AppStoreAPI
 
-  build-android-wrapper:  
-    name: 'Build Android wrapper'          
+  build-android-wrapper:
+    name: 'Build Android wrapper'
     runs-on: 'ubuntu-latest'
     steps:
     # Setup
@@ -234,7 +235,7 @@ jobs:
       run: |
         dotnet restore src/ITDSWrapper.Android -r android-arm64
         dotnet publish src/ITDSWrapper.Android/ITDSWrapper.Android.csproj -c Release -f net10.0-android -r android-arm64 --self-contained /p:DebugType=None /p:DebugSymbols=false /p:PublishSingleFile=false /p:AndroidKeyStore=true "/p:AndroidSigningKeyStore=$RUNNER_TEMP/upload.keystore" "/p:AndroidSigningKeyAlias=${{ secrets.ANDROID_KEY_ALIAS }}" /p:AndroidSigningStorePass=env:ANDROID_KEYSTORE_PASS /p:AndroidSigningKeyPass=env:ANDROID_KEY_PASS
-    
+
     - name: Upload to Play Store
       if: ${{ inputs.release }}
       uses: r0adkll/upload-google-play@v1
@@ -296,7 +297,7 @@ jobs:
         AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY }}
         AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_KEY }}
         S3_ENDPOINT_URL: "https://${{ secrets.R2_ACCOUNT_ID }}.r2.cloudflarestorage.com"
-    
+
     - name: 'Download melonDS DS'
       run: s5cmd cp s3://into-the-dream-spring-melonds-ds-builds/${{ matrix.platform.melondsds_src }} ${{ matrix.platform.melondsds_dst }}
       shell: pwsh
@@ -322,6 +323,7 @@ jobs:
       run: Compress-Archive -Path src/ITDSWrapper.Desktop/bin/Release/${{ matrix.platform.tfm }}/${{ matrix.platform.rid }}/${{ matrix.platform.artifact }}/* -DestinationPath ./publish.zip
       shell: pwsh
     - name: 'Upload wrappers to bucket'
+      if: ${{ inputs.release }}
       run: |
         mv publish.zip ${{ matrix.platform.rid }}.zip
         s5cmd cp ${{ matrix.platform.rid }}.zip s3://into-the-dream-spring-wrapper/
@@ -352,7 +354,7 @@ jobs:
         AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY }}
         AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_KEY }}
         S3_ENDPOINT_URL: "https://${{ secrets.R2_ACCOUNT_ID }}.r2.cloudflarestorage.com"
-        
+
     - name: 'Download melonDS DS'
       run: |
         s5cmd cp s3://into-the-dream-spring-melonds-ds-builds/melondsds_macos-x64.dylib ./melondsds_macos-x64.dylib
@@ -390,6 +392,7 @@ jobs:
       run: ditto -c -k --keepParent "Into the Dream Spring.app" macos.zip
       shell: bash
     - name: 'Upload wrappers to bucket'
+      if: ${{ inputs.release }}
       run: |
         s5cmd cp macos.zip s3://into-the-dream-spring-wrapper/
       shell: pwsh
