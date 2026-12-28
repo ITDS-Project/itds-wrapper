@@ -35,37 +35,6 @@ public class ScreenLayoutTests : WrapperTestBase
         LogInterpreter!.SendCommand("RECOMMENDED_SCREEN_LAYOUT", layout);
     }
 
-    private bool IsLogoOnTopScreen(ScreenLayout layout)
-    {
-        byte[] frame = MainVm!.CurrentFrame!.Frame;
-        int topScreenPixels = 0, touchScreenPixels = 0;
-        for (int i = 0; i < frame.Length; i += 4)
-        {
-            if (frame[i] < 200 || frame[i + 1] < 200 || frame[i + 2] < 200)
-                continue;
-
-            bool firstScreen = layout == ScreenLayout.TOP_BOTTOM ? i < frame.Length / 2 : i / 4 % 512 < 256;
-            if (firstScreen == (layout != ScreenLayout.RIGHT_LEFT))
-                topScreenPixels++;
-            else
-                touchScreenPixels++;
-        }
-
-        return topScreenPixels > 2000 && touchScreenPixels < 1000;
-    }
-
-    private void AssertLayout(ScreenLayout layout)
-    {
-        Assert.That(Helpers.WaitFor(() => IsLogoOnTopScreen(layout), 20), Is.True, $"Game is not in {layout}");
-        CaptureFrame();
-        using (Assert.EnterMultipleScope())
-        {
-            Assert.That(MainVm?.TargetScreenLayoutIdx, Is.EqualTo((int)layout));
-            Assert.That(MainVm?.CurrentFrame?.Size,
-                Is.EqualTo(layout == ScreenLayout.TOP_BOTTOM ? new Size(256, 384) : new Size(512, 192)));
-        }
-    }
-
     private short GetPointerInput(uint id)
     {
         return MainVm!.Wrapper.OnCheckInput(0, RetroBindings.RETRO_DEVICE_POINTER, 0, id);

@@ -461,7 +461,7 @@ public partial class MainViewModel : ViewModelBase
     public MainViewModel()
     {
         WrapperSettings = Settings.Load(RetroWrapper.GetDirectoryForPlatform("settings"));
-        TargetScreenLayoutOptionIdx = IsMobile ? (int)ScreenLayout.TOP_BOTTOM : (int)WrapperSettings.CurrentScreenLayout;
+        TargetScreenLayoutOptionIdx = IsMobile ? (int)ScreenLayoutSetting.TOP_BOTTOM : (int)WrapperSettings.CurrentScreenLayout;
         TargetScreenLayoutIdx = TargetScreenLayoutOptionIdx - 1;
         LinuxRenderingModeIdx = (int)WrapperSettings.LinuxRenderingMode;
         MacOsRenderingModeIdx = (int)WrapperSettings.MacOsRenderingMode;
@@ -655,6 +655,14 @@ public partial class MainViewModel : ViewModelBase
         Wrapper.LoadGame(data);
     }
 
+    private void RestartGame()
+    {
+        _inputSwitcher.SetDefaultInputDelegate(HandleInput);
+        _inputSwitcher.SetInputDelegate(new("startup", HandleStartupInput));
+        LoadGame();
+        SendLayoutChangeToCore(TargetScreenLayoutIdx);
+    }
+
     public void SetupWindowing()
     {
         WindowPosition = new(WrapperSettings.WindowLocationX, WrapperSettings.WindowLocationY);
@@ -825,7 +833,7 @@ public partial class MainViewModel : ViewModelBase
                     await stream.ReadExactlyAsync(saveFile);
                     Wrapper.Unload();
                     await SaveFileManager.SetSaveFile(saveFile);
-                    LoadGame();
+                    RestartGame();
                 });
         }
     }
@@ -861,7 +869,7 @@ public partial class MainViewModel : ViewModelBase
                 WrapperSettings.AppliedMods = [.. ModList.Where(m => m.Enabled).Select(m => m.ModFile)];
                 WrapperSettings.Save(RetroWrapper.GetDirectoryForPlatform("settings"));
                 Wrapper.Unload();
-                LoadGame();
+                RestartGame();
                 ToggleMenuOverlay();
             });
     }
@@ -1825,16 +1833,16 @@ public partial class MainViewModel : ViewModelBase
                     RButton = new("R", button, 67, 40, _hapticsBackend, WrapperSettings);
                     break;
                 case RetroBindings.RETRO_DEVICE_ID_JOYPAD_UP:
-                    Dpad?.Up = new("UP", button, 0, 0, _hapticsBackend);
+                    Dpad?.Up = new("UP", button, 0, 0, _hapticsBackend, WrapperSettings);
                     break;
                 case RetroBindings.RETRO_DEVICE_ID_JOYPAD_RIGHT:
-                    Dpad?.Right = new("RIGHT", button, 0, 0, _hapticsBackend);
+                    Dpad?.Right = new("RIGHT", button, 0, 0, _hapticsBackend, WrapperSettings);
                     break;
                 case RetroBindings.RETRO_DEVICE_ID_JOYPAD_DOWN:
-                    Dpad?.Down = new("DOWN", button, 0, 0, _hapticsBackend);
+                    Dpad?.Down = new("DOWN", button, 0, 0, _hapticsBackend, WrapperSettings);
                     break;
                 case RetroBindings.RETRO_DEVICE_ID_JOYPAD_LEFT:
-                    Dpad?.Left = new("LEFT", button, 0, 0, _hapticsBackend);
+                    Dpad?.Left = new("LEFT", button, 0, 0, _hapticsBackend, WrapperSettings);
                     break;
                 case RetroBindings.RETRO_DEVICE_ID_JOYPAD_START:
                     StartButton = new("START", button, 65, 40, _hapticsBackend, WrapperSettings);

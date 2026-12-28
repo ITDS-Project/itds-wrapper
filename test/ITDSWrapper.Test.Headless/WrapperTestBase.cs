@@ -2,6 +2,7 @@ using System;
 using System.IO;
 using System.Linq;
 using Avalonia;
+using Avalonia.Controls;
 using HanumanInstitute.LibMpv;
 using ITDSWrapper.Core;
 using ITDSWrapper.ViewModels;
@@ -21,9 +22,10 @@ public abstract class WrapperTestBase
     protected HeadlessAudioBackend? Audio { get; private set; }
     protected HeadlessScreenReader? ScreenReader { get; private set; }
     protected HeadlessLogInterpreter? LogInterpreter { get; private set; }
+    protected HeadlessHapticsBackend? Haptics { get; private set; }
     protected PauseDriver? PauseDriver { get; private set; }
     protected MainViewModel? MainVm { get; private set; }
-    protected MainWindow? Window { get; private set; }
+    protected Window? Window { get; private set; }
 
     protected static string SettingsDir => RetroWrapper.GetDirectoryForPlatform("settings");
 
@@ -54,7 +56,7 @@ public abstract class WrapperTestBase
         }
     }
 
-    protected void OpenWrapper(Settings? settings = null, bool startPaused = false)
+    protected void OpenWrapper(Settings? settings = null, bool startPaused = false, bool mobile = false)
     {
         if (settings is not null || !File.Exists(Path.Combine(SettingsDir, "settings.json")))
         {
@@ -64,6 +66,7 @@ public abstract class WrapperTestBase
 
         Audio = new();
         ScreenReader = new();
+        Haptics = new();
         LogInterpreter = new();
         PauseDriver = new();
         if (startPaused)
@@ -74,13 +77,24 @@ public abstract class WrapperTestBase
         App app = (App)Application.Current!;
         app.AudioBackend = Audio;
         app.ScreenReader = ScreenReader;
+        app.HapticsBackend = Haptics;
         app.LogInterpreter = LogInterpreter;
         app.PauseDriver = PauseDriver;
 
         _runningTest = this;
+        MainViewModel.IsMobile = mobile;
         MainVm = new();
-        Window = new() { DataContext = MainVm };
-        MainVm.Top = Window;
+        if (mobile)
+        {
+            MainView view = new() { DataContext = MainVm };
+            Window = new() { Content = view, Width = 960, Height = 1280 };
+            MainVm.Top = view;
+        }
+        else
+        {
+            Window = new MainWindow { DataContext = MainVm };
+            MainVm.Top = Window;
+        }
         Window.Show();
     }
 
@@ -98,6 +112,8 @@ public abstract class WrapperTestBase
             mpv.Dispose();
         }
 
+        ((App)Application.Current!).InputDrivers = null;
+        MainViewModel.IsMobile = false;
         MainVm = null;
         Window = null;
         _runningTest = null;
@@ -112,5 +128,36 @@ public abstract class WrapperTestBase
     {
         Window!.CaptureAndSaveFrame(Path.Combine(TestContext.CurrentContext.TestDirectory, "artifacts"),
             TestContext.CurrentContext.Test.Name, ref _currentFrame);
+    }
+
+    protected bool IsLogoOnTopScreen(ScreenLayout layout)
+    {
+        byte[] frame = MainVm!.CurrentFrame!.Frame;
+        int topScreenPixels = 0, touchScreenPixels = 0;
+        for (int i = 0; i < frame.Length; i += 4)
+        {
+            if (frame[i] < 200 || frame[i + 1] < 200 || frame[i + 2] < 200)
+                continue;
+
+            bool firstScreen = layout == ScreenLayout.TOP_BOTTOM ? i < frame.Length / 2 : i / 4 % 512 < 256;
+            if (firstScreen == (layout != ScreenLayout.RIGHT_LEFT))
+                topScreenPixels++;
+            else
+                touchScreenPixels++;
+        }
+
+        return topScreenPixels > 2000 && touchScreenPixels < 1000;
+    }
+
+    protected void AssertLayout(ScreenLayout layout)
+    {
+        Assert.That(Helpers.WaitFor(() => IsLogoOnTopScreen(layout), 20), Is.True, $"Game is not in {layout}");
+        CaptureFrame();
+        using (Assert.EnterMultipleScope())
+        {
+            Assert.That(MainVm?.TargetScreenLayoutIdx, Is.EqualTo((int)layout));
+            Assert.That(MainVm?.CurrentFrame?.Size,
+                Is.EqualTo(layout == ScreenLayout.TOP_BOTTOM ? new Size(256, 384) : new Size(512, 192)));
+        }
     }
 }

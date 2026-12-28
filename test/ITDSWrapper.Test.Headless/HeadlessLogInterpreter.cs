@@ -4,7 +4,7 @@ namespace ITDSWrapper.Test.Headless;
 
 public class HeadlessLogInterpreter : LogInterpreter
 {
-    public bool ReachedTitleScreen { get; private set; }
+    public bool ReachedTitleScreen { get; set; }
 
     public override int InterpretLog(string log)
     {

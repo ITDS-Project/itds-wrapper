@@ -1,4 +1,5 @@
 using Avalonia;
+using Avalonia.Controls.Platform;
 using Avalonia.Headless;
 using ReactiveUI.Avalonia;
 
@@ -17,5 +18,6 @@ public class TestAppBuilder
     public static AppBuilder BuildAvaloniaApp() => AppBuilder.Configure<TestApp>()
         .UseSkia()
         .UseReactiveUI(b => b.WithAvalonia())
+        .With<IStorageProviderFactory>(new HeadlessStorageProviderFactory())
         .UseHeadless(new() { UseHeadlessDrawing = false });
 }
