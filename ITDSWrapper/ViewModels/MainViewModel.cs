@@ -645,6 +645,7 @@ public partial class MainViewModel : ViewModelBase
     {
         Wrapper.LoadCore();
         using Stream ndsStream = Assembly.GetExecutingAssembly().GetManifestResourceStream("ITDSWrapper.itds.nds")!;
+        _logInterpreter?.AchievementManager?.ModsApplied = WrapperSettings.AppliedMods.Count > 0;
         byte[] data = ModHandler.ApplyMods(ndsStream, WrapperSettings.AppliedMods);
         Wrapper.LoadGame(data);
     }
