@@ -121,16 +121,15 @@ public static class ModHandler
             }
         }
 
-        if (modLoadingErrors.Count > 0)
-        {
-            File.WriteAllLines(Path.Combine(modsDir, "load_failures.log"), modLoadingErrors);
-        }
-
         if (mods.Count == 0)
         {
             foreach ((_, ZipArchive zip) in mods)
             {
                 zip.Dispose();
+            }
+            if (modLoadingErrors.Count > 0)
+            {
+                File.WriteAllLines(Path.Combine(modsDir, "load_failures.log"), modLoadingErrors);
             }
             return GetRomBytes(romStream);
         }
@@ -140,12 +139,15 @@ public static class ModHandler
         // without the stream closing after creating the Rom.
         byte[] romBytes = GetRomBytes(romStream);
         romStream.Seek(0, SeekOrigin.Begin);
+        string currentMod = string.Empty;
         try
         {
             Rom rom = new(romStream);
 
             foreach ((ITDSModManifest manifest, ZipArchive zip) in mods)
             {
+                currentMod = manifest.Name;
+
                 foreach (ModFolder folder in manifest.Folders)
                 {
                     string folderPath = folder.Path.EndsWith('/') ? folder.Path : $"{folder.Path}/";
@@ -208,18 +210,28 @@ public static class ModHandler
                 }
             }
 
-            return rom.Write();
-        }
-        catch
-        {
-            // TODO: Bubble up errors safely
-        }
-        finally
-        {
             foreach ((_, ZipArchive zip) in mods)
             {
                 zip.Dispose();
             }
+            if (modLoadingErrors.Count > 0)
+            {
+                File.WriteAllLines(Path.Combine(modsDir, "load_failures.log"), modLoadingErrors);
+            }
+            return rom.Write();
+        }
+        catch (Exception ex)
+        {
+            modLoadingErrors.Add($"Failed to load mod {currentMod}: {ex}");
+        }
+
+        foreach ((_, ZipArchive zip) in mods)
+        {
+            zip.Dispose();
+        }
+        if (modLoadingErrors.Count > 0)
+        {
+            File.WriteAllLines(Path.Combine(modsDir, "load_failures.log"), modLoadingErrors);
         }
 
         return romBytes;
