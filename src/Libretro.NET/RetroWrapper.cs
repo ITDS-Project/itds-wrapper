@@ -12,6 +12,8 @@ namespace Libretro.NET
     /// </summary>
     public unsafe class RetroWrapper : IDisposable
     {
+        public static string BaseDirectory = string.Empty;
+
         private RetroInterop _interop;
 
         private static retro_log_printf_t _log;
@@ -66,7 +68,7 @@ namespace Libretro.NET
         public OnCameraStopDelegate OnCameraStop { get; set; }
 
         public delegate uint[] SendCameraFrameDelegate(out uint width, out uint height);
-        
+
         public SendCameraFrameDelegate SendCameraFrame { get; set; }
 
         public void LoadCore()
@@ -105,6 +107,7 @@ namespace Libretro.NET
             Marshal.Copy(gameData, 0, (IntPtr)game.data, (int)game.size);
 
             byte result = _interop.load_game(ref game);
+            Marshal.FreeHGlobal((nint)game.data);
 
             var av = new retro_system_av_info();
             _interop.get_system_av_info(ref av);
@@ -326,8 +329,8 @@ namespace Libretro.NET
                         return 0;
 
                     retro_camera_callback* cb = (retro_camera_callback*)data;
-                    _cameraStart ??= CameraStart;
-                    _cameraStop ??= CameraStop;
+                    _cameraStart = CameraStart;
+                    _cameraStop = CameraStop;
                     _cameraStartHandle ??= GCHandle.Alloc(_cameraStart);
                     _cameraStopHandle ??= GCHandle.Alloc(_cameraStop);
 
@@ -433,7 +436,7 @@ namespace Libretro.NET
         {
             if (!_cameraRunning || _cameraFrameBuffer is null || SendCameraFrame is null)
                 return;
-            
+
             uint[] frame = SendCameraFrame(out uint width, out uint height);
             if (frame is null || width == 0 || height == 0 || (ulong)frame.Length < (ulong)width * height)
                 return;
@@ -451,6 +454,9 @@ namespace Libretro.NET
 
         public static string GetDirectoryForPlatform(string dirName)
         {
+            if (!string.IsNullOrEmpty(BaseDirectory))
+                return Path.Combine(BaseDirectory, dirName);
+
             return OperatingSystem.IsAndroid() || OperatingSystem.IsIOS()
                 ? Path.Combine(System.Environment.GetFolderPath(System.Environment.SpecialFolder.Personal), "itds",
                     dirName)
@@ -464,11 +470,16 @@ namespace Libretro.NET
 
         public void Dispose()
         {
+            Unload();
             _interop?.Dispose();
             _logHandle?.Free();
+            _logHandle = null;
             _setRumbleStateHandle?.Free();
+            _setRumbleStateHandle = null;
             _cameraStartHandle?.Free();
+            _cameraStartHandle = null;
             _cameraStopHandle?.Free();
+            _cameraStopHandle = null;
             foreach (nint ptr in _hGlobals)
             {
                 Marshal.FreeHGlobal(ptr);

@@ -1,0 +1,18 @@
+<Solution>
+  <Folder Name="/Solution Items/">
+    <File Path="Directory.Packages.props" />
+  </Folder>
+  <Folder Name="/src/">
+    <Project Path="src/AvFoundationBackend/AvFoundationBackend.csproj" />
+    <Project Path="src/ITDSWrapper.Android/ITDSWrapper.Android.csproj" />
+    <Project Path="src/ITDSWrapper.Desktop/ITDSWrapper.Desktop.csproj" />
+    <Project Path="src/ITDSWrapper.iOS/ITDSWrapper.iOS.csproj" />
+    <Project Path="src/ITDSWrapper/ITDSWrapper.csproj" />
+    <Project Path="src/Libretro.NET/Libretro.NET.csproj" />
+  </Folder>
+  <Folder Name="/test/">
+    <Project Path="test/ITDSWrapper.Test.Headless/ITDSWrapper.Test.Headless.csproj" />
+    <Project Path="test\ITDSWrapper.Test.Unit\ITDSWrapper.Test.Unit.csproj" />
+  </Folder>
+  <Project Path="SteamworksHelper/SteamworksHelper.csproj" />
+</Solution>

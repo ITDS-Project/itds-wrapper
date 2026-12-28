@@ -14,7 +14,7 @@
         <AvaloniaResource Include="Assets\**" />
     </ItemGroup>
     <ItemGroup>
-        <EmbeddedResource Include="..\itds.nds" />
+        <EmbeddedResource Include="..\..\itds.nds" />
     </ItemGroup>
 
     <ItemGroup>

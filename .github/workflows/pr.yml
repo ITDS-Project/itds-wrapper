@@ -1,0 +1,75 @@
+name: PR Tests
+
+on:
+  pull_request:
+    branches: [ 'main' ]
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.head_ref || github.run_id }}
+  cancel-in-progress: true
+
+permissions:
+  checks: write
+  actions: write
+  statuses: write
+  pull-requests: write
+
+jobs:
+  build-wrappers:
+    name: Smoke Test Builds
+    uses: ./.github/workflows/build.yml
+    with:
+      release: false
+    secrets:
+      R2_ACCESS_KEY: ${{ secrets.R2_ACCESS_KEY }}
+      R2_SECRET_KEY: ${{ secrets.R2_SECRET_KEY }}
+      R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
+
+  tests-tests:
+    strategy:
+      matrix:
+        platform:
+        - { name: 'Linux', rid: 'linux-x64', image: 'ubuntu-latest', melondsds_src: 'melondsds_linux-x64.so', melondsds_dst: 'src/ITDSWrapper.Desktop/melondsds_libretro.so' }
+        - { name: 'macOS', rid: 'osx-arm64', image: 'xcode-27', melondsds_src: 'melondsds_macos-arm64.dylib', melondsds_dst: 'src/ITDSWrapper.Desktop/melondsds_libretro.dylib' }
+        - { name: 'Windows', rid: 'win-x64', image: 'windows-latest', melondsds_src: 'melondsds_windows-x64.dll', melondsds_dst: 'src/ITDSWrapper.Desktop/melondsds_libretro.dll' }
+        project:
+        - { name: 'Unit', path: 'test/ITDSWrapper.Test.Unit/ITDSWrapper.Test.Unit.csproj' }
+        - { name: 'Headless', path: 'test/ITDSWrapper.Test.Headless/ITDSWrapper.Test.Headless.csproj' }
+      fail-fast: false
+    name: Run ${{ matrix.project.name }} Tests (${{ matrix.platform.name }})
+    runs-on: ${{ matrix.platform.image }}
+    steps:
+      - name: Check out itds-wrapper
+        uses: actions/checkout@v7
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: '10.0.x'
+      - name: Set-up s5cmd
+        uses: ITDS-Project/action-setup-s5cmd@windows-and-noflaky
+        with:
+          version: v2.3.0
+      - name: 'Download ROM'
+        run: s5cmd cp s3://into-the-dream-spring-builds/itds.nds ./itds.nds
+        shell: pwsh
+        env:
+          AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_KEY }}
+          S3_ENDPOINT_URL: "https://${{ secrets.R2_ACCOUNT_ID }}.r2.cloudflarestorage.com"
+      - name: 'Download melonDS DS'
+        run: s5cmd cp s3://into-the-dream-spring-melonds-ds-builds/${{ matrix.platform.melondsds_src }} ${{ matrix.platform.melondsds_dst }}
+        shell: pwsh
+        env:
+          AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_KEY }}
+          S3_ENDPOINT_URL: "https://${{ secrets.R2_ACCOUNT_ID }}.r2.cloudflarestorage.com"
+
+      - name: Run ${{ matrix.project.name }} Tests
+        run: dotnet test ${{ matrix.project.path }} --blame --logger trx --logger "console;verbosity=detailed" --results-directory ./TestResults
+
+      - name: Parse TRX
+        uses: NasAmin/trx-parser@v0.8.1
+        if: success() || failure()
+        with:
+          TRX_PATH: ${{ github.workspace }}/TestResults
+          REPO_TOKEN: ${{ secrets.GITHUB_TOKEN }}

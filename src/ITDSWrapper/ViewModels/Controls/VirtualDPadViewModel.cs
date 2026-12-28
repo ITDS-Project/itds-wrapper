@@ -11,12 +11,12 @@ public class VirtualDPadViewModel(double width, double height) : ViewModelBase
     private const double BoundaryBuffer = Math.PI / 180.0 * 5.0;
     private const double FullCircle = 2 * Math.PI;
     private const double SectorRotation = Math.PI / 180.0 * 205.0;
-    
+
     private readonly Dictionary<int, AvaloniaPointerState> _pointerStates = [];
     private int _lastPointerId = -1;
     private double _currentSectorMinAngle;
     private double _currentSectorMaxAngle;
-    
+
     public VirtualButtonViewModel? Up { get; set; }
     public VirtualButtonViewModel? Right { get; set; }
     public VirtualButtonViewModel? Down { get; set; }
@@ -24,10 +24,10 @@ public class VirtualDPadViewModel(double width, double height) : ViewModelBase
 
     public double Width { get; set; } = width;
     public double Height { get; set; } = height;
-    
+
     private double CenterX => Width / 2;
     private double CenterY => Height / 2;
-    
+
     private double DeadZoneTopLeftX => CenterX - 0.2 * Width;
     private double DeadZoneTopLeftY => CenterY - 0.2 * Height;
     private double DeadZoneBottomRightX => CenterX + 0.2 * Width;
@@ -59,7 +59,7 @@ public class VirtualDPadViewModel(double width, double height) : ViewModelBase
         if (Math.Abs(_currentSectorMinAngle - _currentSectorMaxAngle) > double.Epsilon &&
             AngleWithin(angle, _currentSectorMinAngle - BoundaryBuffer, _currentSectorMaxAngle + BoundaryBuffer))
             return;
-        
+
         if (angle >= DegToRad(0) && angle <= DegToRad(45))
         {
             _currentSectorMinAngle = DegToRad(0);
@@ -136,8 +136,9 @@ public class VirtualDPadViewModel(double width, double height) : ViewModelBase
         {
             return;
         }
-            
-        Up?.Haptics?.Fire(true);
+
+        if (Up?.HapticsEnabled == true)
+            Up?.Haptics?.Fire(true);
     }
 
     public void Release(int id)

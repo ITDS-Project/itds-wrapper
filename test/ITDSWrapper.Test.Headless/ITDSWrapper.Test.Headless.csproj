@@ -1,0 +1,34 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+    <PropertyGroup>
+        <TargetFramework>net10.0</TargetFramework>
+        <LangVersion>latest</LangVersion>
+        <ImplicitUsings>disable</ImplicitUsings>
+        <Nullable>enable</Nullable>
+        <IsPackable>false</IsPackable>
+    </PropertyGroup>
+
+    <ItemGroup>
+        <PackageReference Include="Avalonia.Headless.NUnit" />
+        <PackageReference Include="coverlet.collector" />
+        <PackageReference Include="Microsoft.NET.Test.Sdk" />
+        <PackageReference Include="Moq" />
+        <PackageReference Include="NUnit" />
+        <PackageReference Include="NUnit.Analyzers" />
+        <PackageReference Include="NUnit3TestAdapter" />
+    </ItemGroup>
+
+    <ItemGroup>
+      <ProjectReference Include="..\..\src\ITDSWrapper\ITDSWrapper.csproj" />
+    </ItemGroup>
+
+    <ItemGroup>
+        <None Condition="$([System.OperatingSystem]::IsLinux())" Include="..\..\src\ITDSWrapper.Desktop\melondsds_libretro.so"
+              Link="melondsds_libretro.so" CopyToOutputDirectory="PreserveNewest" />
+        <None Condition="$([System.OperatingSystem]::IsMacOs())" Include="..\..\src\ITDSWrapper.Desktop\melondsds_libretro.dylib"
+              Link="melondsds_libretro.dylib" CopyToOutputDirectory="PreserveNewest" />
+        <None Condition="$([System.OperatingSystem]::IsWindows())" Include="..\..\src\ITDSWrapper.Desktop\melondsds_libretro.dll"
+              Link="melondsds_libretro.dll" CopyToOutputDirectory="PreserveNewest" />
+    </ItemGroup>
+
+</Project>

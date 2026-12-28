@@ -13,6 +13,7 @@ using Avalonia.Collections;
 using Avalonia.Controls;
 using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Input;
+using Avalonia.Interactivity;
 using Avalonia.Media;
 using Avalonia.Platform;
 using Avalonia.Platform.Storage;
@@ -39,7 +40,7 @@ namespace ITDSWrapper.ViewModels;
 
 public partial class MainViewModel : ViewModelBase
 {
-    public static bool IsMobile => OperatingSystem.IsAndroid() || OperatingSystem.IsIOS();
+    public static bool IsMobile { get; set; } = OperatingSystem.IsAndroid() || OperatingSystem.IsIOS();
     public static bool CanSelectAudioDevice => !IsMobile && !OperatingSystem.IsMacOS();
     private bool _shown;
 
@@ -47,7 +48,7 @@ public partial class MainViewModel : ViewModelBase
 
     private enum Setting
     {
-        SCREEN_LAYOUT,
+        ScreenLayout,
     }
 
     [Reactive] public partial WindowState WindowState { get; set; }
@@ -460,7 +461,8 @@ public partial class MainViewModel : ViewModelBase
     public MainViewModel()
     {
         WrapperSettings = Settings.Load(RetroWrapper.GetDirectoryForPlatform("settings"));
-        TargetScreenLayoutOptionIdx = IsMobile ? (int)ScreenLayout.TOP_BOTTOM : (int)WrapperSettings.CurrentScreenLayout;
+        TargetScreenLayoutOptionIdx = IsMobile ? (int)ScreenLayoutSetting.TOP_BOTTOM : (int)WrapperSettings.CurrentScreenLayout;
+        TargetScreenLayoutIdx = TargetScreenLayoutOptionIdx - 1;
         LinuxRenderingModeIdx = (int)WrapperSettings.LinuxRenderingMode;
         MacOsRenderingModeIdx = (int)WrapperSettings.MacOsRenderingMode;
         WindowsRenderingModeIdx = (int)WrapperSettings.WindowsRenderingMode;
@@ -471,7 +473,7 @@ public partial class MainViewModel : ViewModelBase
             WrapperSettings.ScreenReaderEnabled ? Strings.SettingSwitchOn : Strings.SettingSwitchOff;
         VirtualButtonsHapticsSettingDesc = WrapperSettings.VirtualButtonHaptics
             ? Strings.SettingSwitchOn
-            : Strings.SettingSwitchDisabled;
+            : Strings.SettingSwitchOff;
         IsFullLayout = WrapperSettings.VirtualButtonFullLayout;
         VirtualButtonsLayoutSettingDesc = IsFullLayout
             ? Strings.SettingsVirtualButtonLayoutFull
@@ -653,6 +655,14 @@ public partial class MainViewModel : ViewModelBase
         Wrapper.LoadGame(data);
     }
 
+    private void RestartGame()
+    {
+        _inputSwitcher.SetDefaultInputDelegate(HandleInput);
+        _inputSwitcher.SetInputDelegate(new("startup", HandleStartupInput));
+        LoadGame();
+        SendLayoutChangeToCore(TargetScreenLayoutIdx);
+    }
+
     public void SetupWindowing()
     {
         WindowPosition = new(WrapperSettings.WindowLocationX, WrapperSettings.WindowLocationY);
@@ -806,7 +816,7 @@ public partial class MainViewModel : ViewModelBase
     {
         IStorageFile? file = (await TopLevel.GetTopLevel(Top)!.StorageProvider.OpenFilePickerAsync(new()
         {
-            Title = Strings.SettingsExportSave,
+            Title = Strings.SettingsImportSave,
             AllowMultiple = false,
             FileTypeFilter = [new(Strings.ITDSSaveFile) { Patterns = ["*.sav"] }],
         })).FirstOrDefault();
@@ -823,7 +833,7 @@ public partial class MainViewModel : ViewModelBase
                     await stream.ReadExactlyAsync(saveFile);
                     Wrapper.Unload();
                     await SaveFileManager.SetSaveFile(saveFile);
-                    LoadGame();
+                    RestartGame();
                 });
         }
     }
@@ -842,6 +852,12 @@ public partial class MainViewModel : ViewModelBase
         ShowSidebar = true;
     }
 
+    public void SaveWrapperSettings()
+    {
+        WrapperSettings.CurrentScreenLayout = (ScreenLayoutSetting)TargetScreenLayoutOptionIdx;
+        WrapperSettings.Save(RetroWrapper.GetDirectoryForPlatform("settings"));
+    }
+
     private void ApplyModChanges()
     {
         ShowModal(Strings.ApplyChanges, Strings.ConfirmReloadMods, [ModalButton.Cancel, ModalButton.Confirm],
@@ -853,7 +869,7 @@ public partial class MainViewModel : ViewModelBase
                 WrapperSettings.AppliedMods = [.. ModList.Where(m => m.Enabled).Select(m => m.ModFile)];
                 WrapperSettings.Save(RetroWrapper.GetDirectoryForPlatform("settings"));
                 Wrapper.Unload();
-                LoadGame();
+                RestartGame();
                 ToggleMenuOverlay();
             });
     }
@@ -1000,14 +1016,16 @@ public partial class MainViewModel : ViewModelBase
                 ? (int)(_logInterpreter?.CurrentAutoScreenLayout ?? 0)
                 : (int)WrapperSettings.CurrentScreenLayout - 1))
         {
-            _settingsChangesBuffer[Setting.SCREEN_LAYOUT] = () =>
+            _settingsChangesBuffer[Setting.ScreenLayout] = () =>
             {
                 WrapperSettings.CurrentScreenLayout = (ScreenLayoutSetting)TargetScreenLayoutOptionIdx;
+                if (TargetScreenLayoutOptionIdx == (int)ScreenLayoutSetting.AUTO)
+                    _logInterpreter?.CurrentAutoScreenLayout = (ScreenLayout)TargetScreenLayoutIdx;
             };
         }
         else
         {
-            _settingsChangesBuffer[Setting.SCREEN_LAYOUT] = () =>
+            _settingsChangesBuffer[Setting.ScreenLayout] = () =>
             {
                 int numPresses = TargetScreenLayoutIdx - (WrapperSettings.CurrentScreenLayout == ScreenLayoutSetting.AUTO
                     ? (int)(_logInterpreter?.CurrentAutoScreenLayout ?? 0) : (int)WrapperSettings.CurrentScreenLayout - 1);
@@ -1029,14 +1047,16 @@ public partial class MainViewModel : ViewModelBase
                 ? (int)(_logInterpreter?.CurrentAutoScreenLayout ?? 0)
                 : (int)WrapperSettings.CurrentScreenLayout - 1))
         {
-            _settingsChangesBuffer[Setting.SCREEN_LAYOUT] = () =>
+            _settingsChangesBuffer[Setting.ScreenLayout] = () =>
             {
                 WrapperSettings.CurrentScreenLayout = (ScreenLayoutSetting)TargetScreenLayoutOptionIdx;
+                if (TargetScreenLayoutOptionIdx == (int)ScreenLayoutSetting.AUTO)
+                    _logInterpreter?.CurrentAutoScreenLayout = (ScreenLayout)TargetScreenLayoutIdx;
             };
         }
         else
         {
-            _settingsChangesBuffer[Setting.SCREEN_LAYOUT] = () =>
+            _settingsChangesBuffer[Setting.ScreenLayout] = () =>
             {
                 int numPresses = TargetScreenLayoutIdx - (WrapperSettings.CurrentScreenLayout == ScreenLayoutSetting.AUTO
                                      ? (int)(_logInterpreter?.CurrentAutoScreenLayout ?? 0) : (int)WrapperSettings.CurrentScreenLayout - 1);
@@ -1171,6 +1191,9 @@ public partial class MainViewModel : ViewModelBase
 
     private async Task RecordControllerBinding(Button button)
     {
+        if (_inputDrivers.Any(d => d.IsRecordingInput))
+            return;
+
         InputBinding binding = (InputBinding)button.DataContext!;
         _menuBButtonDisabled = true;
         _menuBButtonTimer.Start();
@@ -1187,7 +1210,7 @@ public partial class MainViewModel : ViewModelBase
         {
             if (_inputDrivers.FirstOrDefault(d => d is DefaultInputDriver) is DefaultInputDriver driver)
             {
-                TopLevel.GetTopLevel(Top)!.AddHandler(InputElement.KeyDownEvent, driver.KeyPressed);
+                TopLevel.GetTopLevel(Top)!.AddHandler(InputElement.KeyDownEvent, driver.KeyPressed, RoutingStrategies.Tunnel);
                 newBinding = await driver.RecordInput(binding);
                 TopLevel.GetTopLevel(Top)!.RemoveHandler(InputElement.KeyDownEvent, driver.KeyPressed);
             }
@@ -1257,13 +1280,13 @@ public partial class MainViewModel : ViewModelBase
         {
             default:
             case ScreenLayout.TOP_BOTTOM:
-                CurrentFrame = new(CurrentFrame?.Frame ?? [], 256, 384);
+                CurrentFrame = new(CurrentFrame?.Frame ?? new byte[256 * 384 * 4], 256, 384);
                 EmuRenderRatio = 256.0 / 384.0;
                 break;
 
             case ScreenLayout.LEFT_RIGHT:
             case ScreenLayout.RIGHT_LEFT:
-                CurrentFrame = new(CurrentFrame?.Frame ?? [], 512, 192);
+                CurrentFrame = new(CurrentFrame?.Frame ?? new byte[512 * 192 * 4], 512, 192);
                 EmuRenderRatio = 512.0 / 192.0;
                 break;
         }
@@ -1517,6 +1540,7 @@ public partial class MainViewModel : ViewModelBase
                 }
 
                 nextTick = DateTime.Now + interval;
+                Thread.Sleep(10);
             }
         }
 
@@ -1809,16 +1833,16 @@ public partial class MainViewModel : ViewModelBase
                     RButton = new("R", button, 67, 40, _hapticsBackend, WrapperSettings);
                     break;
                 case RetroBindings.RETRO_DEVICE_ID_JOYPAD_UP:
-                    Dpad?.Up = new("UP", button, 0, 0, _hapticsBackend);
+                    Dpad?.Up = new("UP", button, 0, 0, _hapticsBackend, WrapperSettings);
                     break;
                 case RetroBindings.RETRO_DEVICE_ID_JOYPAD_RIGHT:
-                    Dpad?.Right = new("RIGHT", button, 0, 0, _hapticsBackend);
+                    Dpad?.Right = new("RIGHT", button, 0, 0, _hapticsBackend, WrapperSettings);
                     break;
                 case RetroBindings.RETRO_DEVICE_ID_JOYPAD_DOWN:
-                    Dpad?.Down = new("DOWN", button, 0, 0, _hapticsBackend);
+                    Dpad?.Down = new("DOWN", button, 0, 0, _hapticsBackend, WrapperSettings);
                     break;
                 case RetroBindings.RETRO_DEVICE_ID_JOYPAD_LEFT:
-                    Dpad?.Left = new("LEFT", button, 0, 0, _hapticsBackend);
+                    Dpad?.Left = new("LEFT", button, 0, 0, _hapticsBackend, WrapperSettings);
                     break;
                 case RetroBindings.RETRO_DEVICE_ID_JOYPAD_START:
                     StartButton = new("START", button, 65, 40, _hapticsBackend, WrapperSettings);
