@@ -8,7 +8,7 @@ namespace ITDSWrapper.Core;
 public class PauseDriver
 {
     private readonly Stack<bool> _pauseStack = [];
-    
+
     public IAudioBackend? AudioBackend { get; set; }
 
     public bool IsPaused() => _pauseStack.Count > 0 && _pauseStack.Peek();
@@ -29,7 +29,7 @@ public class PauseDriver
             };
         }
     }
-    
+
     public void PushPauseState(bool pause)
     {
         if (pause)
@@ -42,13 +42,9 @@ public class PauseDriver
         }
         else
         {
-            if (IsPaused())
+            if (_pauseStack.TryPop(out _) && !IsPaused())
             {
                 AudioBackend?.TogglePause();
-            }
-            if (_pauseStack.Count > 0)
-            {
-                _pauseStack.Pop();
             }
         }
     }

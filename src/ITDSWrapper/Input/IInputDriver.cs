@@ -14,7 +14,7 @@ public interface IInputDriver
     public bool IsRecordingInput { get; }
 
     public event Action ControllerChanged;
-    
+
     public void Shutdown();
     public uint[] GetInputKeys();
     public void SetSpecialAction(uint button, Action specialAction);
@@ -49,28 +49,28 @@ public static class InputDescriptions
         { RetroBindings.RETRO_DEVICE_ID_JOYPAD_START, Strings.BindingStartDescription },
         { RetroBindings.RETRO_DEVICE_ID_JOYPAD_SELECT, Strings.BindingSelectDescription },
     };
-    
+
     public static ControllerBrand MatchControllerBrandByName(string name)
     {
         if (string.IsNullOrWhiteSpace(name)) return ControllerBrand.GENERIC;
 
-        if (name.Contains("Xbox", StringComparison.OrdinalIgnoreCase) || 
+        if (name.Contains("Xbox", StringComparison.OrdinalIgnoreCase) ||
             name.Contains("XInput", StringComparison.OrdinalIgnoreCase))
             return ControllerBrand.XBOX;
 
-        if (name.Contains("PS4", StringComparison.OrdinalIgnoreCase) || 
-            name.Contains("PS5", StringComparison.OrdinalIgnoreCase) || 
-            name.Contains("DualShock", StringComparison.OrdinalIgnoreCase) || 
+        if (name.Contains("PS4", StringComparison.OrdinalIgnoreCase) ||
+            name.Contains("PS5", StringComparison.OrdinalIgnoreCase) ||
+            name.Contains("DualShock", StringComparison.OrdinalIgnoreCase) ||
             name.Contains("DualSense", StringComparison.OrdinalIgnoreCase) ||
             name.Contains("Sony", StringComparison.OrdinalIgnoreCase))
             return ControllerBrand.PLAYSTATION;
 
-        if (name.Contains("Switch", StringComparison.OrdinalIgnoreCase) || 
-            name.Contains("Joy-Con", StringComparison.OrdinalIgnoreCase) || 
+        if (name.Contains("Switch", StringComparison.OrdinalIgnoreCase) ||
+            name.Contains("Joy-Con", StringComparison.OrdinalIgnoreCase) ||
             name.Contains("Nintendo", StringComparison.OrdinalIgnoreCase))
             return ControllerBrand.NINTENDO_SWITCH;
 
-        if (name.Contains("Steam Deck", StringComparison.OrdinalIgnoreCase) || 
+        if (name.Contains("Steam Deck", StringComparison.OrdinalIgnoreCase) ||
             name.Contains("Steam Virtual Gamepad", StringComparison.OrdinalIgnoreCase))
             return ControllerBrand.STEAM_DECK;
 
@@ -87,7 +87,7 @@ public static class InputDescriptions
             default:
             case ControllerBrand.NONE:
                 return string.Empty;
-            
+
             case ControllerBrand.GENERIC:
             case ControllerBrand.AYN_THOR:
             case ControllerBrand.STEAM_DECK:
@@ -111,15 +111,15 @@ public static class InputDescriptions
                     ControllerButton.LeftStickLeft => "\ue032",
                     ControllerButton.LeftStickClick => "\ue022",
                     ControllerButton.RightStickUp => "\ue034",
-                    ControllerButton.RightStickRight => "\ue037",
+                    ControllerButton.RightStickRight => "\ue036",
                     ControllerButton.RightStickDown => "\ue035",
-                    ControllerButton.RightStickLeft => "\ue036",
+                    ControllerButton.RightStickLeft => "\ue037",
                     ControllerButton.RightStickClick => "\ue023",
                     ControllerButton.LeftTrigger => "\ue024",
                     ControllerButton.RightTrigger => "\ue025",
                     _ => button == ControllerButton.Unknown ? Strings.BindingNotMapped : button.ToString(),
                 };
-            
+
             case ControllerBrand.XBOX:
                 return button switch
                 {
@@ -149,7 +149,7 @@ public static class InputDescriptions
                     ControllerButton.RightTrigger => "\ue025",
                     _ => button == ControllerButton.Unknown ? Strings.BindingNotMapped : button.ToString(),
                 };
-            
+
             case ControllerBrand.NINTENDO_SWITCH:
                 return button switch
                 {
@@ -179,7 +179,7 @@ public static class InputDescriptions
                     ControllerButton.RightTrigger => "\ue025",
                     _ => button == ControllerButton.Unknown ? Strings.BindingNotMapped : button.ToString(),
                 };
-            
+
             case ControllerBrand.PLAYSTATION:
                 return button switch
                 {

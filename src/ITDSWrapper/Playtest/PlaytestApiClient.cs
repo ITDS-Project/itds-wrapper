@@ -77,7 +77,7 @@ public class PlaytestApiClient
     private async Task<bool> TrySendAsync(PlaytestApiRequest request)
     {
         if (string.IsNullOrEmpty(_playtestApiToken))
-            return false;
+            return true;
 
         for (int attempt = 0; attempt < 5; attempt++)
         {
@@ -111,6 +111,9 @@ public class PlaytestApiClient
 
     public async Task<bool> TrySendScreenshotAsync(SKBitmap screenshot, string feedbackId)
     {
+        if (string.IsNullOrEmpty(_playtestApiToken))
+            return true;
+
         for (int attempt = 0; attempt < 5; attempt++)
         {
             HttpResponseMessage response;
@@ -147,6 +150,9 @@ public class PlaytestApiClient
 
     public async Task<bool> TrySendSavefileAsync(string feedbackId)
     {
+        if (string.IsNullOrEmpty(_playtestApiToken))
+            return true;
+
         byte[]? savFile = SaveFileManager.GetSaveFile();
         if (savFile is null)
             return false;

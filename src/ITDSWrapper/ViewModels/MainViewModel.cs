@@ -806,7 +806,7 @@ public partial class MainViewModel : ViewModelBase
     {
         IStorageFile? file = (await TopLevel.GetTopLevel(Top)!.StorageProvider.OpenFilePickerAsync(new()
         {
-            Title = Strings.SettingsExportSave,
+            Title = Strings.SettingsImportSave,
             AllowMultiple = false,
             FileTypeFilter = [new(Strings.ITDSSaveFile) { Patterns = ["*.sav"] }],
         })).FirstOrDefault();
