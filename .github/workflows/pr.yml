@@ -5,26 +5,16 @@ on:
     branches: [ 'main' ]
 
 jobs:
-  build-and-test:
-    strategy:
-      matrix:
-        platform:
-        - { name: 'Linux', rid: 'linux-x64', runner: 'ubuntu-latest', tfm: 'net10.0' }
-        - { name: 'macOS', rid: 'osx-arm64', runner: 'xcode-27', tfm: 'net10.0-macos' }
-        - { name: 'Windows', rid: 'win-x64', runner: 'windows-latest', tfm: 'net10.0' }
-      fail-fast: false
-    name: ${{ matrix.platform.name }}
-    runs-on: ${{ matrix.platform.runner }}
-    steps:
-      - name: Check out itds-wrapper
-        uses: actions/checkout@v4
-        with:
-          submodules: true
-      - name: Setup .NET
-        uses: actions/setup-dotnet@v4.1.0
-        with:
-          dotnet-version: '10.0.x'
-      - name: Build
-        run: dotnet build src/ITDSWrapper.Desktop/ITDSWrapper.Desktop.csproj -f ${{ matrix.platform.tfm }} -r ${{ matrix.platform.rid }}
-      - name: Test
-        run: dotnet test test/ITDSWrapper.Test.Unit.csproj --logger:"trx;LogFileName=TestResults_${{ matrix.platform.rid }}.trx"
+  build-wrappers:
+    name: Smoke Test Builds
+    uses: ./.github/workflows/build.yml
+    with:
+      release: false
+    secrets:
+      R2_ACCESS_KEY: ${{ secrets.R2_ACCESS_KEY }}
+      R2_SECRET_KEY: ${{ secrets.R2_SECRET_KEY }}
+      R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
+
+  test:
+    name: Unit & Headless Tests
+  

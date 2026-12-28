@@ -1,10 +1,10 @@
-name: Build Wrapper
+name: Build Wrappers
 
 on:
-  workflow_dispatch:
+  workflow_call:
     inputs:
       version:
-        description: Release version
+        description: 'Release version'
         required: false
         type: string
       rom_file:
@@ -12,6 +12,45 @@ on:
         required: false
         default: 'itds.nds'
         type: string
+      release:
+        description: Uploade releases to their respective locations
+        required: true
+        default: false
+        type: boolean
+    secrets:
+      R2_ACCESS_KEY:
+        description: R2 access key
+        required: true
+      R2_SECRET_KEY:
+        description: R2 secret key
+        required: true
+      R2_ACCOUNT_ID:
+        description: R2 account ID
+        required: true
+      DISTRIBUTION_CERT_P12:
+        description: Apple distribution cert P12
+        required: false
+      DISTRIBUTION_CERT_PASSWORD:
+        description: Apple distribution cert password
+        required: false
+      APPSTORE_ISSUER_ID:
+        description: Apple app store issuer ID
+        required: false
+      APPSTORE_API_KEY_ID:
+        description: Apple app store API key ID
+        required: false
+      APPSTORE_API_PRIVATE_KEY:
+        description: Apple app store API private key
+        required: false
+      ANDROID_KEYSTORE_PASS:
+        description: Android keystore password
+        required: false
+      ANDROID_KEY_PASS:
+        description: Android key password
+        required: false
+      PLAYTEST_API_TOKEN:
+        description: API token for playtest server
+        required: false
 
 env:
   Version: ${{ inputs.version == '' && format('1.0.{0}', github.run_number) || inputs.version }}
@@ -56,6 +95,7 @@ jobs:
 
     - name: Import signing certificate
       uses: Apple-Actions/import-codesign-certs@v7
+      if: ${{ inputs.release }}
       with:
         p12-file-base64: ${{ secrets.DISTRIBUTION_CERT_P12 }}
         p12-password: ${{ secrets.DISTRIBUTION_CERT_PASSWORD }}
@@ -71,6 +111,7 @@ jobs:
         api-private-key: ${{ secrets.APPSTORE_API_PRIVATE_KEY }}
 
     - name: Select profile
+      if: ${{ inputs.release }}
       id: prof
       env:
         PROFILES: ${{ steps.profiles.outputs.profiles }}
@@ -88,7 +129,17 @@ jobs:
       with:
         xcode-version: 'latest'
 
+    - name: Restore & Publish Wrapper (Non-Release)
+      if: ${{ !inputs.release }}
+      run: |
+        dotnet build src/ITDSWrapper.iOS -f net10.0-ios -c Release -p:RuntimeIdentifier=ios-arm64
+        dotnet publish src/ITDSWrapper.iOS -f net10.0-ios -c Release -p:ArchiveOnBuild=true -p:RuntimeIdentifier=ios-arm64
+      shell: pwsh
+      env:
+        PLAYTEST_API_TOKEN: ${{ secrets.PLAYTEST_API_TOKEN }}
+
     - name: Restore & Publish Wrapper
+      if: ${{ inputs.release }}
       run: |
         dotnet build src/ITDSWrapper.iOS -f net10.0-ios -c Release -p:RuntimeIdentifier=ios-arm64
         dotnet publish src/ITDSWrapper.iOS -f net10.0-ios -c Release -p:ArchiveOnBuild=true -p:RuntimeIdentifier=ios-arm64 -p:CodesignKey="Apple Distribution" -p:CodesignProvision="${{ steps.prof.outputs.uuid }}"
@@ -97,12 +148,14 @@ jobs:
         PLAYTEST_API_TOKEN: ${{ secrets.PLAYTEST_API_TOKEN }}
 
     - name: Cat release notes
+      if: ${{ inputs.release }}
       uses: pCYSl5EDgo/cat@1.0.1
       id: release-notes-cat
       with:
         path: .changelog/mobile/rolling/whatsnew-en-GB
 
     - name: Upload to TestFlight
+      if: ${{ inputs.release }}
       uses: apple-actions/upload-testflight-build@v5
       with: 
         app-path: 'src/ITDSWrapper.iOS/bin/Release/net10.0-ios/ios-arm64/publish/ITDSWrapper.iOS.ipa' 
@@ -160,8 +213,20 @@ jobs:
 
     # Build & Publish
     - name: Decode upload keystore
+      if: ${{ inputs.release }}
       run: echo "${{ secrets.ANDROID_KEYSTORE_BASE64 }}" | base64 -d > "$RUNNER_TEMP/upload.keystore"
+
+    - name: Restore & Publish Wrapper (Non-Release)
+      if: ${{ !inputs.release }}
+      env:
+        ANDROID_KEYSTORE_PASS: ${{ secrets.ANDROID_KEYSTORE_PASS }}
+        ANDROID_KEY_PASS: ${{ secrets.ANDROID_KEY_PASS }}
+        PLAYTEST_API_TOKEN: ${{ secrets.PLAYTEST_API_TOKEN }}
+      run: |
+        dotnet restore src/ITDSWrapper.Android -r android-arm64
+        dotnet publish src/ITDSWrapper.Android/ITDSWrapper.Android.csproj -c Release -f net10.0-android -r android-arm64 --self-contained /p:DebugType=None /p:DebugSymbols=false /p:PublishSingleFile=false
     - name: Restore & Publish Wrapper
+      if: ${{ inputs.release }}
       env:
         ANDROID_KEYSTORE_PASS: ${{ secrets.ANDROID_KEYSTORE_PASS }}
         ANDROID_KEY_PASS: ${{ secrets.ANDROID_KEY_PASS }}
@@ -169,7 +234,9 @@ jobs:
       run: |
         dotnet restore src/ITDSWrapper.Android -r android-arm64
         dotnet publish src/ITDSWrapper.Android/ITDSWrapper.Android.csproj -c Release -f net10.0-android -r android-arm64 --self-contained /p:DebugType=None /p:DebugSymbols=false /p:PublishSingleFile=false /p:AndroidKeyStore=true "/p:AndroidSigningKeyStore=$RUNNER_TEMP/upload.keystore" "/p:AndroidSigningKeyAlias=${{ secrets.ANDROID_KEY_ALIAS }}" /p:AndroidSigningStorePass=env:ANDROID_KEYSTORE_PASS /p:AndroidSigningKeyPass=env:ANDROID_KEY_PASS
+    
     - name: Upload to Play Store
+      if: ${{ inputs.release }}
       uses: r0adkll/upload-google-play@v1
       with:
         serviceAccountJsonPlainText: ${{ secrets.SERVICE_ACCOUNT_JSON }}
@@ -332,6 +399,7 @@ jobs:
         S3_ENDPOINT_URL: "https://${{ secrets.R2_ACCOUNT_ID }}.r2.cloudflarestorage.com"
 
   upload-to-steam:
+    if: ${{ inputs.release }}
     runs-on: ubuntu-latest
     needs: [build-steam-wrappers, build-macos-wrapper]
     steps:
@@ -364,7 +432,7 @@ jobs:
       env:
         GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       with:
-        username: ${{ secrets.STEAM_USERNAME }}          
+        username: ${{ secrets.STEAM_USERNAME }}
         configVdf: ${{ secrets.STEAM_CONFIG_VDF }}
         appId: '4026050'
         buildDescription: ${{ github.run_id }}

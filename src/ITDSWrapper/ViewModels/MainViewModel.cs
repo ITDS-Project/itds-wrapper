@@ -38,7 +38,7 @@ namespace ITDSWrapper.ViewModels;
 
 public partial class MainViewModel : ViewModelBase
 {
-    public static bool IsMobile => OperatingSystem.IsAndroid() || OperatingSystem.IsIOS();
+    public static bool IsMobile { get; set; } = OperatingSystem.IsAndroid() || OperatingSystem.IsIOS();
     public static bool CanSelectAudioDevice => !IsMobile && !OperatingSystem.IsMacOS();
     private bool _shown;
 
@@ -46,7 +46,7 @@ public partial class MainViewModel : ViewModelBase
 
     private enum Setting
     {
-        SCREEN_LAYOUT,
+        ScreenLayout,
     }
 
     [Reactive] public partial WindowState WindowState { get; set; }
@@ -861,14 +861,14 @@ public partial class MainViewModel : ViewModelBase
                 ? (int)(_logInterpreter?.CurrentAutoScreenLayout ?? 0)
                 : (int)WrapperSettings.CurrentScreenLayout - 1))
         {
-            _settingsChangesBuffer[Setting.SCREEN_LAYOUT] = () =>
+            _settingsChangesBuffer[Setting.ScreenLayout] = () =>
             {
                 WrapperSettings.CurrentScreenLayout = (ScreenLayoutSetting)TargetScreenLayoutOptionIdx;
             };
         }
         else
         {
-            _settingsChangesBuffer[Setting.SCREEN_LAYOUT] = () =>
+            _settingsChangesBuffer[Setting.ScreenLayout] = () =>
             {
                 int numPresses = TargetScreenLayoutIdx - (WrapperSettings.CurrentScreenLayout == ScreenLayoutSetting.AUTO
                     ? (int)(_logInterpreter?.CurrentAutoScreenLayout ?? 0) : (int)WrapperSettings.CurrentScreenLayout - 1);
@@ -890,14 +890,14 @@ public partial class MainViewModel : ViewModelBase
                 ? (int)(_logInterpreter?.CurrentAutoScreenLayout ?? 0)
                 : (int)WrapperSettings.CurrentScreenLayout - 1))
         {
-            _settingsChangesBuffer[Setting.SCREEN_LAYOUT] = () =>
+            _settingsChangesBuffer[Setting.ScreenLayout] = () =>
             {
                 WrapperSettings.CurrentScreenLayout = (ScreenLayoutSetting)TargetScreenLayoutOptionIdx;
             };
         }
         else
         {
-            _settingsChangesBuffer[Setting.SCREEN_LAYOUT] = () =>
+            _settingsChangesBuffer[Setting.ScreenLayout] = () =>
             {
                 int numPresses = TargetScreenLayoutIdx - (WrapperSettings.CurrentScreenLayout == ScreenLayoutSetting.AUTO
                                      ? (int)(_logInterpreter?.CurrentAutoScreenLayout ?? 0) : (int)WrapperSettings.CurrentScreenLayout - 1);
