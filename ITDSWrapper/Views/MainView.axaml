@@ -160,7 +160,7 @@
                     </MultiBinding>
                 </Grid.IsVisible>
                 <Grid IsVisible="{Binding SystemSettingsMenuOpen}" Classes="submenucontainer" RowDefinitions="Auto,*,Auto,Auto"
-                      RowSpacing="5" ColumnSpacing="3" VerticalAlignment="Stretch" HorizontalAlignment="Stretch">
+                      VerticalAlignment="Stretch" HorizontalAlignment="Stretch">
                     <Label Grid.Row="0" Classes="header" Content="{x:Static assets:Strings.SettingsSystemHeader}" />
                     <Grid Grid.Row="1" RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto,Auto" ColumnDefinitions="*,Auto,Auto,Auto,Auto"
                           VerticalAlignment="Stretch" HorizontalAlignment="Stretch" Classes="settingsgrid">
@@ -216,19 +216,16 @@
                         <Label Grid.Row="6" Grid.Column="2" Classes="setting-value" Content="{Binding ScreenReaderSettingDesc}"/>
                         <Button Grid.Row="6" Grid.Column="3" Classes="setting-button right-button" Command="{Binding ChangeScreenReaderSettingsCommand}"/>
                     </Grid>
-                    <Rectangle Grid.Row="2" Grid.Column="0" Classes="divider"  />
-                    <Grid Grid.Row="3" IsVisible="{Binding IsMobile}" Grid.Column="0" ColumnDefinitions="Auto,Auto" HorizontalAlignment="Center" Margin="0 40" ColumnSpacing="30">
+
+                    <Rectangle Grid.Row="2" Grid.Column="0" Classes="divider" />
+                    <Grid Grid.Row="3" Grid.Column="0" ColumnDefinitions="Auto,Auto" HorizontalAlignment="Center" Margin="0 40" ColumnSpacing="30">
                         <Button Grid.Row="0" Classes="gray-button"
                                 Command="{Binding OpenLegalMenuCommand}"
                                 Content="{x:Static assets:Strings.SettingsLegal}" />
                         <Button Grid.Row="0" Grid.Column="1" Classes="indigo-button"
+                                IsVisible="{Binding IsMobile}"
                                 Command="{Binding SettingsBackCommand}"
                                 Content="{x:Static assets:Strings.SettingsBack}" />
-                    </Grid>
-                    <Grid Grid.Row="3" IsVisible="{Binding !IsMobile}"  Grid.Column="0" ColumnDefinitions="*" HorizontalAlignment="Center" Margin="0 40">
-                        <Button Grid.Row="0" Classes="indigo-button"
-                                Command="{Binding OpenLegalMenuCommand}"
-                                Content="{x:Static assets:Strings.SettingsLegal}" />
                     </Grid>
                 </Grid>
                 <Grid IsVisible="{Binding ControllerSettingsMenuOpen}" Classes="submenucontainer" RowDefinitions="Auto,*"
@@ -237,15 +234,15 @@
                     <Grid Grid.Row="1" RowDefinitions="Auto,Auto,Auto" ColumnDefinitions="Auto,Auto,Auto,Auto" Classes="settingsgrid"
                           VerticalAlignment="Stretch" HorizontalAlignment="Stretch" IsVisible="{Binding IsMobile}">
                         <Label Grid.Row="0" Grid.Column="0" Classes="setting" Content="{x:Static assets:Strings.SettingsVirtualButtonLayout}"/>
-                        <Button Grid.Row="0" Grid.Column="1" Classes="setting" Content="◁" Command="{Binding ChangeVirtualButtonsLayoutSettingsCommand}"/>
+                        <Button Grid.Row="0" Grid.Column="1" Classes="setting-button left-button" Command="{Binding ChangeVirtualButtonsLayoutSettingsCommand}"/>
                         <Label Grid.Row="0" Grid.Column="2" Classes="setting-value" Content="{Binding VirtualButtonsLayoutSettingDesc}"/>
-                        <Button Grid.Row="0" Grid.Column="3" Classes="setting" Content="▷" Command="{Binding ChangeVirtualButtonsLayoutSettingsCommand}"/>
+                        <Button Grid.Row="0" Grid.Column="3" Classes="setting-button right-button" Command="{Binding ChangeVirtualButtonsLayoutSettingsCommand}"/>
                         <Rectangle Grid.Row="0" Grid.Column="0" Classes="divider" />
 
                         <Label Grid.Row="1" Grid.Column="0" Classes="setting" Content="{x:Static assets:Strings.SettingsControlPadHaptics}"/>
-                        <Button Grid.Row="1" Grid.Column="1" Classes="setting" Content="◁" Command="{Binding ChangeControlPadHapticsSettingsCommand}"/>
+                        <Button Grid.Row="1" Grid.Column="1" Classes="setting-button left-button" Command="{Binding ChangeControlPadHapticsSettingsCommand}"/>
                         <Label Grid.Row="1" Grid.Column="2" Classes="setting-value" Content="{Binding VirtualButtonsHapticsSettingDesc}"/>
-                        <Button Grid.Row="1" Grid.Column="3" Classes="setting" Content="▷" Command="{Binding ChangeControlPadHapticsSettingsCommand}"/>
+                        <Button Grid.Row="1" Grid.Column="3" Classes="setting-button right-button" Command="{Binding ChangeControlPadHapticsSettingsCommand}"/>
                         <Rectangle Grid.Row="1" Grid.Column="0" Classes="divider" />
 
                         <Button Grid.Row="2" Grid.Column="0" Grid.ColumnSpan="4" Classes="menuitem"
@@ -257,7 +254,7 @@
                         <c:ControllerDiagramView Grid.Row="0" Grid.Column="0"  DataContext="{Binding ControllerDiagram}" />
                         <Rectangle Grid.Row="1" Grid.Column="0" Classes="divider" />
                         <Grid Grid.Row="2" Grid.Column="0" ColumnDefinitions="Auto,Auto" HorizontalAlignment="Center" Margin="0 40" ColumnSpacing="30">
-                            <Button Grid.Row="0" Grid.Column="0" Classes="green-button"
+                            <Button Grid.Row="0" Grid.Column="0" Classes="indigo-button"
                                     Content="{x:Static assets:Strings.ModifyControlBindings}"
                                     Command="{Binding OpenKeyBindingsCommand}" />
                         </Grid>
@@ -403,7 +400,7 @@
                     <Grid Grid.Row="3" Grid.Column="0" ColumnDefinitions="Auto,Auto" HorizontalAlignment="Center" Margin="0 40" ColumnSpacing="30">
                         <Button Grid.Row="0" Grid.Column="0" Classes="pink-button"
                                 Content="{x:Static assets:Strings.ResetButton}" />
-                        <Button Grid.Row="0" Grid.Column="1" Classes="indigo-button"
+                        <Button Grid.Row="0" Grid.Column="1" Classes="green-button"
                                 Command="{Binding OpenControllerSettingsMenuCommand}"
                                 Content="{x:Static assets:Strings.DoneButton}" />
                     </Grid>
@@ -448,11 +445,11 @@
             <TextBlock Grid.Row="0" Classes="modal-header" Text="{Binding ModalHeader}"></TextBlock>
             <TextBlock Grid.Row="1" Classes="modal" Text="{Binding ModalBody}"></TextBlock>
             <Rectangle Grid.Row="2" Classes="divider" Margin="40 10" />
-            <StackPanel Grid.Row="3" Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="40 30" Spacing="25">
-                <Button Classes="gray-button" IsVisible="{Binding ShowBackButton}" Content="{x:Static assets:Strings.ModalBackButton}" CommandParameter="Back" Command="{Binding CloseModalCommand}" />
-                <Button Classes="gray-button" IsVisible="{Binding ShowCancelButton}" Content="{x:Static assets:Strings.ModalCancelButton}" CommandParameter="Cancel" Command="{Binding CloseModalCommand}" />
-                <Button Classes="indigo-button" IsVisible="{Binding ShowOkButton}" Content="{x:Static assets:Strings.ModalOkButton}" CommandParameter="Ok" Command="{Binding CloseModalCommand}" />
-                <Button Classes="indigo-button" IsVisible="{Binding ShowConfirmButton}" Content="{x:Static assets:Strings.ModalConfirmButton}" CommandParameter="Confirm" Command="{Binding CloseModalCommand}" />
+            <StackPanel Grid.Row="3" Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="40 30 40 40" Spacing="30">
+                <Button Classes="gray-button" MinWidth="180" IsVisible="{Binding ShowBackButton}" Content="{x:Static assets:Strings.ModalBackButton}" CommandParameter="Back" Command="{Binding CloseModalCommand}" />
+                <Button Classes="pink-button" MinWidth="180" IsVisible="{Binding ShowCancelButton}" Content="{x:Static assets:Strings.ModalCancelButton}" CommandParameter="Cancel" Command="{Binding CloseModalCommand}" />
+                <Button Classes="indigo-button" MinWidth="180" IsVisible="{Binding ShowOkButton}" Content="{x:Static assets:Strings.ModalOkButton}" CommandParameter="Ok" Command="{Binding CloseModalCommand}" />
+                <Button Classes="green-button" MinWidth="180" IsVisible="{Binding ShowConfirmButton}" Content="{x:Static assets:Strings.ModalConfirmButton}" CommandParameter="Confirm" Command="{Binding CloseModalCommand}" />
             </StackPanel>
         </Grid>
 

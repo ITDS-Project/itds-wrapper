@@ -188,9 +188,9 @@
                         <Setter Property="FontSize" Value="26" />
                         <Setter Property="FontWeight" Value="Bold" />
                         <Setter Property="Foreground" Value="White" />
-                        <Setter Property="Margin" Value="15,0,0,35" />
+                        <Setter Property="Padding" Value="50 25" />
+                        <Setter Property="Margin" Value="15 20" />
                         <Setter Property="ZIndex" Value="120" />
-                        <Setter Property="Padding" Value="50" />
                         <Setter Property="TextWrapping" Value="Wrap" />
                     </Style>
 
@@ -199,9 +199,9 @@
                         <Setter Property="FontSize" Value="32" />
                         <Setter Property="FontWeight" Value="Bold" />
                         <Setter Property="Foreground" Value="White" />
-                        <Setter Property="Margin" Value="15,0,0,35" />
+                        <Setter Property="Margin" Value="15 0" />
+                        <Setter Property="Padding" Value="50 50 50 10" />
                         <Setter Property="ZIndex" Value="120" />
-                        <Setter Property="Padding" Value="50" />
                         <Setter Property="TextWrapping" Value="Wrap" />
                     </Style>
 
@@ -460,8 +460,10 @@
 
                     <Style Selector="Button">
                         <Setter Property="Padding" Value="40 20" />
+                        <Setter Property="MinWidth" Value="150" />
                         <Setter Property="HorizontalAlignment" Value="Center" />
                         <Setter Property="Border.BorderThickness" Value="5" />
+                        <Setter Property="FocusAdorner" Value="{x:Null}" />
                     </Style>
 
                     <Style Selector="Button.indigo-button /template/ ContentPresenter,
@@ -474,7 +476,6 @@
                         <Setter Property="Foreground" Value="White" />
                         <Setter Property="HorizontalContentAlignment" Value="Center" />
                         <Setter Property="VerticalContentAlignment" Value="Center" />
-                        <Setter Property="FocusAdorner" Value="{x:Null}" />
                         <Setter Property="RenderTransform" Value="scale(1.0)" />
                     </Style>
 
@@ -488,13 +489,14 @@
                         </Setter>
                         <Setter Property="Border.BorderBrush">
                             <LinearGradientBrush StartPoint="0%,0%" EndPoint="0%,100%">
-                                <GradientStop Offset="0.0" Color="#B3373771" />
-                                <GradientStop Offset="1.0" Color="#B3282866" />
+                                <GradientStop Offset="0.0" Color="#373771" />
+                                <GradientStop Offset="1.0" Color="#282866" />
                             </LinearGradientBrush>
                         </Setter>
                     </Style>
 
-                    <Style Selector="Button.left-button, Button.right-button">
+                    <Style Selector="Button.setting-button">
+                        <Setter Property="MinWidth" Value="60" />
                         <Setter Property="Width" Value="60" />
                         <Setter Property="Height" Value="60" />
                         <Setter Property="Padding" Value="8" />
@@ -527,8 +529,8 @@
                         </Setter>
                         <Setter Property="Border.BorderBrush">
                             <LinearGradientBrush StartPoint="0%,0%" EndPoint="0%,100%">
-                                <GradientStop Offset="0.0" Color="#B3254a42" />
-                                <GradientStop Offset="1.0" Color="#B31d3b34" />
+                                <GradientStop Offset="0.0" Color="#254a42" />
+                                <GradientStop Offset="1.0" Color="#1d3b34" />
                             </LinearGradientBrush>
                         </Setter>
                     </Style>
@@ -542,8 +544,8 @@
                         </Setter>
                         <Setter Property="Border.BorderBrush">
                             <LinearGradientBrush StartPoint="0%,0%" EndPoint="0%,100%">
-                                <GradientStop Offset="0.0" Color="#B3232323" />
-                                <GradientStop Offset="1.0" Color="#B3141414" />
+                                <GradientStop Offset="0.0" Color="#232323" />
+                                <GradientStop Offset="1.0" Color="#141414" />
                             </LinearGradientBrush>
                         </Setter>
                     </Style>
@@ -557,8 +559,8 @@
                         </Setter>
                         <Setter Property="Border.BorderBrush">
                             <LinearGradientBrush StartPoint="0%,0%" EndPoint="0%,100%">
-                                <GradientStop Offset="0.0" Color="#B37f3d5a" />
-                                <GradientStop Offset="1.0" Color="#B3663148" />
+                                <GradientStop Offset="0.0" Color="#7f3d5a" />
+                                <GradientStop Offset="1.0" Color="#663148" />
                             </LinearGradientBrush>
                         </Setter>
                     </Style>
@@ -604,9 +606,97 @@
                         </Style.Animations>
                     </Style>
 
-                    <Style Selector="Button.setting-button">
-                        <Setter Property="Width" Value="60" />
-                        <Setter Property="Height" Value="60" />
+                    <Style Selector="Button.green-button:pointerover /template/ ContentPresenter, Button.green-button:focus /template/ ContentPresenter">
+                        <Style.Animations>
+                            <Animation Duration="0:0:1.5" IterationCount="Infinite">
+                                <KeyFrame KeyTime="0:0:0">
+                                    <Setter Property="Background">
+                                        <LinearGradientBrush StartPoint="0%,0%" EndPoint="0%,100%">
+                                            <GradientStop Offset="0.0" Color="#B34A9484" />
+                                            <GradientStop Offset="1.0" Color="#B33B7669" />
+                                        </LinearGradientBrush>
+                                    </Setter>
+                                </KeyFrame>
+                                <KeyFrame KeyTime="0:0:0.75">
+                                    <Setter Property="Background">
+                                        <LinearGradientBrush StartPoint="0%,0%" EndPoint="0%,100%">
+                                            <GradientStop Offset="0.0" Color="#B3BDD8D2" />
+                                            <GradientStop Offset="1.0" Color="#B39EBBB4" />
+                                        </LinearGradientBrush>
+                                    </Setter>
+                                </KeyFrame>
+                                <KeyFrame KeyTime="0:0:1.5">
+                                    <Setter Property="Background">
+                                        <LinearGradientBrush StartPoint="0%,0%" EndPoint="0%,100%">
+                                            <GradientStop Offset="0.0" Color="#B34A9484" />
+                                            <GradientStop Offset="1.0" Color="#B33B7669" />
+                                        </LinearGradientBrush>
+                                    </Setter>
+                                </KeyFrame>
+                            </Animation>
+                        </Style.Animations>
+                    </Style>
+
+                    <Style Selector="Button.gray-button:pointerover /template/ ContentPresenter, Button.gray-button:focus /template/ ContentPresenter">
+                        <Style.Animations>
+                            <Animation Duration="0:0:1.5" IterationCount="Infinite">
+                                <KeyFrame KeyTime="0:0:0">
+                                    <Setter Property="Background">
+                                        <LinearGradientBrush StartPoint="0%,0%" EndPoint="0%,100%">
+                                            <GradientStop Offset="0.0" Color="#B3454545" />
+                                            <GradientStop Offset="1.0" Color="#B3303030" />
+                                        </LinearGradientBrush>
+                                    </Setter>
+                                </KeyFrame>
+                                <KeyFrame KeyTime="0:0:0.75">
+                                    <Setter Property="Background">
+                                        <LinearGradientBrush StartPoint="0%,0%" EndPoint="0%,100%">
+                                            <GradientStop Offset="0.0" Color="#B3BBBBBB" />
+                                            <GradientStop Offset="1.0" Color="#B3989898" />
+                                        </LinearGradientBrush>
+                                    </Setter>
+                                </KeyFrame>
+                                <KeyFrame KeyTime="0:0:1.5">
+                                    <Setter Property="Background">
+                                        <LinearGradientBrush StartPoint="0%,0%" EndPoint="0%,100%">
+                                            <GradientStop Offset="0.0" Color="#B3454545" />
+                                            <GradientStop Offset="1.0" Color="#B3303030" />
+                                        </LinearGradientBrush>
+                                    </Setter>
+                                </KeyFrame>
+                            </Animation>
+                        </Style.Animations>
+                    </Style>
+
+                    <Style Selector="Button.pink-button:pointerover /template/ ContentPresenter, Button.pink-button:focus /template/ ContentPresenter">
+                        <Style.Animations>
+                            <Animation Duration="0:0:1.5" IterationCount="Infinite">
+                                <KeyFrame KeyTime="0:0:0">
+                                    <Setter Property="Background">
+                                        <LinearGradientBrush StartPoint="0%,0%" EndPoint="0%,100%">
+                                            <GradientStop Offset="0.0" Color="#B3FF7BB5" />
+                                            <GradientStop Offset="1.0" Color="#B3CC6290" />
+                                        </LinearGradientBrush>
+                                    </Setter>
+                                </KeyFrame>
+                                <KeyFrame KeyTime="0:0:0.75">
+                                    <Setter Property="Background">
+                                        <LinearGradientBrush StartPoint="0%,0%" EndPoint="0%,100%">
+                                            <GradientStop Offset="0.0" Color="#B3FFCFE4" />
+                                            <GradientStop Offset="1.0" Color="#B3E6B1C8" />
+                                        </LinearGradientBrush>
+                                    </Setter>
+                                </KeyFrame>
+                                <KeyFrame KeyTime="0:0:1.5">
+                                    <Setter Property="Background">
+                                        <LinearGradientBrush StartPoint="0%,0%" EndPoint="0%,100%">
+                                            <GradientStop Offset="0.0" Color="#B3FF7BB5" />
+                                            <GradientStop Offset="1.0" Color="#B3CC6290" />
+                                        </LinearGradientBrush>
+                                    </Setter>
+                                </KeyFrame>
+                            </Animation>
+                        </Style.Animations>
                     </Style>
 
                     <Style Selector="Button.feedback">
