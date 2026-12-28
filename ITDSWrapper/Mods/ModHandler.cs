@@ -70,7 +70,6 @@ public static class ModHandler
 
         List<(ITDSModManifest, ZipArchive)> mods = [];
         List<string> modLoadingErrors = [];
-        // We store these to close later
         foreach (string modName in modNames)
         {
             try
@@ -195,7 +194,11 @@ public static class ModHandler
 
                     for (int i = 0; i < data.Count; i++)
                     {
-                        rom.Arm9Binary[patch.Address - rom.Header.Arm9RamAddress + i] = data[i];
+                        uint writeOffset = (uint)(patch.Address - rom.Header.Arm9RamAddress + i);
+                        if (writeOffset >= rom.Arm9Binary.Length)
+                            rom.Arm9Binary = [.. rom.Arm9Binary, .. data[i..]];
+                        else
+                            rom.Arm9Binary[writeOffset] = data[i];
                     }
                 }
 
@@ -208,9 +211,14 @@ public static class ModHandler
                     byte[] data = new byte[entry!.Length];
                     entryStream.ReadExactly(data);
 
+
                     for (int i = 0; i < data.Length; i++)
                     {
-                        rom.Arm9Binary[patch.Address - rom.Header.Arm9RamAddress + i] = data[i];
+                        uint writeOffset = (uint)(patch.Address - rom.Header.Arm9RamAddress + i);
+                        if (writeOffset >= rom.Arm9Binary.Length)
+                            rom.Arm9Binary = [.. rom.Arm9Binary, .. data[i..]];
+                        else
+                            rom.Arm9Binary[writeOffset] = data[i];
                     }
                 }
             }
