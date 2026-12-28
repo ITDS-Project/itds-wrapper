@@ -6,7 +6,6 @@ using System.IO.Compression;
 using System.Linq;
 using System.Text.Json;
 using HaroohieClub.NitroPacker.Nitro.Card;
-using HaroohieClub.NitroPacker.Nitro.Fs;
 
 namespace ITDSWrapper.Mods;
 
