@@ -275,10 +275,10 @@
                                         <Grid.ColumnDefinitions>
                                             <ColumnDefinition Width="25*" />
                                             <ColumnDefinition Width="12.5*" />
-                                            <ColumnDefinition Width="15*" />
+                                            <ColumnDefinition Width="20*" />
                                             <ColumnDefinition Width="20*" />
                                             <ColumnDefinition Width="17.5*" />
-                                            <ColumnDefinition Width="10*" />
+                                            <ColumnDefinition Width="5*" />
                                         </Grid.ColumnDefinitions>
                                         
                                         <Label Grid.Column="0" Grid.ColumnSpan="2" Classes="modlist-header"
@@ -299,10 +299,10 @@
                                             <Grid.ColumnDefinitions>
                                                 <ColumnDefinition Width="25*" />
                                                 <ColumnDefinition Width="12.5*" />
-                                                <ColumnDefinition Width="15*" />
+                                                <ColumnDefinition Width="20*" />
                                                 <ColumnDefinition Width="20*" />
                                                 <ColumnDefinition Width="17.5*" />
-                                                <ColumnDefinition Width="10*" />
+                                                <ColumnDefinition Width="5*" />
                                             </Grid.ColumnDefinitions>
 
                                             <StackPanel Grid.Column="0" Classes="modlist-col" Orientation="Horizontal" Spacing="10">
@@ -416,5 +416,27 @@
             </Grid>
             <StackPanel Grid.Row="2" Grid.Column="0" Grid.ColumnSpan="2" MinHeight="{Binding BottomPadding}"/>
         </Grid>
+        
+        <Border Grid.Row="0" Grid.Column="0" Grid.RowSpan="4" Classes="modaldimming" 
+                IsVisible="{Binding DisplayModal}" />
+        
+        <Grid Grid.Row="0" Grid.Column="0" Grid.RowSpan="4" VerticalAlignment="Center" HorizontalAlignment="Center"
+              IsVisible="{Binding DisplayModal}" Classes="modal"
+              RowDefinitions="Auto,Auto,Auto,Auto" ColumnDefinitions="*" XYFocus.NavigationModes="Enabled"
+              XYFocus.UpNavigationStrategy="Projection"
+              XYFocus.DownNavigationStrategy="Projection"
+              XYFocus.LeftNavigationStrategy="Projection"
+              XYFocus.RightNavigationStrategy="Projection">
+            <TextBlock Grid.Row="0" Classes="modal-header" Text="{Binding ModalHeader}"></TextBlock>
+            <TextBlock Grid.Row="1" Classes="modal" Text="{Binding ModalBody}"></TextBlock>
+            <Rectangle Grid.Row="2" Classes="divider" Margin="40 10" />
+            <StackPanel Grid.Row="3" Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="40 30" Spacing="25">
+                <Button Classes="primary-button" IsVisible="{Binding ShowBackButton}" Content="{x:Static assets:Strings.ModalBackButton}" CommandParameter="Back" Command="{Binding CloseModalCommand}" /> 
+                <Button Classes="primary-button" IsVisible="{Binding ShowCancelButton}" Content="{x:Static assets:Strings.ModalCancelButton}" CommandParameter="Cancel" Command="{Binding CloseModalCommand}" /> 
+                <Button Classes="primary-button" IsVisible="{Binding ShowOkButton}" Content="{x:Static assets:Strings.ModalOkButton}" CommandParameter="Ok" Command="{Binding CloseModalCommand}" /> 
+                <Button Classes="primary-button" IsVisible="{Binding ShowConfirmButton}" Content="{x:Static assets:Strings.ModalConfirmButton}" CommandParameter="Confirm" Command="{Binding CloseModalCommand}" /> 
+            </StackPanel>
+        </Grid>
+            
     </Grid>
 </UserControl>

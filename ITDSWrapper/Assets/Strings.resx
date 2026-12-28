@@ -354,4 +354,25 @@
     <data name="ModListUnknownAuthor" xml:space="preserve">
         <value>Unknown Author</value>
     </data>
+    <data name="ConfirmReloadMods" xml:space="preserve">
+        <value>Reload the game and update the list of enabled mods? Any unsaved progress will be lost and the game will return to the title screen.</value>
+    </data>
+    <data name="ModalBackButton" xml:space="preserve">
+        <value>Back</value>
+    </data>
+    <data name="ModalCancelButton" xml:space="preserve">
+        <value>Cancel</value>
+    </data>
+    <data name="ModalOkButton" xml:space="preserve">
+        <value>OK</value>
+    </data>
+    <data name="ModalConfirmButton" xml:space="preserve">
+        <value>Confirm</value>
+    </data>
+    <data name="ConfirmQuitToDesktop" xml:space="preserve">
+        <value>Are you sure you want to quit? Unsaved progress will be lost.</value>
+    </data>
+    <data name="ImportSaveReloadGameConfirm" xml:space="preserve">
+        <value>Reload the game with your imported save file? This action will overwrite all current save data. Creating a backup of your current save data first using the Export Save option is recommended. Choosing 'confirm' will reload the game and return you to the title screen.</value>
+    </data>
 </root>

@@ -193,6 +193,24 @@ namespace ITDSWrapper.Assets {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Are you sure you want to quit? Unsaved progress will be lost..
+        /// </summary>
+        public static string ConfirmQuitToDesktop {
+            get {
+                return ResourceManager.GetString("ConfirmQuitToDesktop", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Reload the game and update the list of enabled mods? Any unsaved progress will be lost and the game will return to the title screen..
+        /// </summary>
+        public static string ConfirmReloadMods {
+            get {
+                return ResourceManager.GetString("ConfirmReloadMods", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to (Default).
         /// </summary>
         public static string DefaultAudioDevice {
@@ -225,6 +243,15 @@ namespace ITDSWrapper.Assets {
         public static string GameTitle {
             get {
                 return ResourceManager.GetString("GameTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Reload the game with your imported save file? This action will overwrite all current save data. Creating a backup of your current save data first using the Export Save option is recommended. Choosing &apos;confirm&apos; will reload the game and return you to the title screen..
+        /// </summary>
+        public static string ImportSaveReloadGameConfirm {
+            get {
+                return ResourceManager.GetString("ImportSaveReloadGameConfirm", resourceCulture);
             }
         }
         
@@ -342,6 +369,42 @@ namespace ITDSWrapper.Assets {
         public static string Menu {
             get {
                 return ResourceManager.GetString("Menu", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Back.
+        /// </summary>
+        public static string ModalBackButton {
+            get {
+                return ResourceManager.GetString("ModalBackButton", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Cancel.
+        /// </summary>
+        public static string ModalCancelButton {
+            get {
+                return ResourceManager.GetString("ModalCancelButton", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Confirm.
+        /// </summary>
+        public static string ModalConfirmButton {
+            get {
+                return ResourceManager.GetString("ModalConfirmButton", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to OK.
+        /// </summary>
+        public static string ModalOkButton {
+            get {
+                return ResourceManager.GetString("ModalOkButton", resourceCulture);
             }
         }
         

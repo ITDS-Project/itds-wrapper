@@ -55,6 +55,29 @@ public partial class MainViewModel : ViewModelBase
     [Reactive] public partial bool ExtendClientArea { get; set; }
     [Reactive] public partial string WindowingModeDesc { get; set; } = Strings.WindowStateFullScreen;
 
+    [Reactive] public partial bool DisplayModal { get; set; }
+    [Reactive] public partial string ModalHeader { get; set; }
+    [Reactive] public partial string ModalBody { get; set; }
+    [Reactive] public partial Action<ModalButton> ModalOnClick { get; set; }
+    [Reactive] public partial int ModalPageIndex { get; set; }
+
+    public AvaloniaList<ModalButton> ModalButtons
+    {
+        get;
+        set
+        {
+            field = value;
+            this.RaisePropertyChanged(nameof(ShowBackButton));
+            this.RaisePropertyChanged(nameof(ShowCancelButton));
+            this.RaisePropertyChanged(nameof(ShowOkButton));
+            this.RaisePropertyChanged(nameof(ShowConfirmButton));
+        }
+    } = [];
+    public bool ShowBackButton => ModalButtons.Contains(ModalButton.Back);
+    public bool ShowCancelButton => ModalButtons.Contains(ModalButton.Cancel);
+    public bool ShowOkButton => ModalButtons.Contains(ModalButton.Ok);
+    public bool ShowConfirmButton => ModalButtons.Contains(ModalButton.Confirm);
+        
     private bool _ignoreFullScreenReposition;
 
     public int WindowingModeIdx
@@ -392,6 +415,8 @@ public partial class MainViewModel : ViewModelBase
     public ICommand OpenDiscordUrlCommand { get; }
     public ICommand QuitToDesktopCommand { get; }
 
+    public ICommand CloseModalCommand { get; }
+    
     public ICommand ChangeWindowingSettingsCommand { get; }
     public ICommand ChangeCurrentMonitorCommand { get; }
     public ICommand ChangeScreenLayoutCommand { get; }
@@ -587,6 +612,8 @@ public partial class MainViewModel : ViewModelBase
         OpenDiscordUrlCommand = ReactiveCommand.Create(() => OpenUrl("https://discord.com"));
         QuitToDesktopCommand = ReactiveCommand.Create(CloseApplication);
 
+        CloseModalCommand = ReactiveCommand.Create<string>(CloseModal);
+
         ChangeWindowingSettingsCommand = ReactiveCommand.Create<bool>(ChangeWindowingSettings);
         ChangeCurrentMonitorCommand = ReactiveCommand.Create<bool>(ChangeCurrentMonitor);
         ChangeScreenLayoutCommand = ReactiveCommand.Create<bool>(ChangeScreenLayout);
@@ -647,12 +674,18 @@ public partial class MainViewModel : ViewModelBase
 
     private void CloseApplication()
     {
-        // todo a modal warning?
-        _updater?.Die();
-        if (Application.Current?.ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktopApp)
-        {
-            desktopApp.Shutdown();
-        }
+        ShowModal(Strings.SettingsQuitToDesktop, Strings.ConfirmQuitToDesktop, [ModalButton.Cancel, ModalButton.Confirm],
+            (btn) =>
+            {
+                if (btn != ModalButton.Confirm)
+                    return;
+                
+                _updater?.Die();
+                if (Application.Current?.ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktopApp)
+                {
+                    desktopApp.Shutdown();
+                }
+            });
     }
 
     private void OpenSystemSettings()
@@ -770,16 +803,23 @@ public partial class MainViewModel : ViewModelBase
 
         if (file is not null)
         {
-            await using Stream stream = await file.OpenReadAsync();
-            byte[] saveFile = new byte[stream.Length];
-            await stream.ReadExactlyAsync(saveFile);
-            Wrapper.Unload();
-            await SaveFileManager.SetSaveFile(saveFile);
-            Wrapper.LoadCore();
-            await using Stream ndsStream = Assembly.GetExecutingAssembly().GetManifestResourceStream("ITDSWrapper.itds.nds")!;
-            byte[] data = new byte[ndsStream.Length];
-            ndsStream.ReadExactly(data);
-            Wrapper.LoadGame(data);
+            ShowModal(Strings.SettingsImportSave, Strings.ImportSaveReloadGameConfirm, [ModalButton.Cancel, ModalButton.Confirm],
+                async void (btn) =>
+                {
+                    if (btn != ModalButton.Confirm) return;
+                    
+                    await using Stream stream = await file.OpenReadAsync();
+                    byte[] saveFile = new byte[stream.Length];
+                    await stream.ReadExactlyAsync(saveFile);
+                    Wrapper.Unload();
+                    await SaveFileManager.SetSaveFile(saveFile);
+                    Wrapper.LoadCore();
+                    await using Stream ndsStream = Assembly.GetExecutingAssembly().GetManifestResourceStream("ITDSWrapper.itds.nds")!;
+                    byte[] data = new byte[ndsStream.Length];
+                    ndsStream.ReadExactly(data);
+                    Wrapper.LoadGame(data);
+                    
+                });
         }
     }
 
@@ -799,49 +839,76 @@ public partial class MainViewModel : ViewModelBase
 
     private void ApplyModChanges()
     {
-        List<string> modsToApply = new();
-        foreach (ModListEntry mod in ModList)
-        {
-            if (mod.Enabled)
+        ShowModal(Strings.ApplyChanges, Strings.ConfirmReloadMods, [ModalButton.Cancel, ModalButton.Confirm],
+            (button) =>
             {
-                modsToApply.Add(mod.ModFile);
-            }
-        }
-        //todo write ModsToApply to disk so we can auto load enabled mods on startup
-        // todo make this work lol? >:)
-        // using Stream ndsStream = Assembly.GetExecutingAssembly().GetManifestResourceStream("ITDSWrapper.itds.nds")!;
-        // (bool modded, byte[] data) = ModHandler.ApplyMods(ndsStream, modsToApply);
-        // Wrapper.LoadGame(data);
+                if (button != ModalButton.Confirm) return;
+                
+                List<string> modsToApply = new();
+                foreach (ModListEntry mod in ModList)
+                {
+                    if (mod.Enabled)
+                    {
+                        modsToApply.Add(mod.ModFile);
+                    }
+                }
+                //todo write ModsToApply to disk so we can auto load enabled mods on startup
+                // todo make this work lol? >:)
+                // using Stream ndsStream = Assembly.GetExecutingAssembly().GetManifestResourceStream("ITDSWrapper.itds.nds")!;
+                // (bool modded, byte[] data) = ModHandler.ApplyMods(ndsStream, modsToApply);
+                // Wrapper.LoadGame(data); 
+            });
+        return;
+    }
+
+    public enum ModalButton
+    {
+        Back,
+        Cancel,
+        Ok,
+        Confirm,
+    }
+
+    public void ShowModal(string header, string body, AvaloniaList<ModalButton> buttons, Action<ModalButton> onClick)
+    {
+        DisplayModal = true;
+        ModalHeader = header;
+        ModalBody = body;
+        ModalButtons = buttons;
+        ModalOnClick = onClick;
+        ModalPageIndex = 0;
+        
+        _pauseDriver.PushPauseState(DisplayMenuOverlay || DisplayModal);
+        ToggleBlurEffect(DisplayMenuOverlay || DisplayModal);
+    }
+
+    private void CloseModal(string button)
+    {
+        ModalOnClick.Invoke(Enum.Parse<ModalButton>(button));
+        
+        DisplayModal = false;
+        ModalHeader = string.Empty;
+        ModalBody = string.Empty;
+        ModalButtons = [];
+        
+        _pauseDriver.PushPauseState(DisplayMenuOverlay || DisplayModal);
+        ToggleBlurEffect(DisplayMenuOverlay || DisplayModal);
     }
 
     private void ToggleMenuOverlay()
     {
+        if (DisplayModal)
+        {
+            return;
+        }
+        
         DisplayMenuOverlay = !DisplayMenuOverlay;
-        _pauseDriver.PushPauseState(DisplayMenuOverlay);
+        _pauseDriver.PushPauseState(DisplayMenuOverlay || DisplayModal);
         SystemSettingsMenuOpen = ControllerSettingsMenuOpen = KeyBindingsSettingsMenuOpen = ModsMenuOpen =
             LegalMenuOpen = FeedbackModalOpen = false;
         ShowSidebar = true;
 
-        // Update blur effect (fade in/out)
-        ScreenEffect ??= new BlurEffect { Radius = DisplayMenuOverlay ? 0 : 50 };
-        var timer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(240.0 / 60) };
-        timer.Tick += (s, e) =>
-        {
-            if (ScreenEffect is not BlurEffect blur || (DisplayMenuOverlay && blur.Radius >= 50) ||
-                (!DisplayMenuOverlay && blur.Radius <= 0))
-            {
-                timer.Stop();
-                if (!DisplayMenuOverlay)
-                {
-                    ScreenEffect = null;
-                }
-
-                return;
-            }
-
-            blur.Radius += DisplayMenuOverlay ? 2 : -2;
-        };
-        timer.Start();
+        ToggleBlurEffect(DisplayMenuOverlay || DisplayModal);
 
         if (!DisplayMenuOverlay)
         {
@@ -853,6 +920,30 @@ public partial class MainViewModel : ViewModelBase
             _settingsChangesBuffer.Clear();
             WrapperSettings.Save(RetroWrapper.GetDirectoryForPlatform("settings"));
         }
+    }
+
+    private void ToggleBlurEffect(bool enabled)
+    {
+        // Update blur effect (fade in/out)
+        ScreenEffect ??= new BlurEffect { Radius = enabled ? 0 : 50 };
+        var timer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(240.0 / 60) };
+        timer.Tick += (s, e) =>
+        {
+            if (ScreenEffect is not BlurEffect blur || (enabled && blur.Radius >= 50) ||
+                (!enabled && blur.Radius <= 0))
+            {
+                timer.Stop();
+                if (!enabled)
+                {
+                    ScreenEffect = null;
+                }
+
+                return;
+            }
+
+            blur.Radius += enabled ? 2 : -2;
+        };
+        timer.Start();
     }
 
     private void OpenUrl(string url)
@@ -1411,7 +1502,7 @@ public partial class MainViewModel : ViewModelBase
                             {
                                 CloseSubMenu();
                             }
-                            else if (DisplayMenuOverlay)
+                            else if (DisplayMenuOverlay && !DisplayModal)
                             {
                                 ToggleMenuOverlay();
                             }
