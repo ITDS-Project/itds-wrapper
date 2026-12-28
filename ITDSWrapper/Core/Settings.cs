@@ -18,7 +18,7 @@ public class Settings
 
     private static string[] _langCodeArray = ["en", "ja"];
     public byte LanguageIndex => (byte)_langCodeArray.IndexOf(LanguageCode);
-    
+
     public WindowingMode WindowingMode { get; set; } = WindowingMode.FULL_SCREEN;
     public int WindowLocationX { get; set; }
     public int WindowLocationY { get; set; }
@@ -30,6 +30,8 @@ public class Settings
 
     public Dictionary<uint, PhysicalKey?> KeyBindings { get; set; } = [];
     public Dictionary<uint, ControllerButton?> ControllerBindings { get; set; } = [];
+
+    public List<string> AppliedMods { get; set; } = [];
 
     public void Save(string path)
     {

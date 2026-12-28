@@ -77,7 +77,7 @@ public partial class MainViewModel : ViewModelBase
     public bool ShowCancelButton => ModalButtons.Contains(ModalButton.Cancel);
     public bool ShowOkButton => ModalButtons.Contains(ModalButton.Ok);
     public bool ShowConfirmButton => ModalButtons.Contains(ModalButton.Confirm);
-        
+
     private bool _ignoreFullScreenReposition;
 
     public int WindowingModeIdx
@@ -183,7 +183,7 @@ public partial class MainViewModel : ViewModelBase
             }[value];
         }
     }
-    
+
     public int TargetScreenLayoutIdx
     {
         get;
@@ -416,7 +416,7 @@ public partial class MainViewModel : ViewModelBase
     public ICommand QuitToDesktopCommand { get; }
 
     public ICommand CloseModalCommand { get; }
-    
+
     public ICommand ChangeWindowingSettingsCommand { get; }
     public ICommand ChangeCurrentMonitorCommand { get; }
     public ICommand ChangeScreenLayoutCommand { get; }
@@ -494,10 +494,7 @@ public partial class MainViewModel : ViewModelBase
             : (ScreenLayout)(WrapperSettings.CurrentScreenLayout - 1);
 
         Wrapper.OnReceiveLog = HandleLog;
-        Wrapper.LoadCore();
-        using Stream ndsStream = Assembly.GetExecutingAssembly().GetManifestResourceStream("ITDSWrapper.itds.nds")!;
-        (bool modded, byte[] data) = ModHandler.ApplyMods(ndsStream, ["Test"]);
-        Wrapper.LoadGame(data);
+        LoadGame();
 
         if (WrapperSettings.BordersEnabled)
         {
@@ -644,6 +641,14 @@ public partial class MainViewModel : ViewModelBase
         ThreadPool.QueueUserWorkItem(_ => Run());
     }
 
+    private void LoadGame()
+    {
+        Wrapper.LoadCore();
+        using Stream ndsStream = Assembly.GetExecutingAssembly().GetManifestResourceStream("ITDSWrapper.itds.nds")!;
+        byte[] data = ModHandler.ApplyMods(ndsStream, WrapperSettings.AppliedMods);
+        Wrapper.LoadGame(data);
+    }
+
     public void SetupWindowing()
     {
         WindowPosition = new(WrapperSettings.WindowLocationX, WrapperSettings.WindowLocationY);
@@ -679,7 +684,7 @@ public partial class MainViewModel : ViewModelBase
             {
                 if (btn != ModalButton.Confirm)
                     return;
-                
+
                 _updater?.Die();
                 if (Application.Current?.ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktopApp)
                 {
@@ -702,17 +707,17 @@ public partial class MainViewModel : ViewModelBase
         LegalMenuOpen = ControllerSettingsMenuOpen = KeyBindingsSettingsMenuOpen = SystemSettingsMenuOpen = false;
         ShowSidebar = !IsMobile;
 
-        List<ModListEntry> entries = [];
-        foreach (var manifest in ModHandler.GetAvailableMods())
-        {
-            entries.Add(new()
-            {
-                ModManifest = manifest.Value,
-                Enabled = false, // todo - read the initial state from file instead
-                ModFile = manifest.Key
-            });
-        }
-        entries = entries.OrderByDescending(e => e.IsCompatible).ThenBy(e => e.NameString, StringComparer.Ordinal).ToList();
+        List<ModListEntry> entries =
+        [
+            .. ModHandler.GetAvailableMods()
+                .Select(manifest => new ModListEntry
+                {
+                    ModManifest = manifest.Value,
+                    Enabled = WrapperSettings.AppliedMods.Contains(manifest.Key),
+                    ModFile = manifest.Key,
+                })
+        ];
+        entries = [.. entries.OrderByDescending(e => e.IsCompatible).ThenBy(e => e.NameString, StringComparer.Ordinal)];
         ModList.AddRange(entries);
     }
 
@@ -807,18 +812,13 @@ public partial class MainViewModel : ViewModelBase
                 async void (btn) =>
                 {
                     if (btn != ModalButton.Confirm) return;
-                    
+
                     await using Stream stream = await file.OpenReadAsync();
                     byte[] saveFile = new byte[stream.Length];
                     await stream.ReadExactlyAsync(saveFile);
                     Wrapper.Unload();
                     await SaveFileManager.SetSaveFile(saveFile);
-                    Wrapper.LoadCore();
-                    await using Stream ndsStream = Assembly.GetExecutingAssembly().GetManifestResourceStream("ITDSWrapper.itds.nds")!;
-                    byte[] data = new byte[ndsStream.Length];
-                    ndsStream.ReadExactly(data);
-                    Wrapper.LoadGame(data);
-                    
+                    LoadGame();
                 });
         }
     }
@@ -842,23 +842,14 @@ public partial class MainViewModel : ViewModelBase
         ShowModal(Strings.ApplyChanges, Strings.ConfirmReloadMods, [ModalButton.Cancel, ModalButton.Confirm],
             (button) =>
             {
-                if (button != ModalButton.Confirm) return;
-                
-                List<string> modsToApply = new();
-                foreach (ModListEntry mod in ModList)
-                {
-                    if (mod.Enabled)
-                    {
-                        modsToApply.Add(mod.ModFile);
-                    }
-                }
-                //todo write ModsToApply to disk so we can auto load enabled mods on startup
-                // todo make this work lol? >:)
-                // using Stream ndsStream = Assembly.GetExecutingAssembly().GetManifestResourceStream("ITDSWrapper.itds.nds")!;
-                // (bool modded, byte[] data) = ModHandler.ApplyMods(ndsStream, modsToApply);
-                // Wrapper.LoadGame(data); 
+                if (button != ModalButton.Confirm)
+                    return;
+
+                WrapperSettings.AppliedMods = [.. ModList.Where(m => m.Enabled).Select(m => m.ModFile)];
+                WrapperSettings.Save(RetroWrapper.GetDirectoryForPlatform("settings"));
+                Wrapper.Unload();
+                LoadGame();
             });
-        return;
     }
 
     public enum ModalButton
@@ -877,22 +868,16 @@ public partial class MainViewModel : ViewModelBase
         ModalButtons = buttons;
         ModalOnClick = onClick;
         ModalPageIndex = 0;
-        
-        _pauseDriver.PushPauseState(DisplayMenuOverlay || DisplayModal);
-        ToggleBlurEffect(DisplayMenuOverlay || DisplayModal);
     }
 
     private void CloseModal(string button)
     {
         ModalOnClick.Invoke(Enum.Parse<ModalButton>(button));
-        
+
         DisplayModal = false;
         ModalHeader = string.Empty;
         ModalBody = string.Empty;
         ModalButtons = [];
-        
-        _pauseDriver.PushPauseState(DisplayMenuOverlay || DisplayModal);
-        ToggleBlurEffect(DisplayMenuOverlay || DisplayModal);
     }
 
     private void ToggleMenuOverlay()
@@ -901,14 +886,14 @@ public partial class MainViewModel : ViewModelBase
         {
             return;
         }
-        
+
         DisplayMenuOverlay = !DisplayMenuOverlay;
-        _pauseDriver.PushPauseState(DisplayMenuOverlay || DisplayModal);
+        _pauseDriver.PushPauseState(DisplayMenuOverlay);
         SystemSettingsMenuOpen = ControllerSettingsMenuOpen = KeyBindingsSettingsMenuOpen = ModsMenuOpen =
             LegalMenuOpen = FeedbackModalOpen = false;
         ShowSidebar = true;
 
-        ToggleBlurEffect(DisplayMenuOverlay || DisplayModal);
+        ToggleBlurEffect(DisplayMenuOverlay);
 
         if (!DisplayMenuOverlay)
         {
