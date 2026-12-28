@@ -76,6 +76,9 @@ public class PlaytestApiClient
 
     private async Task<bool> TrySendAsync(PlaytestApiRequest request)
     {
+        if (string.IsNullOrEmpty(_playtestApiToken))
+            return false;
+
         for (int attempt = 0; attempt < 5; attempt++)
         {
             HttpResponseMessage response;
@@ -141,13 +144,13 @@ public class PlaytestApiClient
         return false;
     }
 
-    
+
     public async Task<bool> TrySendSavefileAsync(string feedbackId)
     {
         byte[]? savFile = SaveFileManager.GetSaveFile();
         if (savFile is null)
             return false;
-        
+
         for (int attempt = 0; attempt < 5; attempt++)
         {
             HttpResponseMessage response;

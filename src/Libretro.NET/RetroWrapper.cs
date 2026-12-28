@@ -12,6 +12,8 @@ namespace Libretro.NET
     /// </summary>
     public unsafe class RetroWrapper : IDisposable
     {
+        public static string BaseDirectory = string.Empty;
+
         private RetroInterop _interop;
 
         private static retro_log_printf_t _log;
@@ -66,7 +68,7 @@ namespace Libretro.NET
         public OnCameraStopDelegate OnCameraStop { get; set; }
 
         public delegate uint[] SendCameraFrameDelegate(out uint width, out uint height);
-        
+
         public SendCameraFrameDelegate SendCameraFrame { get; set; }
 
         public void LoadCore()
@@ -433,7 +435,7 @@ namespace Libretro.NET
         {
             if (!_cameraRunning || _cameraFrameBuffer is null || SendCameraFrame is null)
                 return;
-            
+
             uint[] frame = SendCameraFrame(out uint width, out uint height);
             if (frame is null || width == 0 || height == 0 || (ulong)frame.Length < (ulong)width * height)
                 return;
@@ -451,6 +453,9 @@ namespace Libretro.NET
 
         public static string GetDirectoryForPlatform(string dirName)
         {
+            if (!string.IsNullOrEmpty(BaseDirectory))
+                return Path.Combine(BaseDirectory, dirName);
+
             return OperatingSystem.IsAndroid() || OperatingSystem.IsIOS()
                 ? Path.Combine(System.Environment.GetFolderPath(System.Environment.SpecialFolder.Personal), "itds",
                     dirName)

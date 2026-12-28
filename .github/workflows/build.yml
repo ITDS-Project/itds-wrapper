@@ -130,11 +130,9 @@ jobs:
       with:
         xcode-version: 'latest'
 
-    - name: Restore & Publish Wrapper (Non-Release)
+    - name: Restore & Build Wrapper (Non-Release)
       if: ${{ !inputs.release }}
-      run: |
-        dotnet build src/ITDSWrapper.iOS -f net10.0-ios -c Release -p:RuntimeIdentifier=ios-arm64
-        dotnet publish src/ITDSWrapper.iOS -f net10.0-ios -c Release -p:ArchiveOnBuild=true -p:RuntimeIdentifier=ios-arm64
+      run: dotnet build src/ITDSWrapper.iOS -f net10.0-ios -c Release -p:RuntimeIdentifier=ios-arm64 -p:EnableCodeSigning=false
       shell: pwsh
       env:
         PLAYTEST_API_TOKEN: ${{ secrets.PLAYTEST_API_TOKEN }}
