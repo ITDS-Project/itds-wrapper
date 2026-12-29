@@ -29,7 +29,7 @@ public abstract class AndroidTestBase
 
     protected static void LaunchActivity()
     {
-        Helpers.Shell($"am start -a android.intent.action.MAIN -c android.intent.category.LAUNCHER -p {Package}");
+        Helpers.Shell($"monkey -p {Package} -c android.intent.category.LAUNCHER 1");
     }
 
     protected static void OpenApp()
@@ -107,29 +107,36 @@ public abstract class AndroidTestBase
         return file;
     }
 
-    private static SKColor[] GetGamePixels()
+    private static SKColor[] GetGamePixels(bool middleOnly = false)
     {
         XElement? screen = GetView().Descendants().FirstOrDefault(e => e.GetAttribute("resource-id") == "DsScreen");
         if (screen is null)
             return [];
 
+        SKRectI bounds = screen.GetBounds();
+        if (middleOnly)
+        {
+            bounds.Inflate(-bounds.Width / 4, -bounds.Height / 4);
+        }
+
         string file = TakeScreenshot();
         using SKBitmap screenshot = SKBitmap.Decode(file);
         using SKBitmap game = new();
-        screenshot.ExtractSubset(game, screen.GetBounds());
+        screenshot.ExtractSubset(game, bounds);
         File.Delete(file);
         return game.Pixels;
     }
 
     protected static bool IsShowingLogo()
     {
-        return GetGamePixels().Count(p => p is { Red: > 200, Green: > 200, Blue: > 200 }) > 20000;
+        SKColor[] pixels = GetGamePixels();
+        return pixels.Count(p => p is { Red: > 200, Green: > 200, Blue: > 200 }) > pixels.Length / 50;
     }
 
     protected static bool IsGameRunning()
     {
         // Basically -- two successive screenshots not being equal to each other means the game is running
-        return !GetGamePixels().SequenceEqual(GetGamePixels());
+        return !GetGamePixels(middleOnly: true).SequenceEqual(GetGamePixels(middleOnly: true));
     }
 
     protected void CaptureFrame()

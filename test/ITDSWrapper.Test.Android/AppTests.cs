@@ -16,12 +16,12 @@ public class AppTests : AndroidTestBase
 
     private static XElement[] GetSettingRow(string setting)
     {
-        return [.. FindText(setting)!.ElementsAfterSelf().Take(3)];
+        return [.. FindText(setting)?.ElementsAfterSelf().Take(3) ?? []];
     }
 
     private static string? GetSettingValue(string setting)
     {
-        return GetSettingRow(setting)[1].GetAttribute("text");
+        return GetSettingRow(setting).ElementAtOrDefault(1)?.GetAttribute("text");
     }
 
     [Test]
@@ -35,6 +35,7 @@ public class AppTests : AndroidTestBase
     {
         TapText("MENU");
         Assert.That(Helpers.WaitFor(() => FindText(Strings.SettingsBackToGame) is not null), Is.True);
+        Assert.That(IsGameRunning(), Is.False);
         CaptureFrame();
 
         TapText(Strings.SettingsBackToGame);

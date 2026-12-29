@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using ITDSWrapper.AudioVideo;
 
 namespace ITDSWrapper.Test.Headless;
@@ -12,7 +13,7 @@ public class HeadlessAudioBackend : IAudioBackend
 
     public void Initialize(double sampleRate)
     {
-        CurrentDevice = GetDeviceNames()[0];
+        CurrentDevice = GetDeviceNames().FirstOrDefault();
     }
 
     public void TogglePause()
