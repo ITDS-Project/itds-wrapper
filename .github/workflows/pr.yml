@@ -25,7 +25,7 @@ jobs:
       R2_SECRET_KEY: ${{ secrets.R2_SECRET_KEY }}
       R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
 
-  tests-tests:
+  tests:
     strategy:
       matrix:
         platform:
@@ -66,6 +66,84 @@ jobs:
 
       - name: Run ${{ matrix.project.name }} Tests
         run: dotnet test ${{ matrix.project.path }} --blame --logger trx --logger "console;verbosity=detailed" --results-directory ./TestResults
+
+      - name: Parse TRX
+        uses: NasAmin/trx-parser@v0.8.1
+        if: success() || failure()
+        with:
+          TRX_PATH: ${{ github.workspace }}/TestResults
+          REPO_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  android-tests:
+    name: Run Android Emulator Tests
+    runs-on: ubuntu-latest
+    steps:
+      - name: 'Checkout repository'
+        uses: actions/checkout@v5
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: '10.0.x'
+      - name: run number with offset
+        env:
+          NUM: ${{ github.run_number }}
+        run: |
+          echo "AndroidVersion=$(($NUM+260))" >> $GITHUB_ENV
+
+      - name: Set-up s5cmd
+        uses: ITDS-Project/action-setup-s5cmd@windows-and-noflaky
+        with:
+          version: v2.3.0
+      - name: 'Download ROM'
+        run: s5cmd cp s3://into-the-dream-spring-builds/itds.nds ./itds.nds
+        env:
+          AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_KEY }}
+          S3_ENDPOINT_URL: "https://${{ secrets.R2_ACCOUNT_ID }}.r2.cloudflarestorage.com"
+
+      # Android-specific setup
+      - name: Set up JDK 17
+        uses: actions/setup-java@v5
+        with:
+          java-version: '17'
+          distribution: 'temurin'
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v3
+        with:
+          packages: platform-tools
+      - name: Install Android .NET workload
+        run: dotnet workload install android
+      - name: Make libs dir
+        run: mkdir -p src/ITDSWrapper.Android/libs/arm64-v8a
+
+      - name: 'Download melonDS DS'
+        run: s5cmd cp s3://into-the-dream-spring-melonds-ds-builds/melondsds_android-arm64.so ./src/ITDSWrapper.Android/libs/arm64-v8a/libmelondsds_libretro.so
+        env:
+          AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_KEY }}
+          S3_ENDPOINT_URL: "https://${{ secrets.R2_ACCOUNT_ID }}.r2.cloudflarestorage.com"
+      - name: Build APK
+        run: dotnet publish src/ITDSWrapper.Android/ITDSWrapper.Android.csproj -c Release -f net10.0-android -r android-arm64 --self-contained /p:AndroidPackageFormat=apk /p:EmulatorTests=true
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - name: Run Android Tests
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 36
+          target: google_apis
+          arch: x86_64
+          profile: pixel_7
+          cores: 4
+          ram-size: 4096M
+          disk-size: 6G
+          emulator-options: -no-window -gpu lavapipe -no-snapshot -noaudio -no-boot-anim -camera-back none
+          script: |
+            bash test/ITDSWrapper.Test.Android/prepare-emulator.sh "src/ITDSWrapper.Android/bin/Release/net10.0-android/android-arm64/publish/com.intothedreamspring.itdswrapper-Signed.apk"
+            dotnet test test/ITDSWrapper.Test.Android/ITDSWrapper.Test.Android.csproj --logger trx --logger "console;verbosity=detailed" --results-directory ./TestResults
 
       - name: Parse TRX
         uses: NasAmin/trx-parser@v0.8.1

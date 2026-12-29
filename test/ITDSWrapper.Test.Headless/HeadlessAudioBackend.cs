@@ -1,17 +1,19 @@
 using System.Collections.Generic;
+using System.Linq;
 using ITDSWrapper.AudioVideo;
 
 namespace ITDSWrapper.Test.Headless;
 
 public class HeadlessAudioBackend : IAudioBackend
 {
+    public List<string> DeviceNames { get; set; } = ["headless 1", "headless 2"];
     public string? CurrentDevice { get; set; }
     public byte[] CurrentSamples { get; private set; } = [];
     public bool IsPaused { get; private set; }
 
     public void Initialize(double sampleRate)
     {
-        CurrentDevice = GetDeviceNames()[0];
+        CurrentDevice = GetDeviceNames().FirstOrDefault();
     }
 
     public void TogglePause()
@@ -32,6 +34,6 @@ public class HeadlessAudioBackend : IAudioBackend
 
     public List<string> GetDeviceNames()
     {
-        return ["headless 1", "headless 2"];
+        return DeviceNames;
     }
 }

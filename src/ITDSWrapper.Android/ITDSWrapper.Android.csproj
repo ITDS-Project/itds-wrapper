@@ -17,7 +17,7 @@
             <Link>Resources\drawable\Icon.png</Link>
         </AndroidResource>
     </ItemGroup>
-    
+
     <ItemGroup>
         <AndroidAsset Include="..\ITDSWrapper\Borders\*_1080.mp4">
             <Link>Assets\Borders\%(Filename)%(Extension)</Link>
@@ -26,7 +26,7 @@
             <Link>Assets\Borders\%(Filename)%(Extension)</Link>
         </AndroidAsset>
     </ItemGroup>
-    
+
     <ItemGroup>
         <AndroidNativeLibrary Include="libs/arm64-v8a/libmelondsds_libretro.so" CopyToOutputDirectory="Always" CopyToPublishDirectory="Always"/>
     </ItemGroup>
@@ -44,5 +44,9 @@
     <ItemGroup>
         <ProjectReference Include="..\ITDSWrapper\ITDSWrapper.csproj"/>
         <ProjectReference Include="..\Libretro.NET\Libretro.NET.csproj" />
+    </ItemGroup>
+
+    <ItemGroup Condition="'$(EmulatorTests)' == 'true'">
+        <AndroidEnvironment Include="emulator.env" />
     </ItemGroup>
 </Project>

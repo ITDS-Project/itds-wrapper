@@ -10,11 +10,13 @@ namespace ITDSWrapper.Test.Headless;
 public class BootTests : WrapperTestBase
 {
     [AvaloniaTest]
-    public void Boot_ReachesTitleScreen()
+    [TestCase(true)]
+    [TestCase(false)]
+    public void Boot_ReachesTitleScreen(bool emptyAudioDevices)
     {
         bool heardAudio = false;
 
-        OpenWrapper();
+        OpenWrapper(emptyAudioDevices: emptyAudioDevices);
 
         Assert.That(Helpers.WaitFor(() =>
         {
@@ -28,7 +30,7 @@ public class BootTests : WrapperTestBase
             Assert.That(LogInterpreter?.StartupReceived, Is.True);
             Assert.That(LogInterpreter?.LangReceived, Is.True);
             Assert.That(MainVm?.Wrapper.Fps, Is.EqualTo(59.83).Within(0.01));
-            Assert.That(Audio?.CurrentDevice, Is.EqualTo("headless 1"));
+            Assert.That(Audio?.CurrentDevice, emptyAudioDevices ? Is.Null : Is.EqualTo("headless 1"));
         }
     }
 
