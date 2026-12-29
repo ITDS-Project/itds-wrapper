@@ -715,6 +715,7 @@ public partial class MainViewModel : ViewModelBase
 
     private void OpenModMenu()
     {
+        ModsPage.RefreshModMenu();
         CurrentMenuPage = ModsPage;
         ShowSidebar = !IsMobile;
     }
@@ -782,7 +783,7 @@ public partial class MainViewModel : ViewModelBase
     private void OpenKeyBindingsSettings()
     {
         CurrentMenuPage = KeyBindingsPage;
-        ShowSidebar = false;
+        ShowSidebar = !IsMobile;
     }
 
     private void OpenLegal()
@@ -823,7 +824,8 @@ public partial class MainViewModel : ViewModelBase
     private static async Task OpenModsFolder()
     {
         string? modsDir = ModHandler.GetModsDir();
-        if (modsDir is null) return;
+        if (modsDir is null)
+            return;
         Directory.CreateDirectory(modsDir);
 
         if (Application.Current?.ApplicationLifetime is IClassicDesktopStyleApplicationLifetime { MainWindow: { } window })

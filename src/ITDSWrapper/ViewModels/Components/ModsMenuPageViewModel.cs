@@ -30,7 +30,7 @@ public class ModsMenuPageViewModel : MenuPageViewModel
         RefreshModMenu();
     }
 
-    private void RefreshModMenu()
+    public void RefreshModMenu()
     {
         ModList.Clear();
         List<ModListEntry> entries =
