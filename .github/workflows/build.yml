@@ -54,6 +54,9 @@ on:
       ANDROID_KEY_ALIAS:
         description: Android signing key alias
         required: false
+      SERVICE_ACCOUNT_JSON:
+        description: Android service account description
+        required: false
       STEAM_USERNAME:
         description: Steam username for uploading build
         required: false
