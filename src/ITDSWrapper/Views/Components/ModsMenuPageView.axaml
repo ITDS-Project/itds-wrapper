@@ -103,7 +103,6 @@
                         Classes.gray-button="{Binding ModListEmpty}"
                         Classes.indigo-button="{Binding !ModListEmpty}"
                         Content="{x:Static assets:Strings.OpenModsListFolder}"
-                        IsVisible="{Binding ModListEmpty}"
                         Command="{Binding OpenModsFolderCommand}" />
                 <Button Grid.Row="0" Grid.Column="1" Classes="indigo-button"
                         Content="{x:Static assets:Strings.ApplyChanges}"
