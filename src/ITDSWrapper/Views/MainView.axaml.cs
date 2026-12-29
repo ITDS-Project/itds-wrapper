@@ -26,7 +26,10 @@ public partial class MainView : UserControl
         ((MainViewModel)DataContext!).BorderWidth = e.NewSize.Width;
         ((MainViewModel)DataContext).BorderHeight = e.NewSize.Height;
         ((MainViewModel)DataContext).PanScanBorders();
-        
+
+        ((MainViewModel)DataContext).MenuScale =
+            MainViewModel.IsMobile ? 1 : Math.Min(e.NewSize.Width / 1920, e.NewSize.Height / 1080);
+
         if (!MainViewModel.IsMobile || ((MainViewModel)DataContext!).DualScreenBackend?.IsActive == true)
             return;
 

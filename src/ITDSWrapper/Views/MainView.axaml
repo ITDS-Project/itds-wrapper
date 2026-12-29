@@ -96,362 +96,369 @@
             </Grid>
         </Grid>
 
-        <Border Grid.Row="0" Grid.Column="0" Grid.RowSpan="4" Classes="overlaydimming"
-                IsVisible="{Binding DisplayMenuOverlay}" />
+        <LayoutTransformControl Grid.Row="0" Grid.RowSpan="4">
+            <LayoutTransformControl.LayoutTransform>
+                <ScaleTransform ScaleX="{Binding MenuScale}" ScaleY="{Binding MenuScale}" />
+            </LayoutTransformControl.LayoutTransform>
+            <Grid RowDefinitions="Auto,*,Auto,Auto" VerticalAlignment="Stretch" HorizontalAlignment="Stretch">
+                <Border Grid.Row="0" Grid.Column="0" Grid.RowSpan="4" Classes="overlaydimming"
+                    IsVisible="{Binding DisplayMenuOverlay}" />
 
-        <StackPanel Grid.Row="3" MinHeight="{Binding BottomPadding}"/>
+                <StackPanel Grid.Row="3" MinHeight="{Binding BottomPadding}"/>
 
-        <Grid Grid.Row="0" Grid.RowSpan="4" VerticalAlignment="Stretch" HorizontalAlignment="Stretch" Name="SettingsOverlay"
-              IsVisible="{Binding DisplayMenuOverlay}" Classes="overlaymenucontainer"
-              RowDefinitions="Auto,*,Auto,Auto" ColumnDefinitions="Auto,*" XYFocus.NavigationModes="Enabled"
-              XYFocus.UpNavigationStrategy="Projection"
-              XYFocus.DownNavigationStrategy="Projection"
-              XYFocus.LeftNavigationStrategy="Projection"
-              XYFocus.RightNavigationStrategy="Projection">
-            <StackPanel Grid.Row="0" Grid.Column="0" Grid.ColumnSpan="2" MinHeight="{Binding TopPadding}"/>
-            <Grid Grid.Row="1" IsVisible="{Binding ShowSidebar}" Grid.Column="0" Classes="menu" RowDefinitions="Auto,*,Auto">
-                <ScrollViewer Classes="menucontainerscroller" Grid.Row="1" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
-                    <StackPanel Classes="menucontainer">
-                        <Label Classes="header" Content="{x:Static assets:Strings.Menu}" />
-                        <Button Classes="menuitem" x:Name="FirstMenuItem"
-                                Command="{Binding CloseMenuOverlayCommand}"
-                                Content="{x:Static assets:Strings.SettingsBackToGame}"
-                                XYFocus.Up="{Binding #LastMenuItem}" />
-                        <Button Classes="menuitem"
-                                Command="{Binding OpenSystemSettingsMenuCommand}"
-                                Content="{x:Static assets:Strings.SystemSettings}" />
-                        <Button Classes="menuitem"
-                                Command="{Binding OpenControllerSettingsMenuCommand}"
-                                Content="{x:Static assets:Strings.SettingsController}" />
-                        <Button Classes="menuitem"
-                                Command="{Binding OpenModMenuCommand}"
-                                IsVisible="{Binding !IsMobile}"
-                                Content="{x:Static assets:Strings.ModsHeader}" />
-                        <Button Classes="menuitem"
-                                Command="{Binding OpenFeedbackCommand}"
-                                Content="{x:Static assets:Strings.SettingsFeedback}" />
-                        <Button Classes="menuitem"
-                                Command="{Binding ExportSaveCommand}"
-                                Content="{x:Static assets:Strings.SettingsExportSave}" />
-                        <Button Classes="menuitem"
-                                Command="{Binding ImportSaveCommand}"
-                                Content="{x:Static assets:Strings.SettingsImportSave}" />
-                        <!-- <Button Classes="menuitem" -->
-                        <!--         Command="{Binding OpenDiscordUrlCommand}" -->
-                        <!--         Content="{x:Static assets:Strings.SettingsDiscord}" /> -->
-                        <Button Classes="menuitem" x:Name="LastMenuItem"
-                                Command="{Binding QuitToDesktopCommand}"
-                                IsVisible="{Binding !IsMobile}"
-                                Content="{x:Static assets:Strings.SettingsQuitToDesktop}"
-                                XYFocus.Down="{Binding #FirstMenuItem}" />
+                <Grid Grid.Row="0" Grid.RowSpan="4" VerticalAlignment="Stretch" HorizontalAlignment="Stretch" Name="SettingsOverlay"
+                      IsVisible="{Binding DisplayMenuOverlay}" Classes="overlaymenucontainer"
+                      RowDefinitions="Auto,*,Auto,Auto" ColumnDefinitions="Auto,*" XYFocus.NavigationModes="Enabled"
+                      XYFocus.UpNavigationStrategy="Projection"
+                      XYFocus.DownNavigationStrategy="Projection"
+                      XYFocus.LeftNavigationStrategy="Projection"
+                      XYFocus.RightNavigationStrategy="Projection">
+                    <StackPanel Grid.Row="0" Grid.Column="0" Grid.ColumnSpan="2" MinHeight="{Binding TopPadding}"/>
+                    <Grid Grid.Row="1" IsVisible="{Binding ShowSidebar}" Grid.Column="0" Classes="menu" RowDefinitions="Auto,*,Auto">
+                        <ScrollViewer Classes="menucontainerscroller" Grid.Row="1" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
+                            <StackPanel Classes="menucontainer">
+                                <Label Classes="header" Content="{x:Static assets:Strings.Menu}" />
+                                <Button Classes="menuitem" x:Name="FirstMenuItem"
+                                        Command="{Binding CloseMenuOverlayCommand}"
+                                        Content="{x:Static assets:Strings.SettingsBackToGame}"
+                                        XYFocus.Up="{Binding #LastMenuItem}" />
+                                <Button Classes="menuitem"
+                                        Command="{Binding OpenSystemSettingsMenuCommand}"
+                                        Content="{x:Static assets:Strings.SystemSettings}" />
+                                <Button Classes="menuitem"
+                                        Command="{Binding OpenControllerSettingsMenuCommand}"
+                                        Content="{x:Static assets:Strings.SettingsController}" />
+                                <Button Classes="menuitem"
+                                        Command="{Binding OpenModMenuCommand}"
+                                        IsVisible="{Binding !IsMobile}"
+                                        Content="{x:Static assets:Strings.ModsHeader}" />
+                                <Button Classes="menuitem"
+                                        Command="{Binding OpenFeedbackCommand}"
+                                        Content="{x:Static assets:Strings.SettingsFeedback}" />
+                                <Button Classes="menuitem"
+                                        Command="{Binding ExportSaveCommand}"
+                                        Content="{x:Static assets:Strings.SettingsExportSave}" />
+                                <Button Classes="menuitem"
+                                        Command="{Binding ImportSaveCommand}"
+                                        Content="{x:Static assets:Strings.SettingsImportSave}" />
+                                <!-- <Button Classes="menuitem" -->
+                                <!--         Command="{Binding OpenDiscordUrlCommand}" -->
+                                <!--         Content="{x:Static assets:Strings.SettingsDiscord}" /> -->
+                                <Button Classes="menuitem" x:Name="LastMenuItem"
+                                        Command="{Binding QuitToDesktopCommand}"
+                                        IsVisible="{Binding !IsMobile}"
+                                        Content="{x:Static assets:Strings.SettingsQuitToDesktop}"
+                                        XYFocus.Down="{Binding #FirstMenuItem}" />
+                            </StackPanel>
+                        </ScrollViewer>
+                    </Grid>
+                    <Grid Grid.Row="1" Grid.Column="1" Classes="submenu"
+                          VerticalAlignment="Stretch" HorizontalAlignment="Stretch">
+                        <Grid.IsVisible>
+                            <MultiBinding Converter="{x:Static BoolConverters.Or}">
+                                <Binding Path="SystemSettingsMenuOpen" />
+                                <Binding Path="ControllerSettingsMenuOpen" />
+                                <Binding Path="KeyBindingsSettingsMenuOpen" />
+                                <Binding Path="LegalMenuOpen" />
+                                <Binding Path="FeedbackModalOpen" />
+                                <Binding Path="ModsMenuOpen" />
+                            </MultiBinding>
+                        </Grid.IsVisible>
+                        <Grid IsVisible="{Binding SystemSettingsMenuOpen}" Classes="submenucontainer" RowDefinitions="Auto,*,Auto,Auto"
+                              VerticalAlignment="Stretch" HorizontalAlignment="Stretch">
+                            <Label Grid.Row="0" Classes="header" Content="{x:Static assets:Strings.SettingsSystemHeader}" />
+                            <Grid Grid.Row="1" RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto,Auto" ColumnDefinitions="*,Auto,Auto,Auto,Auto"
+                                  VerticalAlignment="Stretch" HorizontalAlignment="Stretch" Classes="settingsgrid">
+                                <Label Grid.Row="0" Grid.Column="0" Classes="setting" Content="{x:Static assets:Strings.WindowStateSettingsLabel}" IsVisible="{Binding !IsMobile}"/>
+                                <Button Grid.Row="0" Grid.Column="1" Classes="setting-button left-button" Command="{Binding ChangeWindowingSettingsCommand}"
+                                        CommandParameter="{x:False}" IsVisible="{Binding !IsMobile}"/>
+                                <Label Grid.Row="0" Grid.Column="2" Classes="setting-value" Content="{Binding WindowingModeDesc}" IsVisible="{Binding !IsMobile}"/>
+                                <Button Grid.Row="0" Grid.Column="3" Classes="setting-button right-button" Command="{Binding ChangeWindowingSettingsCommand}"
+                                        CommandParameter="{x:True}" IsVisible="{Binding !IsMobile}"/>
+                                <Rectangle IsVisible="{Binding !IsMobile}" Grid.Row="0" Grid.Column="0" Classes="divider" />
+
+                                <Label Grid.Row="1" Grid.Column="0" Classes="setting" Content="{x:Static assets:Strings.SettingsFullScreenMonitor}" IsVisible="{Binding !IsMobile}"/>
+                                <Button Grid.Row="1" Grid.Column="1" Classes="setting-button left-button" Command="{Binding ChangeCurrentMonitorCommand}"
+                                        CommandParameter="{x:False}" IsVisible="{Binding !IsMobile}"/>
+                                <Label Grid.Row="1" Grid.Column="2" Classes="setting-value" Content="{Binding CurrentMonitor}" IsVisible="{Binding !IsMobile}"/>
+                                <Button Grid.Row="1" Grid.Column="3" Classes="setting-button right-button" Command="{Binding ChangeCurrentMonitorCommand}"
+                                        CommandParameter="{x:True}" IsVisible="{Binding !IsMobile}"/>
+                                <Rectangle IsVisible="{Binding !IsMobile}" Grid.Row="1" Grid.Column="0" Classes="divider" />
+
+                                <Label Grid.Row="2" Grid.Column="0" Classes="setting" Content="{x:Static assets:Strings.SettingsScreenLayout}" IsVisible="{Binding !IsMobile}"/>
+                                <Button Grid.Row="2" Grid.Column="1" Classes="setting-button left-button" Command="{Binding ChangeScreenLayoutCommand}"
+                                        CommandParameter="{x:False}" IsVisible="{Binding !IsMobile}" IsEnabled="{Binding !TargetScreenLayoutLocked}"/>
+                                <Label Grid.Row="2" Grid.Column="2" Classes="setting-value" Content="{Binding TargetScreenLayoutDesc}" IsVisible="{Binding !IsMobile}"
+                                       IsEnabled="{Binding !TargetScreenLayoutLocked}"/>
+                                <Button Grid.Row="2" Grid.Column="3" Classes="setting-button right-button" Command="{Binding ChangeScreenLayoutCommand}"
+                                        CommandParameter="{x:True}" IsVisible="{Binding !IsMobile}" IsEnabled="{Binding !TargetScreenLayoutLocked}"/>
+                                <Rectangle IsVisible="{Binding !IsMobile}" Grid.Row="2" Grid.Column="0" Classes="divider" />
+
+                                <Label Grid.Row="3" Grid.Column="0" Classes="setting" Content="{x:Static assets:Strings.SettingsBorders}"/>
+                                <Button Grid.Row="3" Grid.Column="1" Classes="setting-button left-button" Command="{Binding ChangeBorderSettingsCommand}"/>
+                                <Label Grid.Row="3" Grid.Column="2" Classes="setting-value" Content="{Binding BordersSettingDesc}"/>
+                                <Button Grid.Row="3" Grid.Column="3" Classes="setting-button right-button" Command="{Binding ChangeBorderSettingsCommand}"/>
+                                <Rectangle Grid.Row="3" Grid.Column="0" Classes="divider" />
+
+                                <Label IsVisible="{OnPlatform 'False', Linux='True'}" Grid.Row="4" Grid.Column="0" Classes="setting" Content="{x:Static assets:Strings.SettingsGraphicsBackend}"/>
+                                <Button IsVisible="{OnPlatform 'False', Linux='True'}" Grid.Row="4" Grid.Column="1" Classes="setting-button left-button"
+                                        Command="{Binding ChangeRenderingModeCommand}" CommandParameter="{x:False}"/>
+                                <Label IsVisible="{OnPlatform 'False', Linux='True'}" Grid.Row="4" Grid.Column="2" Classes="setting-value" Content="{Binding LinuxRenderingModeDesc}"/>
+                                <Button IsVisible="{OnPlatform 'False', Linux='True'}" Grid.Row="4" Grid.Column="3" Classes="setting-button right-button"
+                                        Command="{Binding ChangeRenderingModeCommand}" CommandParameter="{x:True}"/>
+                                <Rectangle IsVisible="{OnPlatform 'False', Linux='True'}" Grid.Row="4" Grid.Column="0" Classes="divider" />
+
+                                <Label IsVisible="{Binding CanSelectAudioDevice}" Grid.Row="5" Grid.Column="0" Classes="setting" Content="{x:Static assets:Strings.SettingsAudioDevice}"/>
+                                <Button IsVisible="{Binding CanSelectAudioDevice}" Grid.Row="5" Grid.Column="1" Classes="setting-button left-button"
+                                        Command="{Binding ChangeAudioDeviceSettingsCommand}" CommandParameter="{x:False}"/>
+                                <Label IsVisible="{Binding CanSelectAudioDevice}" Grid.Row="5" Grid.Column="2" Classes="setting-value" Content="{Binding CurrentAudioDevice}"/>
+                                <Button IsVisible="{Binding CanSelectAudioDevice}" Grid.Row="5" Grid.Column="3" Classes="setting-button right-button"
+                                        Command="{Binding ChangeAudioDeviceSettingsCommand}" CommandParameter="{x:True}"/>
+                                <Rectangle IsVisible="{Binding CanSelectAudioDevice}" Grid.Row="5" Grid.Column="0" Classes="divider" />
+
+                                <Label Grid.Row="6" Grid.Column="0" Classes="setting" Content="{x:Static assets:Strings.SettingsScreenReader}"/>
+                                <Button Grid.Row="6" Grid.Column="1" Classes="setting-button left-button" Command="{Binding ChangeScreenReaderSettingsCommand}"/>
+                                <Label Grid.Row="6" Grid.Column="2" Classes="setting-value" Content="{Binding ScreenReaderSettingDesc}"/>
+                                <Button Grid.Row="6" Grid.Column="3" Classes="setting-button right-button" Command="{Binding ChangeScreenReaderSettingsCommand}"/>
+                            </Grid>
+
+                            <Rectangle Grid.Row="2" Grid.Column="0" Classes="divider" />
+                            <Grid Grid.Row="3" Grid.Column="0" ColumnDefinitions="Auto,Auto" HorizontalAlignment="Center" Margin="0 40" ColumnSpacing="30">
+                                <Button Grid.Row="0" Classes="gray-button"
+                                        Command="{Binding OpenLegalMenuCommand}"
+                                        Content="{x:Static assets:Strings.SettingsLegal}" />
+                                <Button Grid.Row="0" Grid.Column="1" Classes="indigo-button"
+                                        IsVisible="{Binding IsMobile}"
+                                        Command="{Binding SettingsBackCommand}"
+                                        Content="{x:Static assets:Strings.SettingsBack}" />
+                            </Grid>
+                        </Grid>
+                        <Grid IsVisible="{Binding ControllerSettingsMenuOpen}" Classes="submenucontainer" RowDefinitions="Auto,*"
+                              VerticalAlignment="Stretch" HorizontalAlignment="Stretch">
+                            <Label Grid.Row="0" Classes="header" Content="{x:Static assets:Strings.SettingsControllerHeader}" />
+                            <Grid Grid.Row="1" RowDefinitions="Auto,Auto,Auto" ColumnDefinitions="Auto,Auto,Auto,Auto" Classes="settingsgrid"
+                                  VerticalAlignment="Stretch" HorizontalAlignment="Stretch" IsVisible="{Binding IsMobile}">
+                                <Label Grid.Row="0" Grid.Column="0" Classes="setting" Content="{x:Static assets:Strings.SettingsVirtualButtonLayout}"/>
+                                <Button Grid.Row="0" Grid.Column="1" Classes="setting-button left-button" Command="{Binding ChangeVirtualButtonsLayoutSettingsCommand}"/>
+                                <Label Grid.Row="0" Grid.Column="2" Classes="setting-value" Content="{Binding VirtualButtonsLayoutSettingDesc}"/>
+                                <Button Grid.Row="0" Grid.Column="3" Classes="setting-button right-button" Command="{Binding ChangeVirtualButtonsLayoutSettingsCommand}"/>
+                                <Rectangle Grid.Row="0" Grid.Column="0" Classes="divider" />
+
+                                <Label Grid.Row="1" Grid.Column="0" Classes="setting" Content="{x:Static assets:Strings.SettingsControlPadHaptics}"/>
+                                <Button Grid.Row="1" Grid.Column="1" Classes="setting-button left-button" Command="{Binding ChangeControlPadHapticsSettingsCommand}"/>
+                                <Label Grid.Row="1" Grid.Column="2" Classes="setting-value" Content="{Binding VirtualButtonsHapticsSettingDesc}"/>
+                                <Button Grid.Row="1" Grid.Column="3" Classes="setting-button right-button" Command="{Binding ChangeControlPadHapticsSettingsCommand}"/>
+                                <Rectangle Grid.Row="1" Grid.Column="0" Classes="divider" />
+
+                                <Button Grid.Row="2" Grid.Column="0" Grid.ColumnSpan="4" Classes="menuitem"
+                                        Command="{Binding SettingsBackCommand}"
+                                        Content="{x:Static assets:Strings.SettingsBack}" />
+                            </Grid>
+                            <Grid Margin="10 0 0 0" Grid.Row="1" RowDefinitions="*,Auto,Auto"
+                                  ColumnDefinitions="*" VerticalAlignment="Stretch" HorizontalAlignment="Stretch" Classes="settingsgrid">
+                                <c:ControllerDiagramView Grid.Row="0" Grid.Column="0"  DataContext="{Binding ControllerDiagram}" />
+                                <Rectangle Grid.Row="1" Grid.Column="0" Classes="divider" />
+                                <Grid Grid.Row="2" Grid.Column="0" ColumnDefinitions="Auto,Auto" HorizontalAlignment="Center" Margin="0 40" ColumnSpacing="30">
+                                    <Button Grid.Row="0" Grid.Column="0" Classes="indigo-button"
+                                            Content="{x:Static assets:Strings.ModifyControlBindings}"
+                                            Command="{Binding OpenKeyBindingsCommand}" />
+                                </Grid>
+                            </Grid>
+                        </Grid>
+                        <Grid IsVisible="{Binding ModsMenuOpen}" Classes="submenucontainer" RowDefinitions="Auto,*"
+                              VerticalAlignment="Stretch" HorizontalAlignment="Stretch">
+                            <Grid Grid.Row="0" ColumnDefinitions="*,Auto">
+                                <Label Grid.Column="0" Classes="header" Content="{x:Static assets:Strings.ModsHeader}" />
+                                <Button Grid.Column="1" Classes="pink-button" HorizontalAlignment="Right"
+                                        Content="{x:Static assets:Strings.RefreshModList}"
+                                        Command="{Binding OpenModMenuCommand}" />
+                            </Grid>
+                            <Grid Grid.Row="1" RowDefinitions="*,Auto,Auto" ColumnDefinitions="*" Classes="modlist"
+                                  VerticalAlignment="Stretch" HorizontalAlignment="Stretch" IsVisible="{Binding !IsMobile}">
+                                <Label Grid.Column="0" Grid.Row="0"
+                                       IsVisible="{Binding ModListEmpty}" Classes="list-empty"
+                                       Content="{x:Static assets:Strings.NoModsDetectedInFolder}" />
+                                <ScrollViewer Grid.Row="0" Grid.Column="0" VerticalAlignment="Stretch" HorizontalAlignment="Stretch"
+                                              IsVisible="{Binding !ModListEmpty}" >
+                                    <HeaderedItemsControl ItemsSource="{Binding ModList}">
+                                        <HeaderedItemsControl.Header>
+                                            <Grid Classes="modlist" ColumnSpacing="12">
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="25*" />
+                                                    <ColumnDefinition Width="12.5*" />
+                                                    <ColumnDefinition Width="20*" />
+                                                    <ColumnDefinition Width="20*" />
+                                                    <ColumnDefinition Width="17.5*" />
+                                                    <ColumnDefinition Width="5*" />
+                                                </Grid.ColumnDefinitions>
+
+                                                <Label Grid.Column="0" Grid.ColumnSpan="2" Classes="modlist-header"
+                                                        Content="{x:Static assets:Strings.ModListModDetails}"/>
+                                                <Label Grid.Column="1" Classes="modlist-header"
+                                                       Content="{x:Static assets:Strings.ModListModVersion}" />
+                                                <Label Grid.Column="2" Classes="modlist-header"
+                                                       Content="{x:Static assets:Strings.ModListModTag}" />
+                                                <Label Grid.Column="3" Grid.ColumnSpan="2" Classes="modlist-header"
+                                                       Content="{x:Static assets:Strings.ModListModCompatibility}" />
+                                                <Label Grid.Column="4" Classes="modlist-header"
+                                                       Content="{x:Static assets:Strings.ModListModEnabled}" />
+                                            </Grid>
+                                        </HeaderedItemsControl.Header>
+                                        <HeaderedItemsControl.ItemTemplate>
+                                            <DataTemplate>
+                                                <Grid Classes="modlist" ColumnSpacing="12">
+                                                    <Grid.ColumnDefinitions>
+                                                        <ColumnDefinition Width="25*" />
+                                                        <ColumnDefinition Width="12.5*" />
+                                                        <ColumnDefinition Width="20*" />
+                                                        <ColumnDefinition Width="20*" />
+                                                        <ColumnDefinition Width="17.5*" />
+                                                        <ColumnDefinition Width="5*" />
+                                                    </Grid.ColumnDefinitions>
+
+                                                    <StackPanel Grid.Column="0" Classes="modlist-col" Orientation="Horizontal" Spacing="10">
+                                                        <Border Classes="modlist-modicon" Width="140" Height="140" Margin="10 10 10 0" >
+                                                            <Image Source="{Binding Icon}" Stretch="UniformToFill" />
+                                                        </Border>
+                                                        <StackPanel Orientation="Vertical" VerticalAlignment="Center" Spacing="2">
+                                                            <Label Classes="modlist-entry" Content="{Binding NameString}"  />
+                                                            <Label Classes="modlist-subentry" Content="{Binding AuthorString}"  />
+                                                        </StackPanel>
+                                                    </StackPanel>
+
+                                                    <Label Grid.Column="1" Classes="modlist-col modlist-entry" VerticalAlignment="Center"
+                                                               Content="{Binding VersionString}" />
+
+                                                    <StackPanel Grid.Column="2" Orientation="Vertical" VerticalAlignment="Center" Spacing="2">
+                                                        <Label Classes="modlist-entry" Content="{Binding TagString}" />
+                                                        <Label Classes="modlist-subentry" Content="{Binding TagTypeString}" />
+                                                    </StackPanel>
+
+                                                    <StackPanel Grid.Column="3" Classes="modlist-col" Orientation="Horizontal" Spacing="8">
+                                                        <Image Width="50" Height="50" Source="{Binding CompatibilityIcon}" Stretch="Uniform" />
+                                                        <StackPanel Orientation="Vertical" VerticalAlignment="Center" Spacing="2">
+                                                            <Label Classes="modlist-entry" Content="{Binding CompatibilityString}"  />
+                                                            <Label Classes="modlist-subentry" Content="{Binding CompatibilitySupportString}"  />
+                                                        </StackPanel>
+                                                    </StackPanel>
+
+                                                    <CheckBox Grid.Column="4" IsVisible="{Binding IsCompatible}" Classes="modlist-col modlist-entry" Margin="10 0" IsChecked="{Binding Enabled}" />
+                                                </Grid>
+                                            </DataTemplate>
+                                        </HeaderedItemsControl.ItemTemplate>
+                                    </HeaderedItemsControl>
+                                </ScrollViewer>
+
+                                <Rectangle Grid.Row="1" Grid.Column="0" Classes="divider" />
+                                <Grid Grid.Row="2" Grid.Column="0" ColumnDefinitions="Auto,Auto" HorizontalAlignment="Center" Margin="0 40" ColumnSpacing="30">
+                                    <Button Grid.Row="0" Grid.Column="0" Classes="indigo-button"
+                                            Content="{x:Static assets:Strings.OpenModsListFolder}"
+                                            IsVisible="{Binding ModListEmpty}"
+                                            Command="{Binding OpenModsFolderCommand}" />
+                                    <Button Grid.Row="0" Grid.Column="0" Classes="gray-button"
+                                            Content="{x:Static assets:Strings.OpenModsListFolder}"
+                                            IsVisible="{Binding !ModListEmpty}"
+                                            Command="{Binding OpenModsFolderCommand}" />
+                                    <Button Grid.Row="0" Grid.Column="1" Classes="indigo-button"
+                                            Content="{x:Static assets:Strings.ApplyChanges}"
+                                            IsVisible="{Binding !ModListEmpty}"
+                                            Command="{Binding ApplyModChangesCommand}" />
+                                </Grid>
+                            </Grid>
+                        </Grid>
+                        <Grid IsVisible="{Binding KeyBindingsSettingsMenuOpen}" Classes="submenucontainer" RowDefinitions="Auto,*,Auto,Auto"
+                              VerticalAlignment="Stretch" HorizontalAlignment="Stretch">
+                            <Label Grid.Row="0" Classes="header" Content="{x:Static assets:Strings.SettingsKeyBindingsHeader}" />
+                            <Grid VerticalAlignment="Stretch" HorizontalAlignment="Stretch" Margin="10 0 0 0" Grid.Row="1"
+                                  RowDefinitions="*,Auto,Auto" ColumnDefinitions="*" Classes="settingsgrid">
+                                <ScrollViewer Grid.Row="0" Grid.Column="0" VerticalAlignment="Stretch" HorizontalAlignment="Stretch">
+                                    <HeaderedItemsControl
+                                                  ItemsSource="{Binding InputBindings}">
+                                        <HeaderedItemsControl.Header>
+                                            <Grid ColumnDefinitions="*,Auto,Auto" Classes="settingsgrid">
+                                                <Label Grid.Column="0" Classes="binding" Content="{x:Static assets:Strings.KeyBindingsActionHeader}" />
+                                                <Label Grid.Column="1" Classes="binding-value"
+                                                        Content="{x:Static assets:Strings.KeyBindingsKeyHeader}"/>
+                                                <Label Grid.Column="2" Classes="binding-value"
+                                                        Content="{x:Static assets:Strings.KeyBindingsButtonHeader}" />
+                                            </Grid>
+                                        </HeaderedItemsControl.Header>
+                                        <HeaderedItemsControl.ItemTemplate>
+                                            <DataTemplate>
+                                                <Grid ColumnDefinitions="*,Auto,Auto" Classes="settingsgrid">
+                                                    <Label Grid.Column="0" Classes="binding" Content="{Binding ActionDescription}" />
+                                                    <Button Grid.Column="1" Classes="binding-value"
+                                                            Content="{Binding KeyDescription}"
+                                                            Command="{Binding #View.((vm:MainViewModel)DataContext)?.RecordControllerBindingCommand}"
+                                                            CommandParameter="{Binding $self}" Tag="Keyboard" />
+                                                    <Button Grid.Column="2" Classes="binding-value"
+                                                            Content="{Binding ButtonDescription}"
+                                                            Command="{Binding #View.((vm:MainViewModel)DataContext)?.RecordControllerBindingCommand}"
+                                                            CommandParameter="{Binding $self}" Tag="Controller" />
+                                                </Grid>
+                                            </DataTemplate>
+                                        </HeaderedItemsControl.ItemTemplate>
+                                    </HeaderedItemsControl>
+                                </ScrollViewer>
+                            </Grid>
+                            <Rectangle Grid.Row="2" Grid.Column="0" Classes="divider"  />
+                            <Grid Grid.Row="3" Grid.Column="0" ColumnDefinitions="Auto,Auto" HorizontalAlignment="Center" Margin="0 40" ColumnSpacing="30">
+                                <Button Grid.Row="0" Grid.Column="0" Classes="pink-button"
+                                        Content="{x:Static assets:Strings.ResetButton}" />
+                                <Button Grid.Row="0" Grid.Column="1" Classes="green-button"
+                                        Command="{Binding OpenControllerSettingsMenuCommand}"
+                                        Content="{x:Static assets:Strings.DoneButton}" />
+                            </Grid>
+                        </Grid>
+                        <Grid IsVisible="{Binding LegalMenuOpen}" Classes="submenucontainer" RowDefinitions="Auto,*,Auto,Auto"
+                              VerticalAlignment="Stretch" HorizontalAlignment="Stretch">
+                            <Label Grid.Row="0" Classes="header" Content="{x:Static assets:Strings.SettingsLegal}" />
+                            <Grid Grid.Row="1" RowDefinitions="Auto" ColumnDefinitions="Auto,Auto,Auto,Auto"
+                                  VerticalAlignment="Stretch" HorizontalAlignment="Stretch">
+                            </Grid>
+                            <Rectangle Grid.Row="2" Grid.Column="0" Classes="divider"  />
+                            <Grid Grid.Row="3" Grid.Column="0" ColumnDefinitions="Auto,Auto" HorizontalAlignment="Center" Margin="0 40" ColumnSpacing="30">
+                                <Button Grid.Row="0" Grid.Column="1" Classes="indigo-button"
+                                        Command="{Binding OpenSystemSettingsMenuCommand}"
+                                        Content="{x:Static assets:Strings.SettingsBack}" />
+                            </Grid>
+                        </Grid>
+                        <Viewbox Stretch="Uniform" StretchDirection="Both">
+                            <Grid IsVisible="{Binding FeedbackModalOpen}" Classes="submenucontainer"
+                                  RowDefinitions="Auto,Auto" ColumnDefinitions="Auto,Auto,Auto"
+                                  VerticalAlignment="Stretch" HorizontalAlignment="Stretch">
+                                <Button Grid.Row="0" Grid.Column="0" Classes="feedback" Content="👍" Command="{Binding PositiveFeedbackCommand}" CommandParameter="{Binding #FeedbackCommentBox}"/>
+                                <Button Grid.Row="0" Grid.Column="1" Classes="feedback" Content="👎" Command="{Binding NegativeFeedbackCommand}" CommandParameter="{Binding #FeedbackCommentBox}"/>
+                                <Button Grid.Row="0" Grid.Column="2" Classes="feedback" Content="❗" Command="{Binding ProblemFeedbackCommand}" CommandParameter="{Binding #FeedbackCommentBox}"/>
+                                <TextBox x:Name="FeedbackCommentBox" Grid.Row="1" Grid.Column="0" Grid.ColumnSpan="3" PlaceholderText="Comment Here" FontSize="20"/>
+                            </Grid>
+                        </Viewbox>
+                    </Grid>
+                    <StackPanel Grid.Row="2" Grid.Column="0" Grid.ColumnSpan="2" MinHeight="{Binding BottomPadding}"/>
+                </Grid>
+
+                <Border Grid.Row="0" Grid.Column="0" Grid.RowSpan="4" Classes="modaldimming"
+                        IsVisible="{Binding DisplayModal}" />
+
+                <Grid Grid.Row="0" Grid.Column="0" Grid.RowSpan="4" VerticalAlignment="Center" HorizontalAlignment="Center"
+                      IsVisible="{Binding DisplayModal}" Classes="modal"
+                      RowDefinitions="Auto,Auto,Auto,Auto" ColumnDefinitions="*" XYFocus.NavigationModes="Enabled"
+                      XYFocus.UpNavigationStrategy="Projection"
+                      XYFocus.DownNavigationStrategy="Projection"
+                      XYFocus.LeftNavigationStrategy="Projection"
+                      XYFocus.RightNavigationStrategy="Projection">
+                    <TextBlock Grid.Row="0" Classes="modal-header" Text="{Binding ModalHeader}"></TextBlock>
+                    <TextBlock Grid.Row="1" Classes="modal" Text="{Binding ModalBody}"></TextBlock>
+                    <Rectangle Grid.Row="2" Classes="divider" Margin="40 10" />
+                    <StackPanel Grid.Row="3" Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="40 30 40 40" Spacing="30">
+                        <Button Classes="gray-button" MinWidth="180" IsVisible="{Binding ShowBackButton}" Content="{x:Static assets:Strings.ModalBackButton}" CommandParameter="Back" Command="{Binding CloseModalCommand}" />
+                        <Button Classes="pink-button" MinWidth="180" IsVisible="{Binding ShowCancelButton}" Content="{x:Static assets:Strings.ModalCancelButton}" CommandParameter="Cancel" Command="{Binding CloseModalCommand}" />
+                        <Button Classes="indigo-button" MinWidth="180" IsVisible="{Binding ShowOkButton}" Content="{x:Static assets:Strings.ModalOkButton}" CommandParameter="Ok" Command="{Binding CloseModalCommand}" />
+                        <Button Classes="green-button" MinWidth="180" IsVisible="{Binding ShowConfirmButton}" Content="{x:Static assets:Strings.ModalConfirmButton}" CommandParameter="Confirm" Command="{Binding CloseModalCommand}" />
                     </StackPanel>
-                </ScrollViewer>
+                </Grid>
             </Grid>
-            <Grid Grid.Row="1" Grid.Column="1" Classes="submenu"
-                  VerticalAlignment="Stretch" HorizontalAlignment="Stretch">
-                <Grid.IsVisible>
-                    <MultiBinding Converter="{x:Static BoolConverters.Or}">
-                        <Binding Path="SystemSettingsMenuOpen" />
-                        <Binding Path="ControllerSettingsMenuOpen" />
-                        <Binding Path="KeyBindingsSettingsMenuOpen" />
-                        <Binding Path="LegalMenuOpen" />
-                        <Binding Path="FeedbackModalOpen" />
-                        <Binding Path="ModsMenuOpen" />
-                    </MultiBinding>
-                </Grid.IsVisible>
-                <Grid IsVisible="{Binding SystemSettingsMenuOpen}" Classes="submenucontainer" RowDefinitions="Auto,*,Auto,Auto"
-                      VerticalAlignment="Stretch" HorizontalAlignment="Stretch">
-                    <Label Grid.Row="0" Classes="header" Content="{x:Static assets:Strings.SettingsSystemHeader}" />
-                    <Grid Grid.Row="1" RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto,Auto" ColumnDefinitions="*,Auto,Auto,Auto,Auto"
-                          VerticalAlignment="Stretch" HorizontalAlignment="Stretch" Classes="settingsgrid">
-                        <Label Grid.Row="0" Grid.Column="0" Classes="setting" Content="{x:Static assets:Strings.WindowStateSettingsLabel}" IsVisible="{Binding !IsMobile}"/>
-                        <Button Grid.Row="0" Grid.Column="1" Classes="setting-button left-button" Command="{Binding ChangeWindowingSettingsCommand}"
-                                CommandParameter="{x:False}" IsVisible="{Binding !IsMobile}"/>
-                        <Label Grid.Row="0" Grid.Column="2" Classes="setting-value" Content="{Binding WindowingModeDesc}" IsVisible="{Binding !IsMobile}"/>
-                        <Button Grid.Row="0" Grid.Column="3" Classes="setting-button right-button" Command="{Binding ChangeWindowingSettingsCommand}"
-                                CommandParameter="{x:True}" IsVisible="{Binding !IsMobile}"/>
-                        <Rectangle IsVisible="{Binding !IsMobile}" Grid.Row="0" Grid.Column="0" Classes="divider" />
-
-                        <Label Grid.Row="1" Grid.Column="0" Classes="setting" Content="{x:Static assets:Strings.SettingsFullScreenMonitor}" IsVisible="{Binding !IsMobile}"/>
-                        <Button Grid.Row="1" Grid.Column="1" Classes="setting-button left-button" Command="{Binding ChangeCurrentMonitorCommand}"
-                                CommandParameter="{x:False}" IsVisible="{Binding !IsMobile}"/>
-                        <Label Grid.Row="1" Grid.Column="2" Classes="setting-value" Content="{Binding CurrentMonitor}" IsVisible="{Binding !IsMobile}"/>
-                        <Button Grid.Row="1" Grid.Column="3" Classes="setting-button right-button" Command="{Binding ChangeCurrentMonitorCommand}"
-                                CommandParameter="{x:True}" IsVisible="{Binding !IsMobile}"/>
-                        <Rectangle IsVisible="{Binding !IsMobile}" Grid.Row="1" Grid.Column="0" Classes="divider" />
-
-                        <Label Grid.Row="2" Grid.Column="0" Classes="setting" Content="{x:Static assets:Strings.SettingsScreenLayout}" IsVisible="{Binding !IsMobile}"/>
-                        <Button Grid.Row="2" Grid.Column="1" Classes="setting-button left-button" Command="{Binding ChangeScreenLayoutCommand}"
-                                CommandParameter="{x:False}" IsVisible="{Binding !IsMobile}" IsEnabled="{Binding !TargetScreenLayoutLocked}"/>
-                        <Label Grid.Row="2" Grid.Column="2" Classes="setting-value" Content="{Binding TargetScreenLayoutDesc}" IsVisible="{Binding !IsMobile}"
-                               IsEnabled="{Binding !TargetScreenLayoutLocked}"/>
-                        <Button Grid.Row="2" Grid.Column="3" Classes="setting-button right-button" Command="{Binding ChangeScreenLayoutCommand}"
-                                CommandParameter="{x:True}" IsVisible="{Binding !IsMobile}" IsEnabled="{Binding !TargetScreenLayoutLocked}"/>
-                        <Rectangle IsVisible="{Binding !IsMobile}" Grid.Row="2" Grid.Column="0" Classes="divider" />
-
-                        <Label Grid.Row="3" Grid.Column="0" Classes="setting" Content="{x:Static assets:Strings.SettingsBorders}"/>
-                        <Button Grid.Row="3" Grid.Column="1" Classes="setting-button left-button" Command="{Binding ChangeBorderSettingsCommand}"/>
-                        <Label Grid.Row="3" Grid.Column="2" Classes="setting-value" Content="{Binding BordersSettingDesc}"/>
-                        <Button Grid.Row="3" Grid.Column="3" Classes="setting-button right-button" Command="{Binding ChangeBorderSettingsCommand}"/>
-                        <Rectangle Grid.Row="3" Grid.Column="0" Classes="divider" />
-
-                        <Label IsVisible="{OnPlatform 'False', Linux='True'}" Grid.Row="4" Grid.Column="0" Classes="setting" Content="{x:Static assets:Strings.SettingsGraphicsBackend}"/>
-                        <Button IsVisible="{OnPlatform 'False', Linux='True'}" Grid.Row="4" Grid.Column="1" Classes="setting-button left-button"
-                                Command="{Binding ChangeRenderingModeCommand}" CommandParameter="{x:False}"/>
-                        <Label IsVisible="{OnPlatform 'False', Linux='True'}" Grid.Row="4" Grid.Column="2" Classes="setting-value" Content="{Binding LinuxRenderingModeDesc}"/>
-                        <Button IsVisible="{OnPlatform 'False', Linux='True'}" Grid.Row="4" Grid.Column="3" Classes="setting-button right-button"
-                                Command="{Binding ChangeRenderingModeCommand}" CommandParameter="{x:True}"/>
-                        <Rectangle IsVisible="{OnPlatform 'False', Linux='True'}" Grid.Row="4" Grid.Column="0" Classes="divider" />
-
-                        <Label IsVisible="{Binding CanSelectAudioDevice}" Grid.Row="5" Grid.Column="0" Classes="setting" Content="{x:Static assets:Strings.SettingsAudioDevice}"/>
-                        <Button IsVisible="{Binding CanSelectAudioDevice}" Grid.Row="5" Grid.Column="1" Classes="setting-button left-button"
-                                Command="{Binding ChangeAudioDeviceSettingsCommand}" CommandParameter="{x:False}"/>
-                        <Label IsVisible="{Binding CanSelectAudioDevice}" Grid.Row="5" Grid.Column="2" Classes="setting-value" Content="{Binding CurrentAudioDevice}"/>
-                        <Button IsVisible="{Binding CanSelectAudioDevice}" Grid.Row="5" Grid.Column="3" Classes="setting-button right-button"
-                                Command="{Binding ChangeAudioDeviceSettingsCommand}" CommandParameter="{x:True}"/>
-                        <Rectangle IsVisible="{Binding CanSelectAudioDevice}" Grid.Row="5" Grid.Column="0" Classes="divider" />
-
-                        <Label Grid.Row="6" Grid.Column="0" Classes="setting" Content="{x:Static assets:Strings.SettingsScreenReader}"/>
-                        <Button Grid.Row="6" Grid.Column="1" Classes="setting-button left-button" Command="{Binding ChangeScreenReaderSettingsCommand}"/>
-                        <Label Grid.Row="6" Grid.Column="2" Classes="setting-value" Content="{Binding ScreenReaderSettingDesc}"/>
-                        <Button Grid.Row="6" Grid.Column="3" Classes="setting-button right-button" Command="{Binding ChangeScreenReaderSettingsCommand}"/>
-                    </Grid>
-
-                    <Rectangle Grid.Row="2" Grid.Column="0" Classes="divider" />
-                    <Grid Grid.Row="3" Grid.Column="0" ColumnDefinitions="Auto,Auto" HorizontalAlignment="Center" Margin="0 40" ColumnSpacing="30">
-                        <Button Grid.Row="0" Classes="gray-button"
-                                Command="{Binding OpenLegalMenuCommand}"
-                                Content="{x:Static assets:Strings.SettingsLegal}" />
-                        <Button Grid.Row="0" Grid.Column="1" Classes="indigo-button"
-                                IsVisible="{Binding IsMobile}"
-                                Command="{Binding SettingsBackCommand}"
-                                Content="{x:Static assets:Strings.SettingsBack}" />
-                    </Grid>
-                </Grid>
-                <Grid IsVisible="{Binding ControllerSettingsMenuOpen}" Classes="submenucontainer" RowDefinitions="Auto,*"
-                      VerticalAlignment="Stretch" HorizontalAlignment="Stretch">
-                    <Label Grid.Row="0" Classes="header" Content="{x:Static assets:Strings.SettingsControllerHeader}" />
-                    <Grid Grid.Row="1" RowDefinitions="Auto,Auto,Auto" ColumnDefinitions="Auto,Auto,Auto,Auto" Classes="settingsgrid"
-                          VerticalAlignment="Stretch" HorizontalAlignment="Stretch" IsVisible="{Binding IsMobile}">
-                        <Label Grid.Row="0" Grid.Column="0" Classes="setting" Content="{x:Static assets:Strings.SettingsVirtualButtonLayout}"/>
-                        <Button Grid.Row="0" Grid.Column="1" Classes="setting-button left-button" Command="{Binding ChangeVirtualButtonsLayoutSettingsCommand}"/>
-                        <Label Grid.Row="0" Grid.Column="2" Classes="setting-value" Content="{Binding VirtualButtonsLayoutSettingDesc}"/>
-                        <Button Grid.Row="0" Grid.Column="3" Classes="setting-button right-button" Command="{Binding ChangeVirtualButtonsLayoutSettingsCommand}"/>
-                        <Rectangle Grid.Row="0" Grid.Column="0" Classes="divider" />
-
-                        <Label Grid.Row="1" Grid.Column="0" Classes="setting" Content="{x:Static assets:Strings.SettingsControlPadHaptics}"/>
-                        <Button Grid.Row="1" Grid.Column="1" Classes="setting-button left-button" Command="{Binding ChangeControlPadHapticsSettingsCommand}"/>
-                        <Label Grid.Row="1" Grid.Column="2" Classes="setting-value" Content="{Binding VirtualButtonsHapticsSettingDesc}"/>
-                        <Button Grid.Row="1" Grid.Column="3" Classes="setting-button right-button" Command="{Binding ChangeControlPadHapticsSettingsCommand}"/>
-                        <Rectangle Grid.Row="1" Grid.Column="0" Classes="divider" />
-
-                        <Button Grid.Row="2" Grid.Column="0" Grid.ColumnSpan="4" Classes="menuitem"
-                                Command="{Binding SettingsBackCommand}"
-                                Content="{x:Static assets:Strings.SettingsBack}" />
-                    </Grid>
-                    <Grid Margin="10 0 0 0" Grid.Row="1" RowDefinitions="*,Auto,Auto"
-                          ColumnDefinitions="*" VerticalAlignment="Stretch" HorizontalAlignment="Stretch" Classes="settingsgrid">
-                        <c:ControllerDiagramView Grid.Row="0" Grid.Column="0"  DataContext="{Binding ControllerDiagram}" />
-                        <Rectangle Grid.Row="1" Grid.Column="0" Classes="divider" />
-                        <Grid Grid.Row="2" Grid.Column="0" ColumnDefinitions="Auto,Auto" HorizontalAlignment="Center" Margin="0 40" ColumnSpacing="30">
-                            <Button Grid.Row="0" Grid.Column="0" Classes="indigo-button"
-                                    Content="{x:Static assets:Strings.ModifyControlBindings}"
-                                    Command="{Binding OpenKeyBindingsCommand}" />
-                        </Grid>
-                    </Grid>
-                </Grid>
-                <Grid IsVisible="{Binding ModsMenuOpen}" Classes="submenucontainer" RowDefinitions="Auto,*"
-                      VerticalAlignment="Stretch" HorizontalAlignment="Stretch">
-                    <Grid Grid.Row="0" ColumnDefinitions="*,Auto">
-                        <Label Grid.Column="0" Classes="header" Content="{x:Static assets:Strings.ModsHeader}" />
-                        <Button Grid.Column="1" Classes="pink-button" HorizontalAlignment="Right"
-                                Content="{x:Static assets:Strings.RefreshModList}"
-                                Command="{Binding OpenModMenuCommand}" />
-                    </Grid>
-                    <Grid Grid.Row="1" RowDefinitions="*,Auto,Auto" ColumnDefinitions="*" Classes="modlist"
-                          VerticalAlignment="Stretch" HorizontalAlignment="Stretch" IsVisible="{Binding !IsMobile}">
-                        <Label Grid.Column="0" Grid.Row="0"
-                               IsVisible="{Binding ModListEmpty}" Classes="list-empty"
-                               Content="{x:Static assets:Strings.NoModsDetectedInFolder}" />
-                        <ScrollViewer Grid.Row="0" Grid.Column="0" VerticalAlignment="Stretch" HorizontalAlignment="Stretch"
-                                      IsVisible="{Binding !ModListEmpty}" >
-                            <HeaderedItemsControl ItemsSource="{Binding ModList}">
-                                <HeaderedItemsControl.Header>
-                                    <Grid Classes="modlist" ColumnSpacing="12">
-                                        <Grid.ColumnDefinitions>
-                                            <ColumnDefinition Width="25*" />
-                                            <ColumnDefinition Width="12.5*" />
-                                            <ColumnDefinition Width="20*" />
-                                            <ColumnDefinition Width="20*" />
-                                            <ColumnDefinition Width="17.5*" />
-                                            <ColumnDefinition Width="5*" />
-                                        </Grid.ColumnDefinitions>
-
-                                        <Label Grid.Column="0" Grid.ColumnSpan="2" Classes="modlist-header"
-                                                Content="{x:Static assets:Strings.ModListModDetails}"/>
-                                        <Label Grid.Column="1" Classes="modlist-header"
-                                               Content="{x:Static assets:Strings.ModListModVersion}" />
-                                        <Label Grid.Column="2" Classes="modlist-header"
-                                               Content="{x:Static assets:Strings.ModListModTag}" />
-                                        <Label Grid.Column="3" Grid.ColumnSpan="2" Classes="modlist-header"
-                                               Content="{x:Static assets:Strings.ModListModCompatibility}" />
-                                        <Label Grid.Column="4" Classes="modlist-header"
-                                               Content="{x:Static assets:Strings.ModListModEnabled}" />
-                                    </Grid>
-                                </HeaderedItemsControl.Header>
-                                <HeaderedItemsControl.ItemTemplate>
-                                    <DataTemplate>
-                                        <Grid Classes="modlist" ColumnSpacing="12">
-                                            <Grid.ColumnDefinitions>
-                                                <ColumnDefinition Width="25*" />
-                                                <ColumnDefinition Width="12.5*" />
-                                                <ColumnDefinition Width="20*" />
-                                                <ColumnDefinition Width="20*" />
-                                                <ColumnDefinition Width="17.5*" />
-                                                <ColumnDefinition Width="5*" />
-                                            </Grid.ColumnDefinitions>
-
-                                            <StackPanel Grid.Column="0" Classes="modlist-col" Orientation="Horizontal" Spacing="10">
-                                                <Border Classes="modlist-modicon" Width="140" Height="140" Margin="10 10 10 0" >
-                                                    <Image Source="{Binding Icon}" Stretch="UniformToFill" />
-                                                </Border>
-                                                <StackPanel Orientation="Vertical" VerticalAlignment="Center" Spacing="2">
-                                                    <Label Classes="modlist-entry" Content="{Binding NameString}"  />
-                                                    <Label Classes="modlist-subentry" Content="{Binding AuthorString}"  />
-                                                </StackPanel>
-                                            </StackPanel>
-
-                                            <Label Grid.Column="1" Classes="modlist-col modlist-entry" VerticalAlignment="Center"
-                                                       Content="{Binding VersionString}" />
-
-                                            <StackPanel Grid.Column="2" Orientation="Vertical" VerticalAlignment="Center" Spacing="2">
-                                                <Label Classes="modlist-entry" Content="{Binding TagString}" />
-                                                <Label Classes="modlist-subentry" Content="{Binding TagTypeString}" />
-                                            </StackPanel>
-
-                                            <StackPanel Grid.Column="3" Classes="modlist-col" Orientation="Horizontal" Spacing="8">
-                                                <Image Width="50" Height="50" Source="{Binding CompatibilityIcon}" Stretch="Uniform" />
-                                                <StackPanel Orientation="Vertical" VerticalAlignment="Center" Spacing="2">
-                                                    <Label Classes="modlist-entry" Content="{Binding CompatibilityString}"  />
-                                                    <Label Classes="modlist-subentry" Content="{Binding CompatibilitySupportString}"  />
-                                                </StackPanel>
-                                            </StackPanel>
-
-                                            <CheckBox Grid.Column="4" IsVisible="{Binding IsCompatible}" Classes="modlist-col modlist-entry" Margin="10 0" IsChecked="{Binding Enabled}" />
-                                        </Grid>
-                                    </DataTemplate>
-                                </HeaderedItemsControl.ItemTemplate>
-                            </HeaderedItemsControl>
-                        </ScrollViewer>
-
-                        <Rectangle Grid.Row="1" Grid.Column="0" Classes="divider" />
-                        <Grid Grid.Row="2" Grid.Column="0" ColumnDefinitions="Auto,Auto" HorizontalAlignment="Center" Margin="0 40" ColumnSpacing="30">
-                            <Button Grid.Row="0" Grid.Column="0" Classes="indigo-button"
-                                    Content="{x:Static assets:Strings.OpenModsListFolder}"
-                                    IsVisible="{Binding ModListEmpty}"
-                                    Command="{Binding OpenModsFolderCommand}" />
-                            <Button Grid.Row="0" Grid.Column="0" Classes="gray-button"
-                                    Content="{x:Static assets:Strings.OpenModsListFolder}"
-                                    IsVisible="{Binding !ModListEmpty}"
-                                    Command="{Binding OpenModsFolderCommand}" />
-                            <Button Grid.Row="0" Grid.Column="1" Classes="indigo-button"
-                                    Content="{x:Static assets:Strings.ApplyChanges}"
-                                    IsVisible="{Binding !ModListEmpty}"
-                                    Command="{Binding ApplyModChangesCommand}" />
-                        </Grid>
-                    </Grid>
-                </Grid>
-                <Grid IsVisible="{Binding KeyBindingsSettingsMenuOpen}" Classes="submenucontainer" RowDefinitions="Auto,*,Auto,Auto"
-                      VerticalAlignment="Stretch" HorizontalAlignment="Stretch">
-                    <Label Grid.Row="0" Classes="header" Content="{x:Static assets:Strings.SettingsKeyBindingsHeader}" />
-                    <Grid VerticalAlignment="Stretch" HorizontalAlignment="Stretch" Margin="10 0 0 0" Grid.Row="1"
-                          RowDefinitions="*,Auto,Auto" ColumnDefinitions="*" Classes="settingsgrid">
-                        <ScrollViewer Grid.Row="0" Grid.Column="0" VerticalAlignment="Stretch" HorizontalAlignment="Stretch">
-                            <HeaderedItemsControl
-                                          ItemsSource="{Binding InputBindings}">
-                                <HeaderedItemsControl.Header>
-                                    <Grid ColumnDefinitions="*,Auto,Auto" Classes="settingsgrid">
-                                        <Label Grid.Column="0" Classes="binding" Content="{x:Static assets:Strings.KeyBindingsActionHeader}" />
-                                        <Label Grid.Column="1" Classes="binding-value"
-                                                Content="{x:Static assets:Strings.KeyBindingsKeyHeader}"/>
-                                        <Label Grid.Column="2" Classes="binding-value"
-                                                Content="{x:Static assets:Strings.KeyBindingsButtonHeader}" />
-                                    </Grid>
-                                </HeaderedItemsControl.Header>
-                                <HeaderedItemsControl.ItemTemplate>
-                                    <DataTemplate>
-                                        <Grid ColumnDefinitions="*,Auto,Auto" Classes="settingsgrid">
-                                            <Label Grid.Column="0" Classes="binding" Content="{Binding ActionDescription}" />
-                                            <Button Grid.Column="1" Classes="binding-value"
-                                                    Content="{Binding KeyDescription}"
-                                                    Command="{Binding #View.((vm:MainViewModel)DataContext)?.RecordControllerBindingCommand}"
-                                                    CommandParameter="{Binding $self}" Tag="Keyboard" />
-                                            <Button Grid.Column="2" Classes="binding-value"
-                                                    Content="{Binding ButtonDescription}"
-                                                    Command="{Binding #View.((vm:MainViewModel)DataContext)?.RecordControllerBindingCommand}"
-                                                    CommandParameter="{Binding $self}" Tag="Controller" />
-                                        </Grid>
-                                    </DataTemplate>
-                                </HeaderedItemsControl.ItemTemplate>
-                            </HeaderedItemsControl>
-                        </ScrollViewer>
-                    </Grid>
-                    <Rectangle Grid.Row="2" Grid.Column="0" Classes="divider"  />
-                    <Grid Grid.Row="3" Grid.Column="0" ColumnDefinitions="Auto,Auto" HorizontalAlignment="Center" Margin="0 40" ColumnSpacing="30">
-                        <Button Grid.Row="0" Grid.Column="0" Classes="pink-button"
-                                Content="{x:Static assets:Strings.ResetButton}" />
-                        <Button Grid.Row="0" Grid.Column="1" Classes="green-button"
-                                Command="{Binding OpenControllerSettingsMenuCommand}"
-                                Content="{x:Static assets:Strings.DoneButton}" />
-                    </Grid>
-                </Grid>
-                <Grid IsVisible="{Binding LegalMenuOpen}" Classes="submenucontainer" RowDefinitions="Auto,*,Auto,Auto"
-                      VerticalAlignment="Stretch" HorizontalAlignment="Stretch">
-                    <Label Grid.Row="0" Classes="header" Content="{x:Static assets:Strings.SettingsLegal}" />
-                    <Grid Grid.Row="1" RowDefinitions="Auto" ColumnDefinitions="Auto,Auto,Auto,Auto"
-                          VerticalAlignment="Stretch" HorizontalAlignment="Stretch">
-                    </Grid>
-                    <Rectangle Grid.Row="2" Grid.Column="0" Classes="divider"  />
-                    <Grid Grid.Row="3" Grid.Column="0" ColumnDefinitions="Auto,Auto" HorizontalAlignment="Center" Margin="0 40" ColumnSpacing="30">
-                        <Button Grid.Row="0" Grid.Column="1" Classes="indigo-button"
-                                Command="{Binding OpenSystemSettingsMenuCommand}"
-                                Content="{x:Static assets:Strings.SettingsBack}" />
-                    </Grid>
-                </Grid>
-                <Viewbox Stretch="Uniform" StretchDirection="Both">
-                    <Grid IsVisible="{Binding FeedbackModalOpen}" Classes="submenucontainer"
-                          RowDefinitions="Auto,Auto" ColumnDefinitions="Auto,Auto,Auto"
-                          VerticalAlignment="Stretch" HorizontalAlignment="Stretch">
-                        <Button Grid.Row="0" Grid.Column="0" Classes="feedback" Content="👍" Command="{Binding PositiveFeedbackCommand}" CommandParameter="{Binding #FeedbackCommentBox}"/>
-                        <Button Grid.Row="0" Grid.Column="1" Classes="feedback" Content="👎" Command="{Binding NegativeFeedbackCommand}" CommandParameter="{Binding #FeedbackCommentBox}"/>
-                        <Button Grid.Row="0" Grid.Column="2" Classes="feedback" Content="❗" Command="{Binding ProblemFeedbackCommand}" CommandParameter="{Binding #FeedbackCommentBox}"/>
-                        <TextBox x:Name="FeedbackCommentBox" Grid.Row="1" Grid.Column="0" Grid.ColumnSpan="3" PlaceholderText="Comment Here" FontSize="20"/>
-                    </Grid>
-                </Viewbox>
-            </Grid>
-            <StackPanel Grid.Row="2" Grid.Column="0" Grid.ColumnSpan="2" MinHeight="{Binding BottomPadding}"/>
-        </Grid>
-
-        <Border Grid.Row="0" Grid.Column="0" Grid.RowSpan="4" Classes="modaldimming"
-                IsVisible="{Binding DisplayModal}" />
-
-        <Grid Grid.Row="0" Grid.Column="0" Grid.RowSpan="4" VerticalAlignment="Center" HorizontalAlignment="Center"
-              IsVisible="{Binding DisplayModal}" Classes="modal"
-              RowDefinitions="Auto,Auto,Auto,Auto" ColumnDefinitions="*" XYFocus.NavigationModes="Enabled"
-              XYFocus.UpNavigationStrategy="Projection"
-              XYFocus.DownNavigationStrategy="Projection"
-              XYFocus.LeftNavigationStrategy="Projection"
-              XYFocus.RightNavigationStrategy="Projection">
-            <TextBlock Grid.Row="0" Classes="modal-header" Text="{Binding ModalHeader}"></TextBlock>
-            <TextBlock Grid.Row="1" Classes="modal" Text="{Binding ModalBody}"></TextBlock>
-            <Rectangle Grid.Row="2" Classes="divider" Margin="40 10" />
-            <StackPanel Grid.Row="3" Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="40 30 40 40" Spacing="30">
-                <Button Classes="gray-button" MinWidth="180" IsVisible="{Binding ShowBackButton}" Content="{x:Static assets:Strings.ModalBackButton}" CommandParameter="Back" Command="{Binding CloseModalCommand}" />
-                <Button Classes="pink-button" MinWidth="180" IsVisible="{Binding ShowCancelButton}" Content="{x:Static assets:Strings.ModalCancelButton}" CommandParameter="Cancel" Command="{Binding CloseModalCommand}" />
-                <Button Classes="indigo-button" MinWidth="180" IsVisible="{Binding ShowOkButton}" Content="{x:Static assets:Strings.ModalOkButton}" CommandParameter="Ok" Command="{Binding CloseModalCommand}" />
-                <Button Classes="green-button" MinWidth="180" IsVisible="{Binding ShowConfirmButton}" Content="{x:Static assets:Strings.ModalConfirmButton}" CommandParameter="Confirm" Command="{Binding CloseModalCommand}" />
-            </StackPanel>
-        </Grid>
+        </LayoutTransformControl>
 
     </Grid>
 </UserControl>

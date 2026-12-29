@@ -348,6 +348,8 @@ public partial class MainViewModel : ViewModelBase
 
     public bool DisplayVirtualControls => IsMobile && CurrentInputDriver == 0 && DualScreenBackend?.IsActive != true;
 
+    [Reactive] public partial double MenuScale { get; set; } = 1;
+
     public BorderQuality BorderQuality { get; set; } = BorderQuality.Q1440;
     [Reactive] public partial double BorderWidth { get; set; } = 3840;
     [Reactive] public partial double BorderHeight { get; set; } = 2160;
