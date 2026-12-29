@@ -856,7 +856,8 @@ public partial class MainViewModel : ViewModelBase
         }
 
         DisplayMenuOverlay = !DisplayMenuOverlay;
-        _pauseDriver.PushPauseState(DisplayMenuOverlay);
+        if (DisplayMenuOverlay)
+            _pauseDriver.PushPauseState(DisplayMenuOverlay);
         CurrentMenuPage = null;
         ShowSidebar = true;
 
@@ -871,6 +872,7 @@ public partial class MainViewModel : ViewModelBase
 
             _settingsChangesBuffer.Clear();
             WrapperSettings.Save(RetroWrapper.GetDirectoryForPlatform("settings"));
+            _pauseDriver.PushPauseState(false);
         }
     }
 
