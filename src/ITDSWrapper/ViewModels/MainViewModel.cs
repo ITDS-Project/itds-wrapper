@@ -552,7 +552,8 @@ public partial class MainViewModel : ViewModelBase
 
         _audioDevices = _audioBackend.GetDeviceNames();
         CurrentAudioDeviceIdx = 0;
-        SystemSettingsPage.CurrentAudioDevice = _audioDevices[CurrentAudioDeviceIdx];
+        if (_audioDevices.Count > 0)
+            SystemSettingsPage.CurrentAudioDevice = _audioDevices[CurrentAudioDeviceIdx];
 
         if (((App)Application.Current).CameraBackend is not null)
         {

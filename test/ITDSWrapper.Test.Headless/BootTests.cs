@@ -10,11 +10,13 @@ namespace ITDSWrapper.Test.Headless;
 public class BootTests : WrapperTestBase
 {
     [AvaloniaTest]
-    public void Boot_ReachesTitleScreen()
+    [TestCase(true)]
+    [TestCase(false)]
+    public void Boot_ReachesTitleScreen(bool emptyAudioDevices)
     {
         bool heardAudio = false;
 
-        OpenWrapper();
+        OpenWrapper(emptyAudioDevices: emptyAudioDevices);
 
         Assert.That(Helpers.WaitFor(() =>
         {

@@ -12,7 +12,8 @@
   </Folder>
   <Folder Name="/test/">
     <Project Path="test/ITDSWrapper.Test.Headless/ITDSWrapper.Test.Headless.csproj" />
-    <Project Path="test\ITDSWrapper.Test.Unit\ITDSWrapper.Test.Unit.csproj" />
+    <Project Path="test/ITDSWrapper.Test.Unit/ITDSWrapper.Test.Unit.csproj" />
+    <Project Path="test/ITDSWrapper.Test.Android/ITDSWrapper.Test.Android.csproj" />
   </Folder>
   <Project Path="SteamworksHelper/SteamworksHelper.csproj" />
 </Solution>

@@ -5,6 +5,7 @@ namespace ITDSWrapper.Test.Headless;
 
 public class HeadlessAudioBackend : IAudioBackend
 {
+    public List<string> DeviceNames { get; set; } = ["headless 1", "headless 2"];
     public string? CurrentDevice { get; set; }
     public byte[] CurrentSamples { get; private set; } = [];
     public bool IsPaused { get; private set; }
@@ -32,6 +33,6 @@ public class HeadlessAudioBackend : IAudioBackend
 
     public List<string> GetDeviceNames()
     {
-        return ["headless 1", "headless 2"];
+        return DeviceNames;
     }
 }

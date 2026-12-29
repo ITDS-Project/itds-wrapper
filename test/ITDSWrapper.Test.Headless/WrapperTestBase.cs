@@ -56,7 +56,8 @@ public abstract class WrapperTestBase
         }
     }
 
-    protected void OpenWrapper(Settings? settings = null, bool startPaused = false, bool mobile = false)
+    protected void OpenWrapper(Settings? settings = null, bool startPaused = false, bool mobile = false,
+        bool emptyAudioDevices = false)
     {
         if (settings is not null || !File.Exists(Path.Combine(SettingsDir, "settings.json")))
         {
@@ -72,6 +73,10 @@ public abstract class WrapperTestBase
         if (startPaused)
         {
             PauseDriver.PushPauseState(true);
+        }
+        if (emptyAudioDevices)
+        {
+            Audio.DeviceNames.Clear();
         }
 
         App app = (App)Application.Current!;
