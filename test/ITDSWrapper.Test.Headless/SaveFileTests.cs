@@ -32,7 +32,7 @@ public class SaveFileTests : WrapperTestBase
         File.WriteAllBytes(HeadlessStorageProviderFactory.PickedFile, save);
         LogInterpreter!.ReachedTitleScreen = false;
         Window!.ClickButton(Strings.SettingsImportSave);
-        Assert.That(Helpers.WaitFor(() => MainVm!.DisplayModal), Is.True);
+        Assert.That(Helpers.WaitFor(() => MainVm!.Modal is not null), Is.True);
         Window!.ClickButton(modalButton);
     }
 
@@ -65,7 +65,7 @@ public class SaveFileTests : WrapperTestBase
         OpenWithSave();
 
         ImportSave(_newSave, Strings.ModalCancelButton);
-        Assert.That(MainVm?.DisplayModal, Is.False);
+        Assert.That(MainVm?.Modal, Is.Null);
 
         Window!.PressKey(PhysicalKey.Escape);
         Assert.That(Helpers.WaitFor(() => LogInterpreter!.ReachedTitleScreen, 5), Is.False);

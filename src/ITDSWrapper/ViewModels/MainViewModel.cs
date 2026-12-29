@@ -28,6 +28,7 @@ using ITDSWrapper.Haptics;
 using ITDSWrapper.Input;
 using ITDSWrapper.Mods;
 using ITDSWrapper.Playtest;
+using ITDSWrapper.ViewModels.Components;
 using ITDSWrapper.ViewModels.Controls;
 using ITDSWrapper.Views;
 using Libretro.NET;
@@ -56,28 +57,7 @@ public partial class MainViewModel : ViewModelBase
     [Reactive] public partial bool ExtendClientArea { get; set; }
     [Reactive] public partial string WindowingModeDesc { get; set; } = Strings.WindowStateFullScreen;
 
-    [Reactive] public partial bool DisplayModal { get; set; }
-    [Reactive] public partial string ModalHeader { get; set; }
-    [Reactive] public partial string ModalBody { get; set; }
-    [Reactive] public partial Action<ModalButton> ModalOnClick { get; set; }
-    [Reactive] public partial int ModalPageIndex { get; set; }
-
-    public AvaloniaList<ModalButton> ModalButtons
-    {
-        get;
-        set
-        {
-            field = value;
-            this.RaisePropertyChanged(nameof(ShowBackButton));
-            this.RaisePropertyChanged(nameof(ShowCancelButton));
-            this.RaisePropertyChanged(nameof(ShowOkButton));
-            this.RaisePropertyChanged(nameof(ShowConfirmButton));
-        }
-    } = [];
-    public bool ShowBackButton => ModalButtons.Contains(ModalButton.Back);
-    public bool ShowCancelButton => ModalButtons.Contains(ModalButton.Cancel);
-    public bool ShowOkButton => ModalButtons.Contains(ModalButton.Ok);
-    public bool ShowConfirmButton => ModalButtons.Contains(ModalButton.Confirm);
+    [Reactive] public partial ModalViewModel? Modal { get; set; }
 
     private bool _ignoreFullScreenReposition;
 
@@ -888,37 +868,20 @@ public partial class MainViewModel : ViewModelBase
         }
     }
 
-    public enum ModalButton
-    {
-        Back,
-        Cancel,
-        Ok,
-        Confirm,
-    }
-
     public void ShowModal(string header, string body, AvaloniaList<ModalButton> buttons, Action<ModalButton> onClick)
     {
-        DisplayModal = true;
-        ModalHeader = header;
-        ModalBody = body;
-        ModalButtons = buttons;
-        ModalOnClick = onClick;
-        ModalPageIndex = 0;
+        Modal = new(header, body, buttons, onClick, 0, CloseModalCommand);
     }
 
     private void CloseModal(string button)
     {
-        DisplayModal = false;
-        ModalHeader = string.Empty;
-        ModalBody = string.Empty;
-        ModalButtons = [];
-
-        ModalOnClick.Invoke(Enum.Parse<ModalButton>(button));
+        Modal?.OnClick.Invoke(Enum.Parse<ModalButton>(button));
+        Modal = null;
     }
 
     private void ToggleMenuOverlay()
     {
-        if (DisplayModal)
+        if (Modal is not null)
         {
             return;
         }
@@ -1530,7 +1493,7 @@ public partial class MainViewModel : ViewModelBase
                             {
                                 CloseSubMenu();
                             }
-                            else if (DisplayMenuOverlay && !DisplayModal)
+                            else if (DisplayMenuOverlay && Modal is null)
                             {
                                 ToggleMenuOverlay();
                             }

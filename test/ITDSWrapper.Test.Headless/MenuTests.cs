@@ -105,17 +105,17 @@ public class MenuTests : WrapperTestBase
         Window!.ClickButton(Strings.SettingsQuitToDesktop);
         using (Assert.EnterMultipleScope())
         {
-            Assert.That(MainVm?.DisplayModal, Is.True);
-            Assert.That(MainVm?.ModalBody, Is.EqualTo(Strings.ConfirmQuitToDesktop));
+            Assert.That(MainVm?.Modal, Is.Not.Null);
+            Assert.That(MainVm?.Modal?.ModalBody, Is.EqualTo(Strings.ConfirmQuitToDesktop));
         }
         CaptureFrame();
 
         Window!.PressKey(PhysicalKey.Escape);
-        Assert.That(MainVm?.DisplayModal, Is.True);
+        Assert.That(MainVm?.Modal, Is.Not.Null);
         AssertMenuOpen(true);
 
         Window!.ClickButton(Strings.ModalCancelButton);
-        Assert.That(MainVm?.DisplayModal, Is.False);
+        Assert.That(MainVm?.Modal, Is.Null);
         AssertMenuOpen(true);
     }
 }

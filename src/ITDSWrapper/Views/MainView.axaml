@@ -4,6 +4,7 @@
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:vm="using:ITDSWrapper.ViewModels"
              xmlns:c="using:ITDSWrapper.Views.Controls"
+             xmlns:cm="using:ITDSWrapper.Views.Components"
              xmlns:g="using:ITDSWrapper.Graphics"
              xmlns:assets="using:ITDSWrapper.Assets"
              xmlns:mpv="using:HanumanInstitute.LibMpv.Avalonia"
@@ -437,26 +438,8 @@
                     <StackPanel Grid.Row="2" Grid.Column="0" Grid.ColumnSpan="2" MinHeight="{Binding BottomPadding}"/>
                 </Grid>
 
-                <Border Grid.Row="0" Grid.Column="0" Grid.RowSpan="4" Classes="modaldimming"
-                        IsVisible="{Binding DisplayModal}" />
-
-                <Grid Grid.Row="0" Grid.Column="0" Grid.RowSpan="4" VerticalAlignment="Center" HorizontalAlignment="Center"
-                      IsVisible="{Binding DisplayModal}" Classes="modal"
-                      RowDefinitions="Auto,Auto,Auto,Auto" ColumnDefinitions="*" XYFocus.NavigationModes="Enabled"
-                      XYFocus.UpNavigationStrategy="Projection"
-                      XYFocus.DownNavigationStrategy="Projection"
-                      XYFocus.LeftNavigationStrategy="Projection"
-                      XYFocus.RightNavigationStrategy="Projection">
-                    <TextBlock Grid.Row="0" Classes="modal-header" Text="{Binding ModalHeader}"></TextBlock>
-                    <TextBlock Grid.Row="1" Classes="modal" Text="{Binding ModalBody}"></TextBlock>
-                    <Rectangle Grid.Row="2" Classes="divider" Margin="40 10" />
-                    <StackPanel Grid.Row="3" Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="40 30 40 40" Spacing="30">
-                        <Button Classes="gray-button" MinWidth="180" IsVisible="{Binding ShowBackButton}" Content="{x:Static assets:Strings.ModalBackButton}" CommandParameter="Back" Command="{Binding CloseModalCommand}" />
-                        <Button Classes="pink-button" MinWidth="180" IsVisible="{Binding ShowCancelButton}" Content="{x:Static assets:Strings.ModalCancelButton}" CommandParameter="Cancel" Command="{Binding CloseModalCommand}" />
-                        <Button Classes="indigo-button" MinWidth="180" IsVisible="{Binding ShowOkButton}" Content="{x:Static assets:Strings.ModalOkButton}" CommandParameter="Ok" Command="{Binding CloseModalCommand}" />
-                        <Button Classes="green-button" MinWidth="180" IsVisible="{Binding ShowConfirmButton}" Content="{x:Static assets:Strings.ModalConfirmButton}" CommandParameter="Confirm" Command="{Binding CloseModalCommand}" />
-                    </StackPanel>
-                </Grid>
+                <cm:ModalView Grid.Row="0" Grid.Column="0" Grid.RowSpan="4" DataContext="{Binding Modal}"
+                              IsVisible="{Binding ., Converter={x:Static ObjectConverters.IsNotNull}}"/>
             </Grid>
         </LayoutTransformControl>
 
