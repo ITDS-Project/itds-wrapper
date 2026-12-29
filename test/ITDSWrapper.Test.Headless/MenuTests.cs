@@ -18,18 +18,6 @@ public class MenuTests : WrapperTestBase
         }
     }
 
-    private void AssertSubmenuOpen(bool system = false, bool controller = false, bool keyBindings = false,
-        bool mods = false)
-    {
-        using (Assert.EnterMultipleScope())
-        {
-            Assert.That(MainVm?.SystemSettingsMenuOpen, Is.EqualTo(system));
-            Assert.That(MainVm?.ControllerSettingsMenuOpen, Is.EqualTo(controller));
-            Assert.That(MainVm?.KeyBindingsSettingsMenuOpen, Is.EqualTo(keyBindings));
-            Assert.That(MainVm?.ModsMenuOpen, Is.EqualTo(mods));
-        }
-    }
-
     [AvaloniaTest]
     public void Menu_EscapeOpensAndClosesMenu()
     {
@@ -38,7 +26,7 @@ public class MenuTests : WrapperTestBase
 
         Window!.PressKey(PhysicalKey.Escape);
         AssertMenuOpen(true);
-        AssertSubmenuOpen();
+        Assert.That(MainVm?.CurrentMenuPage, Is.Null);
         CaptureFrame();
 
         Window!.PressKey(PhysicalKey.Escape);
@@ -63,20 +51,23 @@ public class MenuTests : WrapperTestBase
         Window!.PressKey(PhysicalKey.Escape);
 
         Window!.ClickButton(Strings.SystemSettings);
-        AssertSubmenuOpen(system: true);
+        Assert.That(MainVm?.CurrentMenuPage, Is.EqualTo(MainVm?.SystemSettingsPage));
         CaptureFrame();
 
         Window!.ClickButton(Strings.SettingsController);
-        AssertSubmenuOpen(controller: true);
+        Assert.That(MainVm?.CurrentMenuPage, Is.EqualTo(MainVm?.ControlsPage));
         CaptureFrame();
 
         Window!.ClickButton(Strings.ModsHeader);
-        AssertSubmenuOpen(mods: true);
+        Assert.That(MainVm?.CurrentMenuPage, Is.EqualTo(MainVm?.ModsPage));
         CaptureFrame();
 
         Window!.ClickButton(Strings.SystemSettings);
-        AssertSubmenuOpen(system: true);
-        Assert.That(MainVm?.ShowSidebar, Is.True);
+        using (Assert.EnterMultipleScope())
+        {
+            Assert.That(MainVm?.CurrentMenuPage, Is.EqualTo(MainVm?.SystemSettingsPage));
+            Assert.That(MainVm?.ShowSidebar, Is.True);
+        }
         AssertMenuOpen(true);
     }
 
@@ -88,12 +79,12 @@ public class MenuTests : WrapperTestBase
         Window!.ClickButton(Strings.SettingsController);
 
         Window!.ClickButton(Strings.ModifyControlBindings);
-        AssertSubmenuOpen(keyBindings: true);
-        Assert.That(MainVm?.InputBindings, Has.Count.EqualTo(12));
+        Assert.That(MainVm?.CurrentMenuPage, Is.EqualTo(MainVm?.KeyBindingsPage));
+        Assert.That(MainVm?.KeyBindingsPage.InputBindings, Has.Count.EqualTo(12));
         CaptureFrame();
 
         Window!.ClickButton(Strings.DoneButton);
-        AssertSubmenuOpen(controller: true);
+        Assert.That(MainVm?.CurrentMenuPage, Is.EqualTo(MainVm?.ControlsPage));
     }
 
     [AvaloniaTest]
@@ -105,17 +96,17 @@ public class MenuTests : WrapperTestBase
         Window!.ClickButton(Strings.SettingsQuitToDesktop);
         using (Assert.EnterMultipleScope())
         {
-            Assert.That(MainVm?.DisplayModal, Is.True);
-            Assert.That(MainVm?.ModalBody, Is.EqualTo(Strings.ConfirmQuitToDesktop));
+            Assert.That(MainVm?.Modal, Is.Not.Null);
+            Assert.That(MainVm?.Modal?.ModalBody, Is.EqualTo(Strings.ConfirmQuitToDesktop));
         }
         CaptureFrame();
 
         Window!.PressKey(PhysicalKey.Escape);
-        Assert.That(MainVm?.DisplayModal, Is.True);
+        Assert.That(MainVm?.Modal, Is.Not.Null);
         AssertMenuOpen(true);
 
         Window!.ClickButton(Strings.ModalCancelButton);
-        Assert.That(MainVm?.DisplayModal, Is.False);
+        Assert.That(MainVm?.Modal, Is.Null);
         AssertMenuOpen(true);
     }
 }

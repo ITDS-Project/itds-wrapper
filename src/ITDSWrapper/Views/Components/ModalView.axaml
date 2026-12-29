@@ -1,0 +1,31 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450"
+             xmlns:vm="using:ITDSWrapper.ViewModels.Components"
+             xmlns:assets="clr-namespace:ITDSWrapper.Assets"
+             x:DataType="vm:ModalViewModel"
+             x:Class="ITDSWrapper.Views.Components.ModalView">
+    <Grid>
+        <Border Classes="modaldimming" />
+
+        <Grid VerticalAlignment="Center" HorizontalAlignment="Center" Classes="modal"
+              RowDefinitions="Auto,Auto,Auto,Auto" ColumnDefinitions="*" XYFocus.NavigationModes="Enabled"
+              XYFocus.UpNavigationStrategy="Projection"
+              XYFocus.DownNavigationStrategy="Projection"
+              XYFocus.LeftNavigationStrategy="Projection"
+              XYFocus.RightNavigationStrategy="Projection">
+            <TextBlock Grid.Row="0" Classes="modal-header" Text="{Binding ModalHeader}"></TextBlock>
+            <TextBlock Grid.Row="1" Classes="modal" Text="{Binding ModalBody}"></TextBlock>
+            <Rectangle Grid.Row="2" Classes="divider" Margin="40 10" />
+            <StackPanel Grid.Row="3" Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="40 30 40 40" Spacing="30">
+                <Button Classes="gray-button" MinWidth="180" IsVisible="{Binding ShowBackButton}" Content="{x:Static assets:Strings.ModalBackButton}" CommandParameter="Back" Command="{Binding CloseModalCommand}" />
+                <Button Classes="pink-button" MinWidth="180" IsVisible="{Binding ShowCancelButton}" Content="{x:Static assets:Strings.ModalCancelButton}" CommandParameter="Cancel" Command="{Binding CloseModalCommand}" />
+                <Button Classes="indigo-button" MinWidth="180" IsVisible="{Binding ShowOkButton}" Content="{x:Static assets:Strings.ModalOkButton}" CommandParameter="Ok" Command="{Binding CloseModalCommand}" />
+                <Button Classes="green-button" MinWidth="180" IsVisible="{Binding ShowConfirmButton}" Content="{x:Static assets:Strings.ModalConfirmButton}" CommandParameter="Confirm" Command="{Binding CloseModalCommand}" />
+            </StackPanel>
+        </Grid>
+    </Grid>
+</UserControl>
+

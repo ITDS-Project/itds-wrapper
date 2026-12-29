@@ -1,0 +1,115 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450"
+             xmlns:vm="using:ITDSWrapper.ViewModels.Components"
+             xmlns:assets="clr-namespace:ITDSWrapper.Assets"
+             x:DataType="vm:ModsMenuPageViewModel"
+             x:Class="ITDSWrapper.Views.Components.ModsMenuPageView">
+
+    <Grid Classes="submenucontainer" RowDefinitions="Auto,*" VerticalAlignment="Stretch" HorizontalAlignment="Stretch">
+        <Grid Grid.Row="0" ColumnDefinitions="*,Auto">
+            <Label Grid.Column="0" Classes="header" Content="{x:Static assets:Strings.ModsHeader}" />
+            <Button Grid.Column="1" Classes="pink-button" HorizontalAlignment="Right"
+                    Content="{x:Static assets:Strings.RefreshModList}"
+                    Command="{Binding RefreshModMenuCommand}" />
+        </Grid>
+        <Grid Grid.Row="1" RowDefinitions="*,Auto,Auto" ColumnDefinitions="*" Classes="modlist"
+              VerticalAlignment="Stretch" HorizontalAlignment="Stretch" IsVisible="{Binding !IsMobile}">
+            <Label Grid.Column="0" Grid.Row="0"
+                   IsVisible="{Binding ModListEmpty}" Classes="list-empty"
+                   Content="{x:Static assets:Strings.NoModsDetectedInFolder}" />
+            <ScrollViewer Grid.Row="0" Grid.Column="0" VerticalAlignment="Stretch" HorizontalAlignment="Stretch"
+                          IsVisible="{Binding !ModListEmpty}">
+                <HeaderedItemsControl ItemsSource="{Binding ModList}">
+                    <HeaderedItemsControl.Header>
+                        <Grid Classes="modlist" ColumnSpacing="12">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="25*" />
+                                <ColumnDefinition Width="12.5*" />
+                                <ColumnDefinition Width="20*" />
+                                <ColumnDefinition Width="20*" />
+                                <ColumnDefinition Width="17.5*" />
+                                <ColumnDefinition Width="5*" />
+                            </Grid.ColumnDefinitions>
+
+                            <Label Grid.Column="0" Grid.ColumnSpan="2" Classes="modlist-header"
+                                   Content="{x:Static assets:Strings.ModListModDetails}" />
+                            <Label Grid.Column="1" Classes="modlist-header"
+                                   Content="{x:Static assets:Strings.ModListModVersion}" />
+                            <Label Grid.Column="2" Classes="modlist-header"
+                                   Content="{x:Static assets:Strings.ModListModTag}" />
+                            <Label Grid.Column="3" Grid.ColumnSpan="2" Classes="modlist-header"
+                                   Content="{x:Static assets:Strings.ModListModCompatibility}" />
+                            <Label Grid.Column="4" Classes="modlist-header"
+                                   Content="{x:Static assets:Strings.ModListModEnabled}" />
+                        </Grid>
+                    </HeaderedItemsControl.Header>
+                    <HeaderedItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <Grid Classes="modlist" ColumnSpacing="12">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="25*" />
+                                    <ColumnDefinition Width="12.5*" />
+                                    <ColumnDefinition Width="20*" />
+                                    <ColumnDefinition Width="20*" />
+                                    <ColumnDefinition Width="17.5*" />
+                                    <ColumnDefinition Width="5*" />
+                                </Grid.ColumnDefinitions>
+
+                                <StackPanel Grid.Column="0" Classes="modlist-col" Orientation="Horizontal" Spacing="10">
+                                    <Border Classes="modlist-modicon" Width="140" Height="140" Margin="10 10 10 0">
+                                        <Image Source="{Binding Icon}" Stretch="UniformToFill" />
+                                    </Border>
+                                    <StackPanel Orientation="Vertical" VerticalAlignment="Center" Spacing="2">
+                                        <Label Classes="modlist-entry" Content="{Binding NameString}" />
+                                        <Label Classes="modlist-subentry" Content="{Binding AuthorString}" />
+                                    </StackPanel>
+                                </StackPanel>
+
+                                <Label Grid.Column="1" Classes="modlist-col modlist-entry" VerticalAlignment="Center"
+                                       Content="{Binding VersionString}" />
+
+                                <StackPanel Grid.Column="2" Orientation="Vertical" VerticalAlignment="Center"
+                                            Spacing="2">
+                                    <Label Classes="modlist-entry" Content="{Binding TagString}" />
+                                    <Label Classes="modlist-subentry" Content="{Binding TagTypeString}" />
+                                </StackPanel>
+
+                                <StackPanel Grid.Column="3" Classes="modlist-col" Orientation="Horizontal" Spacing="8">
+                                    <Image Width="50" Height="50" Source="{Binding CompatibilityIcon}"
+                                           Stretch="Uniform" />
+                                    <StackPanel Orientation="Vertical" VerticalAlignment="Center" Spacing="2">
+                                        <Label Classes="modlist-entry" Content="{Binding CompatibilityString}" />
+                                        <Label Classes="modlist-subentry"
+                                               Content="{Binding CompatibilitySupportString}" />
+                                    </StackPanel>
+                                </StackPanel>
+
+                                <CheckBox Grid.Column="4" IsVisible="{Binding IsCompatible}"
+                                          Classes="modlist-col modlist-entry" Margin="10 0"
+                                          IsChecked="{Binding Enabled}" />
+                            </Grid>
+                        </DataTemplate>
+                    </HeaderedItemsControl.ItemTemplate>
+                </HeaderedItemsControl>
+            </ScrollViewer>
+
+            <Rectangle Grid.Row="1" Grid.Column="0" Classes="divider" />
+            <Grid Grid.Row="2" Grid.Column="0" ColumnDefinitions="Auto,Auto" HorizontalAlignment="Center" Margin="0 40"
+                  ColumnSpacing="30">
+                <Button Grid.Row="0" Grid.Column="0"
+                        Classes.gray-button="{Binding ModListEmpty}"
+                        Classes.indigo-button="{Binding !ModListEmpty}"
+                        Content="{x:Static assets:Strings.OpenModsListFolder}"
+                        Command="{Binding OpenModsFolderCommand}" />
+                <Button Grid.Row="0" Grid.Column="1" Classes="indigo-button"
+                        Content="{x:Static assets:Strings.ApplyChanges}"
+                        IsVisible="{Binding !ModListEmpty}"
+                        Command="{Binding ApplyModChangesCommand}" />
+            </Grid>
+        </Grid>
+    </Grid>
+</UserControl>
+

@@ -1,0 +1,24 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450"
+             xmlns:vm="using:ITDSWrapper.ViewModels.Components"
+             xmlns:assets="clr-namespace:ITDSWrapper.Assets"
+             x:DataType="vm:LegalMenuPageViewModel"
+             x:Class="ITDSWrapper.Views.Components.LegalMenuPageView">
+    <Grid Classes="submenucontainer" RowDefinitions="Auto,*,Auto,Auto" VerticalAlignment="Stretch"
+          HorizontalAlignment="Stretch">
+        <Label Grid.Row="0" Classes="header" Content="{x:Static assets:Strings.SettingsLegal}" />
+        <Grid Grid.Row="1" RowDefinitions="Auto" ColumnDefinitions="Auto,Auto,Auto,Auto"
+              VerticalAlignment="Stretch" HorizontalAlignment="Stretch">
+        </Grid>
+        <Rectangle Grid.Row="2" Grid.Column="0" Classes="divider" />
+        <Grid Grid.Row="3" Grid.Column="0" ColumnDefinitions="Auto,Auto" HorizontalAlignment="Center" Margin="0 40"
+              ColumnSpacing="30">
+            <Button Grid.Row="0" Grid.Column="1" Classes="indigo-button"
+                    Command="{Binding OpenSystemSettingsMenuCommand}"
+                    Content="{x:Static assets:Strings.SettingsBack}" />
+        </Grid>
+    </Grid>
+</UserControl>

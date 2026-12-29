@@ -1,0 +1,23 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450"
+             xmlns:vm="using:ITDSWrapper.ViewModels.Components"
+             x:DataType="vm:FeedbackMenuPageViewModel"
+             x:Class="ITDSWrapper.Views.Components.FeedbackMenuPageView">
+    <Viewbox Stretch="Uniform" StretchDirection="Both">
+        <Grid Classes="submenucontainer" RowDefinitions="Auto,Auto" ColumnDefinitions="Auto,Auto,Auto"
+              VerticalAlignment="Stretch" HorizontalAlignment="Stretch">
+            <Button Grid.Row="0" Grid.Column="0" Classes="feedback" Content="👍"
+                    Command="{Binding PositiveFeedbackCommand}" CommandParameter="{Binding #FeedbackCommentBox}" />
+            <Button Grid.Row="0" Grid.Column="1" Classes="feedback" Content="👎"
+                    Command="{Binding NegativeFeedbackCommand}" CommandParameter="{Binding #FeedbackCommentBox}" />
+            <Button Grid.Row="0" Grid.Column="2" Classes="feedback" Content="❗"
+                    Command="{Binding ProblemFeedbackCommand}" CommandParameter="{Binding #FeedbackCommentBox}" />
+            <TextBox x:Name="FeedbackCommentBox" Grid.Row="1" Grid.Column="0" Grid.ColumnSpan="3"
+                     PlaceholderText="Comment Here" FontSize="20" />
+        </Grid>
+    </Viewbox>
+</UserControl>
+

@@ -30,7 +30,7 @@ public class KeyBindingTests : WrapperTestBase
 
     private InputBinding GetBinding(uint action)
     {
-        return MainVm!.InputBindings.First(b => b.Action == action);
+        return MainVm!.KeyBindingsPage.InputBindings.First(b => b.Action == action);
     }
 
     private Button GetKeyButton(uint action)
