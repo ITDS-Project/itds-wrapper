@@ -67,7 +67,7 @@ public class MobileViewTests : WrapperTestBase
         foreach ((VirtualButtonViewModel? button, uint id) in buttons)
         {
             Window!.MouseDown(GetPoint(button), MouseButton.Left);
-            Assert.That(GetPressedButtons(), Is.EqualTo(new[] { id }), button?.Label);
+            Assert.That(GetPressedButtons(), Is.EqualTo([id]), button?.Label);
             Window!.MouseUp(GetPoint(button), MouseButton.Left);
             Assert.That(GetPressedButtons(), Is.Empty, button?.Label);
         }
@@ -79,16 +79,15 @@ public class MobileViewTests : WrapperTestBase
         OpenMobileToTitleScreen();
 
         Window!.MouseDown(GetPoint(MainVm!.Dpad, 0.5, 0.1), MouseButton.Left);
-        Assert.That(GetPressedButtons(), Is.EqualTo(new[] { RetroBindings.RETRO_DEVICE_ID_JOYPAD_UP }));
+        Assert.That(GetPressedButtons(), Is.EqualTo([RetroBindings.RETRO_DEVICE_ID_JOYPAD_UP]));
 
         Window!.MouseMove(GetPoint(MainVm!.Dpad, 0.9, 0.5));
-        Assert.That(GetPressedButtons(), Is.EqualTo(new[] { RetroBindings.RETRO_DEVICE_ID_JOYPAD_RIGHT }));
+        Assert.That(GetPressedButtons(), Is.EqualTo([RetroBindings.RETRO_DEVICE_ID_JOYPAD_RIGHT]));
 
         Window!.MouseMove(GetPoint(MainVm!.Dpad, 0.15, 0.85));
-        Assert.That(GetPressedButtons(), Is.EquivalentTo(new[]
-        {
+        Assert.That(GetPressedButtons(), Is.EquivalentTo([
             RetroBindings.RETRO_DEVICE_ID_JOYPAD_DOWN, RetroBindings.RETRO_DEVICE_ID_JOYPAD_LEFT,
-        }));
+        ]));
 
         Window!.MouseUp(GetPoint(MainVm!.Dpad, 0.15, 0.85), MouseButton.Left);
         Assert.That(GetPressedButtons(), Is.Empty);
