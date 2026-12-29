@@ -195,7 +195,7 @@ jobs:
       env:
         NUM: ${{ github.run_number }}
       run: |
-        echo ::set-env name=AndroidVersion::$(($NUM+260))
+        echo "AndroidVersion=$(($NUM+260))" >> $GITHUB_ENV
 
     - name: Set-up s5cmd
       uses: ITDS-Project/action-setup-s5cmd@windows-and-noflaky
