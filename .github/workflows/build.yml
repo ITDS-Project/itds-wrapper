@@ -42,6 +42,9 @@ on:
       APPSTORE_API_PRIVATE_KEY:
         description: Apple app store API private key
         required: false
+      ANDROID_KEYSTORE_BASE64:
+        description: Base64-encoded Android keystore data
+        required: false
       ANDROID_KEYSTORE_PASS:
         description: Android keystore password
         required: false
@@ -50,6 +53,9 @@ on:
         required: false
       ANDROID_KEY_ALIAS:
         description: Android signing key alias
+        required: false
+      SERVICE_ACCOUNT_JSON:
+        description: Android service account description
         required: false
       STEAM_USERNAME:
         description: Steam username for uploading build
@@ -64,7 +70,6 @@ on:
 env:
   Version: ${{ inputs.version == '' && format('1.1.{0}', github.run_number) || inputs.version }}
   AssemblyVersion: ${{ inputs.version == '' && format('1.1.{0}', github.run_number) || inputs.version }}
-  AndroidVersion: ${{ github.run_number }}
 
 jobs:
   build-ios-wrapper:
@@ -186,6 +191,12 @@ jobs:
       uses: actions/setup-dotnet@v6
       with:
         dotnet-version: '10.0.x'
+    - name: run number with offset
+      env:
+        NUM: ${{ github.run_number }}
+      run: |
+        echo "AndroidVersion=$(($NUM+260))" >> $GITHUB_ENV
+
     - name: Set-up s5cmd
       uses: ITDS-Project/action-setup-s5cmd@windows-and-noflaky
       with:
