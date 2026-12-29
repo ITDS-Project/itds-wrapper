@@ -42,6 +42,9 @@ on:
       APPSTORE_API_PRIVATE_KEY:
         description: Apple app store API private key
         required: false
+      ANDROID_KEYSTORE_BASE64:
+        description: Base64-encoded Android keystore data
+        required: false
       ANDROID_KEYSTORE_PASS:
         description: Android keystore password
         required: false
