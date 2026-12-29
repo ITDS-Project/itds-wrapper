@@ -42,7 +42,6 @@ namespace ITDSWrapper.ViewModels;
 public partial class MainViewModel : ViewModelBase
 {
     public static bool IsMobile { get; set; } = OperatingSystem.IsAndroid() || OperatingSystem.IsIOS();
-    public static bool CanSelectAudioDevice => !IsMobile && !OperatingSystem.IsMacOS();
     private bool _shown;
 
     public Control? Top { get; set; }
@@ -52,10 +51,19 @@ public partial class MainViewModel : ViewModelBase
         ScreenLayout,
     }
 
+    [Reactive] public partial MenuPageViewModel? CurrentMenuPage { get; set; }
+
+    public SystemSettingsMenuPageViewModel SystemSettingsPage { get; }
+    public ControlsMenuPageViewModel ControlsPage { get; }
+    public ModsMenuPageViewModel ModsPage { get; }
+    public FeedbackMenuPageViewModel FeedbackPage { get; }
+    public KeyBindingsMenuPageViewModel KeyBindingsPage { get; }
+
+    [Reactive] public partial bool ShowSidebar { get; set; }
+
     [Reactive] public partial WindowState WindowState { get; set; }
     [Reactive] public partial WindowDecorations Decorations { get; set; }
     [Reactive] public partial bool ExtendClientArea { get; set; }
-    [Reactive] public partial string WindowingModeDesc { get; set; } = Strings.WindowStateFullScreen;
 
     [Reactive] public partial ModalViewModel? Modal { get; set; }
 
@@ -66,14 +74,10 @@ public partial class MainViewModel : ViewModelBase
         get => (int)WrapperSettings.WindowingMode;
         set
         {
+            if (value < 0 || value >= Enum.GetValues<WindowingMode>().Length)
+                return;
+
             WrapperSettings.WindowingMode = (WindowingMode)value;
-            if (value >= 0 && value < Enum.GetNames<WindowingMode>().Length)
-            {
-                WindowingModeDesc = new[]
-                {
-                    Strings.WindowStateFullScreen, Strings.WindowStateBorderless, Strings.WindowStateWindowed
-                }[value];
-            }
 
             switch (WrapperSettings.WindowingMode)
             {
@@ -147,9 +151,6 @@ public partial class MainViewModel : ViewModelBase
         }
     }
 
-    [Reactive] public partial bool TargetScreenLayoutLocked { get; set; } = false;
-    [Reactive] public partial string TargetScreenLayoutDesc { get; set; } = Strings.ScreenLayoutTopBottom;
-
     public int TargetScreenLayoutOptionIdx
     {
         get;
@@ -158,10 +159,6 @@ public partial class MainViewModel : ViewModelBase
             if (value < 0 || value >= Enum.GetNames<ScreenLayoutSetting>().Length)
                 return;
             field = value;
-            TargetScreenLayoutDesc = new[]
-            {
-                Strings.ScreenLayoutAuto, Strings.ScreenLayoutTopBottom, Strings.ScreenLayoutLeftRight, Strings.ScreenLayoutRightLeft
-            }[value];
         }
     }
 
@@ -193,8 +190,6 @@ public partial class MainViewModel : ViewModelBase
         }
     }
 
-    [Reactive] public partial string LinuxRenderingModeDesc { get; set; } = Strings.LinuxRenderingModeGlx;
-
     public int LinuxRenderingModeIdx
     {
         get;
@@ -203,11 +198,6 @@ public partial class MainViewModel : ViewModelBase
             if (value < 0 || value >= Enum.GetNames<LinuxRenderingMode>().Length)
                 return;
             field = value;
-            LinuxRenderingModeDesc = new[]
-            {
-                Strings.LinuxRenderingModeGlx, Strings.LinuxRenderingModeEgl,
-                Strings.LinuxRenderingModeVulkan, Strings.LinuxRenderingModeSoftware,
-            }[value];
         }
     }
 
@@ -248,10 +238,7 @@ public partial class MainViewModel : ViewModelBase
         }
     }
 
-    [Reactive] public partial string BordersSettingDesc { get; set; }
-
     private readonly List<string> _audioDevices;
-    [Reactive] public partial string? CurrentAudioDevice { get; set; }
 
     public int CurrentAudioDeviceIdx
     {
@@ -261,30 +248,14 @@ public partial class MainViewModel : ViewModelBase
             if (value < 0 || value >= _audioDevices.Count)
                 return;
             field = value;
-            CurrentAudioDevice = _audioDevices[value];
         }
     }
-
-    [Reactive] public partial string ScreenReaderSettingDesc { get; set; }
-    [Reactive] public partial string VirtualButtonsLayoutSettingDesc { get; set; }
-    [Reactive] public partial string VirtualButtonsHapticsSettingDesc { get; set; }
 
     private readonly Dictionary<Setting, Action> _settingsChangesBuffer = [];
 
     public RetroWrapper Wrapper { get; }
     [Reactive] public partial EmuImageSource? CurrentFrame { get; set; }
-    private byte[]? _secondScreenBuffer = null;
-
-    [Reactive] public partial bool SystemSettingsMenuOpen { get; set; }
-    [Reactive] public partial bool ControllerSettingsMenuOpen { get; set; }
-    [Reactive] public partial bool KeyBindingsSettingsMenuOpen { get; set; }
-    [Reactive] public partial bool ModsMenuOpen  { get; set; }
-    [Reactive] public partial bool LegalMenuOpen { get; set; }
-    [Reactive] public partial bool FeedbackModalOpen { get; set; }
-    [Reactive] public partial bool ShowSidebar { get; set; }
-
-    [Reactive] public partial ControllerDiagramViewModel? ControllerDiagram { get; set; }
-    public AvaloniaList<InputBinding> InputBindings { get; } = [];
+    private byte[]? _secondScreenBuffer;
 
     public Settings WrapperSettings { get; }
     private int _currentLangBit;
@@ -346,7 +317,7 @@ public partial class MainViewModel : ViewModelBase
 
     private IUpdater? _updater;
 
-    private IBorderLocator? _borderLocator;
+    private readonly IBorderLocator? _borderLocator;
 
     private readonly PauseDriver _pauseDriver;
     private readonly LogInterpreter? _logInterpreter;
@@ -358,9 +329,6 @@ public partial class MainViewModel : ViewModelBase
 
     private readonly List<IInputDriver> _inputDrivers;
     public int NumInputDrivers => _inputDrivers.Count;
-
-    public AvaloniaList<ModListEntry> ModList { get; } = [];
-    public bool ModListEmpty => ModList.Count <= 0;
 
     public int CurrentInputDriver
     {
@@ -418,7 +386,6 @@ public partial class MainViewModel : ViewModelBase
     public ICommand ProblemFeedbackCommand { get; }
 
     public ICommand SettingsBackCommand { get; }
-    public ICommand ApplyModChangesCommand { get; }
     public ICommand OpenModsFolderCommand { get; }
 
     public VirtualButtonViewModel? AButton { get; set; }
@@ -445,21 +412,105 @@ public partial class MainViewModel : ViewModelBase
         WrapperSettings = Settings.Load(RetroWrapper.GetDirectoryForPlatform("settings"));
         TargetScreenLayoutOptionIdx = IsMobile ? (int)ScreenLayoutSetting.TOP_BOTTOM : (int)WrapperSettings.CurrentScreenLayout;
         TargetScreenLayoutIdx = TargetScreenLayoutOptionIdx - 1;
-        LinuxRenderingModeIdx = (int)WrapperSettings.LinuxRenderingMode;
-        MacOsRenderingModeIdx = (int)WrapperSettings.MacOsRenderingMode;
-        WindowsRenderingModeIdx = (int)WrapperSettings.WindowsRenderingMode;
-        BordersSettingDesc = WrapperSettings.BordersEnabled
-            ? Strings.SettingSwitchEnabled
-            : Strings.SettingSwitchDisabled;
-        ScreenReaderSettingDesc =
-            WrapperSettings.ScreenReaderEnabled ? Strings.SettingSwitchOn : Strings.SettingSwitchOff;
-        VirtualButtonsHapticsSettingDesc = WrapperSettings.VirtualButtonHaptics
-            ? Strings.SettingSwitchOn
-            : Strings.SettingSwitchOff;
+        LinuxRenderingModeIdx = (int)WrapperSettings.LinuxRenderingMode;;
         IsFullLayout = WrapperSettings.VirtualButtonFullLayout;
-        VirtualButtonsLayoutSettingDesc = IsFullLayout
-            ? Strings.SettingsVirtualButtonLayoutFull
-            : Strings.SettingsVirtualButtonLayoutRecommended;
+
+        CloseMenuOverlayCommand = ReactiveCommand.Create(ToggleMenuOverlay);
+        OpenSystemSettingsMenuCommand = ReactiveCommand.Create(OpenSystemSettings);
+        OpenControllerSettingsMenuCommand = ReactiveCommand.Create(OpenControllerSettings);
+        OpenModMenuCommand = ReactiveCommand.Create(OpenModMenu);
+        OpenFeedbackCommand = ReactiveCommand.Create(OpenFeedback);
+        OpenLegalMenuCommand = ReactiveCommand.Create(OpenLegal);
+        OpenKeyBindingsCommand = ReactiveCommand.Create(OpenKeyBindingsSettings);
+        ExportSaveCommand = ReactiveCommand.CreateFromTask(ExportSave);
+        ImportSaveCommand = ReactiveCommand.CreateFromTask(ImportSave);
+        OpenDiscordUrlCommand = ReactiveCommand.Create(() => OpenUrl("https://discord.com"));
+        QuitToDesktopCommand = ReactiveCommand.Create(CloseApplication);
+
+        ChangeWindowingSettingsCommand = ReactiveCommand.Create<bool>(ChangeWindowingSettings);
+        ChangeCurrentMonitorCommand = ReactiveCommand.Create<bool>(ChangeCurrentMonitor);
+        ChangeScreenLayoutCommand = ReactiveCommand.Create<bool>(ChangeScreenLayout);
+        ChangeDualScreenModeCommand = ReactiveCommand.Create<bool>(ChangeDualScreenMode);
+        ChangeRenderingModeCommand = ReactiveCommand.Create<bool>(ChangeRenderingMode);
+        ChangeBorderSettingsCommand = ReactiveCommand.Create(ToggleBorderSettings);
+        ChangeScreenReaderSettingsCommand = ReactiveCommand.Create(ToggleScreenReader);
+        ChangeAudioDeviceSettingsCommand = ReactiveCommand.Create<bool>(ChangeAudioDevice);
+        RecordControllerBindingCommand = ReactiveCommand.CreateFromTask<Button>(RecordControllerBinding);
+        ChangeVirtualButtonsLayoutSettingsCommand = ReactiveCommand.Create(ToggleVirtualButtonsLayout);
+        ChangeControlPadHapticsSettingsCommand = ReactiveCommand.Create(ToggleControlPadHaptics);
+
+        CloseModalCommand = ReactiveCommand.Create<string>(CloseModal);
+
+        PositiveFeedbackCommand =
+            ReactiveCommand.Create<TextBox>(comment => GiveFeedback(FeedbackSentiment.Positive, comment));
+        NegativeFeedbackCommand =
+            ReactiveCommand.Create<TextBox>(comment => GiveFeedback(FeedbackSentiment.Negative, comment));
+        ProblemFeedbackCommand =
+            ReactiveCommand.Create<TextBox>(comment => GiveFeedback(FeedbackSentiment.Problem, comment));
+
+        SettingsBackCommand = ReactiveCommand.Create(CloseSubMenu);
+        OpenModsFolderCommand = ReactiveCommand.CreateFromTask(OpenModsFolder);
+
+        SystemSettingsPage = new()
+        {
+            IsMobile = IsMobile,
+            WindowingModeDesc = Strings.WindowStateFullScreen,
+            TargetScreenLayoutDesc =
+                new[]
+                {
+                    Strings.ScreenLayoutAuto, Strings.ScreenLayoutTopBottom, Strings.ScreenLayoutLeftRight,
+                    Strings.ScreenLayoutRightLeft,
+                }[TargetScreenLayoutOptionIdx],
+            BordersSettingDesc = WrapperSettings.BordersEnabled
+                ? Strings.SettingSwitchEnabled
+                : Strings.SettingSwitchDisabled,
+            LinuxRenderingModeDesc = new[]
+            {
+                Strings.LinuxRenderingModeGlx, Strings.LinuxRenderingModeEgl, Strings.LinuxRenderingModeVulkan,
+                Strings.LinuxRenderingModeSoftware,
+            }[LinuxRenderingModeIdx],
+            ScreenReaderSettingDesc =
+                WrapperSettings.ScreenReaderEnabled ? Strings.SettingSwitchOn : Strings.SettingSwitchOff,
+            ChangeWindowingSettingsCommand = ChangeWindowingSettingsCommand,
+            ChangeCurrentMonitorCommand = ChangeCurrentMonitorCommand,
+            ChangeScreenLayoutCommand = ChangeScreenLayoutCommand,
+            ChangeBorderSettingsCommand = ChangeBorderSettingsCommand,
+            ChangeRenderingModeCommand = ChangeRenderingModeCommand,
+            ChangeAudioDeviceSettingsCommand = ChangeAudioDeviceSettingsCommand,
+            ChangeScreenReaderSettingsCommand = ChangeScreenReaderSettingsCommand,
+            OpenLegalMenuCommand = OpenLegalMenuCommand,
+            SettingsBackCommand = SettingsBackCommand,
+        };
+        ControlsPage = new()
+        {
+            IsMobile = IsMobile,
+            VirtualButtonsHapticsSettingDesc = WrapperSettings.VirtualButtonHaptics
+                ? Strings.SettingSwitchOn
+                : Strings.SettingSwitchOff,
+            VirtualButtonsLayoutSettingDesc = IsFullLayout
+                ? Strings.SettingsVirtualButtonLayoutFull
+                : Strings.SettingsVirtualButtonLayoutRecommended,
+            ChangeVirtualButtonsLayoutSettingsCommand = ChangeVirtualButtonsLayoutSettingsCommand,
+            ChangeControlPadHapticsSettingsCommand = ChangeControlPadHapticsSettingsCommand,
+            SettingsBackCommand = SettingsBackCommand,
+            OpenKeyBindingsCommand = OpenKeyBindingsCommand,
+        };
+        ModsPage = new(WrapperSettings)
+        {
+            IsMobile = IsMobile, ApplyModChanges = ApplyModChanges, OpenModsFolderCommand = OpenModsFolderCommand,
+        };
+        FeedbackPage = new()
+        {
+            PositiveFeedbackCommand = PositiveFeedbackCommand,
+            NegativeFeedbackCommand = NegativeFeedbackCommand,
+            ProblemFeedbackCommand = ProblemFeedbackCommand,
+        };
+        KeyBindingsPage = new()
+        {
+            RecordControllerBindingCommand = RecordControllerBindingCommand,
+            OpenControllerSettingsMenuCommand = OpenControllerSettingsMenuCommand,
+        };
+
         Wrapper = new();
         _borderLocator = ((App)Application.Current!).BorderLocator ?? new DefaultBorderLocator();
         _borderFadeTimer.Elapsed += (_, _) => FadeBorder();
@@ -499,6 +550,7 @@ public partial class MainViewModel : ViewModelBase
 
         _audioDevices = _audioBackend.GetDeviceNames();
         CurrentAudioDeviceIdx = 0;
+        SystemSettingsPage.CurrentAudioDevice = _audioDevices[CurrentAudioDeviceIdx];
 
         if (((App)Application.Current).CameraBackend is not null)
         {
@@ -526,14 +578,14 @@ public partial class MainViewModel : ViewModelBase
                     EmuRenderRatio = 256.0 / 192.0;
                     EmuRenderHeight = 192.0;
                     ChangeScreenLayout(ScreenLayout.TOP_BOTTOM);
-                    TargetScreenLayoutLocked = true;
+                    SystemSettingsPage.TargetScreenLayoutLocked = true;
                 }
                 else
                 {
                     EmuRenderRatio = 256.0 / 384.0;
                     EmuRenderHeight = 384.0;
                     ChangeScreenLayout(ScreenLayout.TOP_BOTTOM);
-                    TargetScreenLayoutLocked = false;
+                    SystemSettingsPage.TargetScreenLayoutLocked = false;
                 }
             };
             DualScreenBackend.OnPress += (x, y) =>
@@ -583,43 +635,6 @@ public partial class MainViewModel : ViewModelBase
             inputDriver.ControllerChanged += () => inputDriver.RestoreInputs(WrapperSettings);
         }
 
-        CloseMenuOverlayCommand = ReactiveCommand.Create(ToggleMenuOverlay);
-        OpenSystemSettingsMenuCommand = ReactiveCommand.Create(OpenSystemSettings);
-        OpenControllerSettingsMenuCommand = ReactiveCommand.Create(OpenControllerSettings);
-        OpenModMenuCommand = ReactiveCommand.Create(OpenModMenu);
-        OpenFeedbackCommand = ReactiveCommand.Create(OpenFeedback);
-        OpenLegalMenuCommand = ReactiveCommand.Create(OpenLegal);
-        OpenKeyBindingsCommand = ReactiveCommand.Create(OpenKeyBindingsSettings);
-        ExportSaveCommand = ReactiveCommand.CreateFromTask(ExportSave);
-        ImportSaveCommand = ReactiveCommand.CreateFromTask(ImportSave);
-        OpenDiscordUrlCommand = ReactiveCommand.Create(() => OpenUrl("https://discord.com"));
-        QuitToDesktopCommand = ReactiveCommand.Create(CloseApplication);
-
-        CloseModalCommand = ReactiveCommand.Create<string>(CloseModal);
-
-        ChangeWindowingSettingsCommand = ReactiveCommand.Create<bool>(ChangeWindowingSettings);
-        ChangeCurrentMonitorCommand = ReactiveCommand.Create<bool>(ChangeCurrentMonitor);
-        ChangeScreenLayoutCommand = ReactiveCommand.Create<bool>(ChangeScreenLayout);
-        ChangeDualScreenModeCommand = ReactiveCommand.Create<bool>(ChangeDualScreenMode);
-        ChangeRenderingModeCommand = ReactiveCommand.Create<bool>(ChangeRenderingMode);
-        ChangeBorderSettingsCommand = ReactiveCommand.Create(ToggleBorderSettings);
-        ChangeScreenReaderSettingsCommand = ReactiveCommand.Create(ToggleScreenReader);
-        ChangeAudioDeviceSettingsCommand = ReactiveCommand.Create<bool>(ChangeAudioDevice);
-        RecordControllerBindingCommand = ReactiveCommand.CreateFromTask<Button>(RecordControllerBinding);
-        ChangeVirtualButtonsLayoutSettingsCommand = ReactiveCommand.Create(ToggleVirtualButtonsLayout);
-        ChangeControlPadHapticsSettingsCommand = ReactiveCommand.Create(ToggleControlPadHaptics);
-
-        PositiveFeedbackCommand =
-            ReactiveCommand.Create<TextBox>(comment => GiveFeedback(FeedbackSentiment.Positive, comment));
-        NegativeFeedbackCommand =
-            ReactiveCommand.Create<TextBox>(comment => GiveFeedback(FeedbackSentiment.Negative, comment));
-        ProblemFeedbackCommand =
-            ReactiveCommand.Create<TextBox>(comment => GiveFeedback(FeedbackSentiment.Problem, comment));
-
-        SettingsBackCommand = ReactiveCommand.Create(CloseSubMenu);
-        ApplyModChangesCommand = ReactiveCommand.Create(ApplyModChanges);
-        OpenModsFolderCommand = ReactiveCommand.CreateFromTask(OpenModsFolder);
-
         Wrapper.OnFrame = DisplayFrame;
         Wrapper.OnSample = PlaySample;
         _inputSwitcher.SetDefaultInputDelegate(HandleInput);
@@ -649,10 +664,13 @@ public partial class MainViewModel : ViewModelBase
     {
         WindowPosition = new(WrapperSettings.WindowLocationX, WrapperSettings.WindowLocationY);
         WindowingModeIdx = (int)WrapperSettings.WindowingMode;
+        SystemSettingsPage.WindowingModeDesc =
+            new[] { Strings.WindowStateFullScreen, Strings.WindowStateBorderless, Strings.WindowStateWindowed }[WindowingModeIdx];
         if (Top is MainWindow window)
         {
             _dontUpdatePositionOnMonitorChange = true;
             CurrentMonitor = window.Screens.All.IndexOf(window.Screens.ScreenFromPoint(WindowPosition));
+            SystemSettingsPage.CurrentMonitor = CurrentMonitor;
             _dontUpdatePositionOnMonitorChange = false;
             _logInterpreter?.Window = window;
         }
@@ -691,89 +709,30 @@ public partial class MainViewModel : ViewModelBase
 
     private void OpenSystemSettings()
     {
-        SystemSettingsMenuOpen = true;
-        LegalMenuOpen = ControllerSettingsMenuOpen = KeyBindingsSettingsMenuOpen = ModsMenuOpen = false;
+        CurrentMenuPage = SystemSettingsPage;
         ShowSidebar = !IsMobile;
     }
 
     private void OpenModMenu()
     {
-        ModList.Clear();
-        ModsMenuOpen = true;
-        LegalMenuOpen = ControllerSettingsMenuOpen = KeyBindingsSettingsMenuOpen = SystemSettingsMenuOpen = false;
-        ShowSidebar = !IsMobile;
-
-        List<ModListEntry> entries =
-        [
-            .. ModHandler.GetAvailableMods()
-                .Select(manifest => new ModListEntry
-                {
-                    ModManifest = manifest.Value,
-                    Enabled = WrapperSettings.AppliedMods.Contains(manifest.Key),
-                    ModFile = manifest.Key,
-                })
-        ];
-        entries = [.. entries.OrderByDescending(e => e.IsCompatible).ThenBy(e => e.NameString, StringComparer.Ordinal)];
-        ModList.AddRange(entries);
-        this.RaisePropertyChanged(nameof(ModListEmpty));
-    }
-
-    private void OpenKeyBindingsSettings()
-    {
-        InputBindings.Clear();
-        Dictionary<uint, PhysicalKey?> keyBindings = [];
-        Dictionary<uint, ControllerButton?> controllerBindings = [];
-        ControllerBrand? controllerBrand = null;
-
-        foreach (IInputDriver driver in _inputDrivers)
-        {
-            foreach (var keyBind in driver.GetKeyBindings())
-            {
-                keyBindings.Add(keyBind.Key, keyBind.Value);
-            }
-
-            foreach (var controllerBind in driver.GetControllerBindings())
-            {
-                controllerBindings.Add(controllerBind.Key, controllerBind.Value);
-            }
-
-            controllerBrand ??= driver.GetControllerBrand() != ControllerBrand.NONE
-                ? driver.GetControllerBrand()
-                : controllerBrand;
-        }
-
-        foreach (uint inputKey in _inputDrivers[CurrentInputDriver].GetInputKeys())
-        {
-            InputBindings.Add(new()
-            {
-                Action = inputKey,
-                Controller = controllerBrand ?? ControllerBrand.NONE,
-                ControllerButton = controllerBindings.TryGetValue(inputKey, out ControllerButton? cb) ? cb : null,
-                KeyboardKey = keyBindings.TryGetValue(inputKey, out PhysicalKey? kb) ? kb : null,
-            });
-        }
-
-        KeyBindingsSettingsMenuOpen = true;
-        LegalMenuOpen = SystemSettingsMenuOpen = ControllerSettingsMenuOpen = ModsMenuOpen = false;
+        CurrentMenuPage = ModsPage;
         ShowSidebar = !IsMobile;
     }
 
     private void OpenControllerSettings()
     {
-        ControllerSettingsMenuOpen = true;
-        LegalMenuOpen = SystemSettingsMenuOpen = KeyBindingsSettingsMenuOpen = ModsMenuOpen = false;
-        ShowSidebar = !IsMobile;
         IInputDriver controllerDriver = _inputDrivers.Find(i => i.GetControllerBrand() != ControllerBrand.NONE)
                                         ?? _inputDrivers.Find(i => i is not DefaultInputDriver)
                                         ?? _inputDrivers[CurrentInputDriver];
-        ControllerDiagram = new(controllerDriver, _logInterpreter!);
+        ControlsPage.ControllerDiagram = new(controllerDriver, _logInterpreter!);
+        CurrentMenuPage = ControlsPage;
+        ShowSidebar = !IsMobile;
     }
 
     private void OpenFeedback()
     {
-        FeedbackModalOpen = true;
-        SystemSettingsMenuOpen = ControllerSettingsMenuOpen = KeyBindingsSettingsMenuOpen = LegalMenuOpen = ModsMenuOpen = false;
-        ShowSidebar = false;
+        CurrentMenuPage = FeedbackPage;
+        ShowSidebar = !IsMobile;
     }
 
     private async Task ExportSave()
@@ -820,17 +779,22 @@ public partial class MainViewModel : ViewModelBase
         }
     }
 
+    private void OpenKeyBindingsSettings()
+    {
+        CurrentMenuPage = KeyBindingsPage;
+        ShowSidebar = false;
+    }
+
     private void OpenLegal()
     {
-        LegalMenuOpen = true;
-        SystemSettingsMenuOpen = ControllerSettingsMenuOpen = KeyBindingsSettingsMenuOpen = ModsMenuOpen = false;
+        // LegalMenuOpen = true;
+        // SystemSettingsMenuOpen = ControllerSettingsMenuOpen = KeyBindingsSettingsMenuOpen = ModsMenuOpen = false;
         ShowSidebar = !IsMobile;
     }
 
     private void CloseSubMenu()
     {
-        SystemSettingsMenuOpen = ControllerSettingsMenuOpen = KeyBindingsSettingsMenuOpen = ModsMenuOpen =
-            LegalMenuOpen = FeedbackModalOpen = false;
+        CurrentMenuPage = null;
         ShowSidebar = true;
     }
 
@@ -840,7 +804,7 @@ public partial class MainViewModel : ViewModelBase
         WrapperSettings.Save(RetroWrapper.GetDirectoryForPlatform("settings"));
     }
 
-    private void ApplyModChanges()
+    private void ApplyModChanges(List<string> appliedMods)
     {
         ShowModal(Strings.ApplyChanges, Strings.ConfirmReloadMods, [ModalButton.Cancel, ModalButton.Confirm],
             (button) =>
@@ -848,7 +812,7 @@ public partial class MainViewModel : ViewModelBase
                 if (button != ModalButton.Confirm)
                     return;
 
-                WrapperSettings.AppliedMods = [.. ModList.Where(m => m.Enabled).Select(m => m.ModFile)];
+                WrapperSettings.AppliedMods = appliedMods;
                 WrapperSettings.Save(RetroWrapper.GetDirectoryForPlatform("settings"));
                 Wrapper.Unload();
                 RestartGame();
@@ -864,7 +828,7 @@ public partial class MainViewModel : ViewModelBase
 
         if (Application.Current?.ApplicationLifetime is IClassicDesktopStyleApplicationLifetime { MainWindow: { } window })
         {
-            await window.Launcher.LaunchDirectoryInfoAsync(new DirectoryInfo(modsDir));
+            await window.Launcher.LaunchDirectoryInfoAsync(new(modsDir));
         }
     }
 
@@ -875,8 +839,9 @@ public partial class MainViewModel : ViewModelBase
 
     private void CloseModal(string button)
     {
-        Modal?.OnClick.Invoke(Enum.Parse<ModalButton>(button));
+        Action<ModalButton>? onClick = Modal?.OnClick;
         Modal = null;
+        onClick?.Invoke(Enum.Parse<ModalButton>(button));
     }
 
     private void ToggleMenuOverlay()
@@ -888,8 +853,7 @@ public partial class MainViewModel : ViewModelBase
 
         DisplayMenuOverlay = !DisplayMenuOverlay;
         _pauseDriver.PushPauseState(DisplayMenuOverlay);
-        SystemSettingsMenuOpen = ControllerSettingsMenuOpen = KeyBindingsSettingsMenuOpen = ModsMenuOpen =
-            LegalMenuOpen = FeedbackModalOpen = false;
+        CurrentMenuPage = null;
         ShowSidebar = true;
 
         ToggleBlurEffect(DisplayMenuOverlay);
@@ -945,21 +909,27 @@ public partial class MainViewModel : ViewModelBase
         {
             WindowingModeIdx = (WindowingModeIdx + (forward ? 1 : -1)) % 3;
         }
+        SystemSettingsPage.WindowingModeDesc = new[]
+        {
+            Strings.WindowStateFullScreen, Strings.WindowStateBorderless, Strings.WindowStateWindowed
+        }[WindowingModeIdx];
     }
 
     private void ChangeCurrentMonitor(bool forward)
     {
-        if (Top is MainWindow window)
+        if (Top is not MainWindow window)
+            return;
+
+        if (!forward && CurrentMonitor == 0)
         {
-            if (!forward && CurrentMonitor == 0)
-            {
-                CurrentMonitor = window.Screens.ScreenCount - 1;
-            }
-            else
-            {
-                CurrentMonitor = (CurrentMonitor + (forward ? 1 : -1)) % window.Screens.ScreenCount;
-            }
+            CurrentMonitor = window.Screens.ScreenCount - 1;
         }
+        else
+        {
+            CurrentMonitor = (CurrentMonitor + (forward ? 1 : -1)) % window.Screens.ScreenCount;
+        }
+
+        SystemSettingsPage.CurrentMonitor = CurrentMonitor;
     }
 
     private void ChangeScreenLayout(bool forward)
@@ -1002,6 +972,11 @@ public partial class MainViewModel : ViewModelBase
                     _logInterpreter?.CurrentAutoScreenLayout = (ScreenLayout)TargetScreenLayoutIdx;
             };
         }
+
+        SystemSettingsPage.TargetScreenLayoutDesc = new[]
+        {
+            Strings.ScreenLayoutAuto, Strings.ScreenLayoutTopBottom, Strings.ScreenLayoutLeftRight, Strings.ScreenLayoutRightLeft
+        }[TargetScreenLayoutOptionIdx];
     }
 
     public void ChangeScreenLayout(ScreenLayout targetLayout, bool doNow = false)
@@ -1073,35 +1048,13 @@ public partial class MainViewModel : ViewModelBase
                                          (forward ? 1 : -1)) % Enum.GetValues<LinuxRenderingMode>().Length;
             }
 
+            SystemSettingsPage.LinuxRenderingModeDesc = new[]
+            {
+                Strings.LinuxRenderingModeGlx, Strings.LinuxRenderingModeEgl,
+                Strings.LinuxRenderingModeVulkan, Strings.LinuxRenderingModeSoftware,
+            }[LinuxRenderingModeIdx];
+
             WrapperSettings.LinuxRenderingMode = (LinuxRenderingMode)LinuxRenderingModeIdx;
-        }
-        else if (OperatingSystem.IsMacOS())
-        {
-            if (!forward && MacOsRenderingModeIdx == 0)
-            {
-                MacOsRenderingModeIdx = Enum.GetValues<MacOsRenderingMode>().Length - 1;
-            }
-            else
-            {
-                MacOsRenderingModeIdx = (MacOsRenderingModeIdx +
-                                         (forward ? 1 : -1)) % Enum.GetValues<MacOsRenderingMode>().Length;
-            }
-
-            WrapperSettings.MacOsRenderingMode = (MacOsRenderingMode)MacOsRenderingModeIdx;
-        }
-        else if (OperatingSystem.IsWindows())
-        {
-            if (!forward && WindowsRenderingModeIdx == 0)
-            {
-                WindowsRenderingModeIdx = Enum.GetValues<WindowsRenderingMode>().Length - 1;
-            }
-            else
-            {
-                WindowsRenderingModeIdx = (WindowsRenderingModeIdx +
-                                           (forward ? 1 : -1)) % Enum.GetValues<WindowsRenderingMode>().Length;
-            }
-
-            WrapperSettings.WindowsRenderingMode = (WindowsRenderingMode)WindowsRenderingModeIdx;
         }
     }
 
@@ -1110,13 +1063,13 @@ public partial class MainViewModel : ViewModelBase
         if (WrapperSettings.BordersEnabled)
         {
             WrapperSettings.BordersEnabled = false;
-            BordersSettingDesc = Strings.SettingSwitchDisabled;
+            SystemSettingsPage.BordersSettingDesc = Strings.SettingSwitchDisabled;
             StopBorder();
         }
         else
         {
             WrapperSettings.BordersEnabled = true;
-            BordersSettingDesc = Strings.SettingSwitchEnabled;
+            SystemSettingsPage.BordersSettingDesc = Strings.SettingSwitchEnabled;
             StartBorder();
         }
     }
@@ -1126,12 +1079,12 @@ public partial class MainViewModel : ViewModelBase
         if (WrapperSettings.ScreenReaderEnabled)
         {
             StopScreenReader();
-            ScreenReaderSettingDesc = Strings.SettingSwitchOff;
+            SystemSettingsPage.ScreenReaderSettingDesc = Strings.SettingSwitchOff;
         }
         else
         {
             StartScreenReader();
-            ScreenReaderSettingDesc = Strings.SettingSwitchOn;
+            SystemSettingsPage.ScreenReaderSettingDesc = Strings.SettingSwitchOn;
         }
 
         WrapperSettings.ScreenReaderEnabled = !WrapperSettings.ScreenReaderEnabled;
@@ -1151,7 +1104,8 @@ public partial class MainViewModel : ViewModelBase
                 CurrentAudioDeviceIdx--;
         }
 
-        _audioBackend.SelectDevice(CurrentAudioDevice!);
+        SystemSettingsPage.CurrentAudioDevice = _audioDevices[CurrentAudioDeviceIdx];
+        _audioBackend.SelectDevice(SystemSettingsPage.CurrentAudioDevice);
     }
 
     private async Task RecordControllerBinding(Button button)
@@ -1220,7 +1174,7 @@ public partial class MainViewModel : ViewModelBase
     private void ToggleVirtualButtonsLayout()
     {
         WrapperSettings.VirtualButtonFullLayout = !WrapperSettings.VirtualButtonFullLayout;
-        VirtualButtonsLayoutSettingDesc = WrapperSettings.VirtualButtonFullLayout
+        ControlsPage.VirtualButtonsLayoutSettingDesc = WrapperSettings.VirtualButtonFullLayout
             ? Strings.SettingsVirtualButtonLayoutFull
             : Strings.SettingsVirtualButtonLayoutRecommended;
         IsFullLayout = WrapperSettings.VirtualButtonFullLayout;
@@ -1228,7 +1182,7 @@ public partial class MainViewModel : ViewModelBase
 
     private void ToggleControlPadHaptics()
     {
-        VirtualButtonsHapticsSettingDesc = WrapperSettings.VirtualButtonHaptics
+        ControlsPage.VirtualButtonsHapticsSettingDesc = WrapperSettings.VirtualButtonHaptics
             ? Strings.SettingSwitchOff
             : Strings.SettingSwitchOn;
         WrapperSettings.VirtualButtonHaptics = !WrapperSettings.VirtualButtonHaptics;
@@ -1316,10 +1270,10 @@ public partial class MainViewModel : ViewModelBase
             return;
         }
 
-        if (ControllerDiagram is not null &&
+        if (ControlsPage.ControllerDiagram is not null &&
             _inputDrivers[CurrentInputDriver].GetControllerBrand() != ControllerBrand.NONE)
         {
-            ControllerDiagram.InputDriver = _inputDrivers[CurrentInputDriver];
+            ControlsPage.ControllerDiagram.InputDriver = _inputDrivers[CurrentInputDriver];
         }
 
         if (pressed)
@@ -1485,11 +1439,11 @@ public partial class MainViewModel : ViewModelBase
                         _menuInputTimer.Start();
                         Dispatcher.UIThread.Post(() =>
                         {
-                            if (KeyBindingsSettingsMenuOpen)
+                            if (CurrentMenuPage == KeyBindingsPage)
                             {
                                 OpenControllerSettings();
                             }
-                            else if (SystemSettingsMenuOpen || ControllerSettingsMenuOpen || LegalMenuOpen || ModsMenuOpen)
+                            else if (CurrentMenuPage is not null)
                             {
                                 CloseSubMenu();
                             }

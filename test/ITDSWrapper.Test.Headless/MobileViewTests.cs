@@ -103,23 +103,23 @@ public class MobileViewTests : WrapperTestBase
 
         string?[] buttons = [.. Window!.GetVisualDescendants().OfType<Button>()
             .Where(b => b.IsEffectivelyVisible).Select(b => b.Content as string)];
-        Assert.Multiple(() =>
+        using (Assert.EnterMultipleScope())
         {
             Assert.That(buttons, Does.Contain(Strings.SystemSettings));
             Assert.That(buttons, Does.Not.Contain(Strings.ModsHeader));
             Assert.That(buttons, Does.Not.Contain(Strings.SettingsQuitToDesktop));
-        });
+        }
 
         Window!.ClickButton(Strings.SystemSettings);
         Assert.That(MainVm?.ShowSidebar, Is.False);
         CaptureFrame();
 
         Window!.ClickButton(Strings.SettingsBack);
-        Assert.Multiple(() =>
+        using (Assert.EnterMultipleScope())
         {
             Assert.That(MainVm?.ShowSidebar, Is.True);
-            Assert.That(MainVm?.SystemSettingsMenuOpen, Is.False);
-        });
+            Assert.That(MainVm?.CurrentMenuPage, Is.Null);
+        }
     }
 
     [AvaloniaTest]

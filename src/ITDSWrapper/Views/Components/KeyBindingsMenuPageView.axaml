@@ -1,0 +1,58 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450"
+             xmlns:vm="using:ITDSWrapper.ViewModels.Components"
+             xmlns:assets="clr-namespace:ITDSWrapper.Assets"
+             x:DataType="vm:KeyBindingsMenuPageViewModel"
+             x:Class="ITDSWrapper.Views.Components.KeyBindingsMenuPageView"
+             x:Name="View">
+
+    <Grid Classes="submenucontainer" RowDefinitions="Auto,*,Auto,Auto" VerticalAlignment="Stretch"
+          HorizontalAlignment="Stretch">
+        <Label Grid.Row="0" Classes="header" Content="{x:Static assets:Strings.SettingsKeyBindingsHeader}" />
+        <Grid VerticalAlignment="Stretch" HorizontalAlignment="Stretch" Margin="10 0 0 0" Grid.Row="1"
+              RowDefinitions="*,Auto,Auto" ColumnDefinitions="*" Classes="settingsgrid">
+            <ScrollViewer Grid.Row="0" Grid.Column="0" VerticalAlignment="Stretch" HorizontalAlignment="Stretch">
+                <HeaderedItemsControl
+                    ItemsSource="{Binding InputBindings}">
+                    <HeaderedItemsControl.Header>
+                        <Grid ColumnDefinitions="*,Auto,Auto" Classes="settingsgrid">
+                            <Label Grid.Column="0" Classes="binding"
+                                   Content="{x:Static assets:Strings.KeyBindingsActionHeader}" />
+                            <Label Grid.Column="1" Classes="binding-value"
+                                   Content="{x:Static assets:Strings.KeyBindingsKeyHeader}" />
+                            <Label Grid.Column="2" Classes="binding-value"
+                                   Content="{x:Static assets:Strings.KeyBindingsButtonHeader}" />
+                        </Grid>
+                    </HeaderedItemsControl.Header>
+                    <HeaderedItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <Grid ColumnDefinitions="*,Auto,Auto" Classes="settingsgrid">
+                                <Label Grid.Column="0" Classes="binding" Content="{Binding ActionDescription}" />
+                                <Button Grid.Column="1" Classes="binding-value"
+                                        Content="{Binding KeyDescription}"
+                                        Command="{Binding #View.((vm:KeyBindingsMenuPageViewModel)DataContext)?.RecordControllerBindingCommand}"
+                                        CommandParameter="{Binding $self}" Tag="Keyboard" />
+                                <Button Grid.Column="2" Classes="binding-value"
+                                        Content="{Binding ButtonDescription}"
+                                        Command="{Binding #View.((vm:KeyBindingsMenuPageViewModel)DataContext)?.RecordControllerBindingCommand}"
+                                        CommandParameter="{Binding $self}" Tag="Controller" />
+                            </Grid>
+                        </DataTemplate>
+                    </HeaderedItemsControl.ItemTemplate>
+                </HeaderedItemsControl>
+            </ScrollViewer>
+        </Grid>
+        <Rectangle Grid.Row="2" Grid.Column="0" Classes="divider" />
+        <Grid Grid.Row="3" Grid.Column="0" ColumnDefinitions="Auto,Auto" HorizontalAlignment="Center" Margin="0 40"
+              ColumnSpacing="30">
+            <Button Grid.Row="0" Grid.Column="0" Classes="pink-button"
+                    Content="{x:Static assets:Strings.ResetButton}" />
+            <Button Grid.Row="0" Grid.Column="1" Classes="green-button"
+                    Command="{Binding OpenControllerSettingsMenuCommand}"
+                    Content="{x:Static assets:Strings.DoneButton}" />
+        </Grid>
+    </Grid>
+</UserControl>
