@@ -156,21 +156,6 @@
                     <ContentControl Grid.Row="1" Grid.Column="1" Classes="submenu" Content="{Binding CurrentMenuPage}"
                                     VerticalAlignment="Stretch" HorizontalAlignment="Stretch"
                                     IsVisible="{Binding CurrentMenuPage, Converter={x:Static ObjectConverters.IsNotNull}}"/>
-                    <!-- <Grid > -->
-                        <!-- <Grid IsVisible="{Binding LegalMenuOpen}" Classes="submenucontainer" RowDefinitions="Auto,*,Auto,Auto" -->
-                        <!--       VerticalAlignment="Stretch" HorizontalAlignment="Stretch"> -->
-                        <!--     <Label Grid.Row="0" Classes="header" Content="{x:Static assets:Strings.SettingsLegal}" /> -->
-                        <!--     <Grid Grid.Row="1" RowDefinitions="Auto" ColumnDefinitions="Auto,Auto,Auto,Auto" -->
-                        <!--           VerticalAlignment="Stretch" HorizontalAlignment="Stretch"> -->
-                        <!--     </Grid> -->
-                        <!--     <Rectangle Grid.Row="2" Grid.Column="0" Classes="divider"  /> -->
-                        <!--     <Grid Grid.Row="3" Grid.Column="0" ColumnDefinitions="Auto,Auto" HorizontalAlignment="Center" Margin="0 40" ColumnSpacing="30"> -->
-                        <!--         <Button Grid.Row="0" Grid.Column="1" Classes="indigo-button" -->
-                        <!--                 Command="{Binding OpenSystemSettingsMenuCommand}" -->
-                        <!--                 Content="{x:Static assets:Strings.SettingsBack}" /> -->
-                        <!--     </Grid> -->
-                        <!-- </Grid> -->
-                    <!-- </Grid> -->
                     <StackPanel Grid.Row="2" Grid.Column="0" Grid.ColumnSpan="2" MinHeight="{Binding BottomPadding}"/>
                 </Grid>
 

@@ -58,6 +58,7 @@ public partial class MainViewModel : ViewModelBase
     public ModsMenuPageViewModel ModsPage { get; }
     public FeedbackMenuPageViewModel FeedbackPage { get; }
     public KeyBindingsMenuPageViewModel KeyBindingsPage { get; }
+    public LegalMenuPageViewModel LegalPage { get; }
 
     [Reactive] public partial bool ShowSidebar { get; set; }
 
@@ -510,6 +511,7 @@ public partial class MainViewModel : ViewModelBase
             RecordControllerBindingCommand = RecordControllerBindingCommand,
             OpenControllerSettingsMenuCommand = OpenControllerSettingsMenuCommand,
         };
+        LegalPage = new() { OpenSystemSettingsMenuCommand = OpenSystemSettingsMenuCommand, };
 
         Wrapper = new();
         _borderLocator = ((App)Application.Current!).BorderLocator ?? new DefaultBorderLocator();
@@ -782,14 +784,14 @@ public partial class MainViewModel : ViewModelBase
 
     private void OpenKeyBindingsSettings()
     {
+        KeyBindingsPage.RefreshKeyBindings(_inputDrivers, CurrentInputDriver);
         CurrentMenuPage = KeyBindingsPage;
         ShowSidebar = !IsMobile;
     }
 
     private void OpenLegal()
     {
-        // LegalMenuOpen = true;
-        // SystemSettingsMenuOpen = ControllerSettingsMenuOpen = KeyBindingsSettingsMenuOpen = ModsMenuOpen = false;
+        CurrentMenuPage = LegalPage;
         ShowSidebar = !IsMobile;
     }
 

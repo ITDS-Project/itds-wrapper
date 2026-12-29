@@ -14,7 +14,7 @@ public class KeyBindingsMenuPageViewModel : MenuPageViewModel
     public required ICommand RecordControllerBindingCommand { get; init; }
     public required ICommand OpenControllerSettingsMenuCommand { get; init; }
 
-    private void RefreshKeyBindings(List<IInputDriver> inputDrivers, int currentInputDriver)
+    public void RefreshKeyBindings(List<IInputDriver> inputDrivers, int currentInputDriver)
     {
         InputBindings.Clear();
         Dictionary<uint, PhysicalKey?> keyBindings = [];
