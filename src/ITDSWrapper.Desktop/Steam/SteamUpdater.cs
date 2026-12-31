@@ -11,7 +11,7 @@ public class SteamUpdater(SdlInputDriver inputDriver, SteamHelperIpc ipc) : IUpd
             inputDriver.SetInputContext();
             return inputDriver.HasGamepad ? 1 : -1;
         }
-        
+
         return inputDriver.PumpView();
     }
 
