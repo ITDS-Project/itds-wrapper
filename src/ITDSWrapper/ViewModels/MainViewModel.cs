@@ -1440,7 +1440,8 @@ public partial class MainViewModel : ViewModelBase
                                 Source = focused,
                             });
                         });
-                        Dispatcher.UIThread.Post(() => TopLevel.GetTopLevel(Top)?.FocusManager.Focus(focused));
+                        if (Modal is null)
+                            Dispatcher.UIThread.Post(() => TopLevel.GetTopLevel(Top)?.FocusManager.Focus(focused));
                         _acceptingMenuInput = false;
                         _menuInputTimer.Stop();
                         _menuInputTimer.Start();
