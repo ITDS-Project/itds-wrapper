@@ -1,3 +1,5 @@
+using ITDSWrapper.ViewModels;
+
 namespace ITDSWrapper.Input;
 
 public enum ControllerButton

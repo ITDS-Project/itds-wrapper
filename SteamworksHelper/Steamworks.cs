@@ -63,7 +63,10 @@ public static class Steamworks
     public static void UnlockAchievement(string achievementName)
     {
         SteamUserStats.SetAchievement(achievementName);
-        while (!SteamUserStats.StoreStats()) ;
+        while (!SteamUserStats.StoreStats())
+        {
+            Thread.Sleep(10);
+        }
     }
 
     public static void UploadCloudSave(string saveDir, string saveFileName, string sdCardPath)

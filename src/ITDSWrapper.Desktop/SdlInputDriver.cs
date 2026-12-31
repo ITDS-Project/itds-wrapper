@@ -327,9 +327,138 @@ public class SdlInputDriver : IInputDriver
         }
     }
 
+    private uint[] GetGlyphIdForInput(SdlControllerInput? input)
+    {
+        return GetControllerBrand() switch
+        {
+            ControllerBrand.XBOX => GetGenericButtonFromSdl(input) switch
+            {
+                ControllerButton.A => [RetroBindings.RETRO_DEVICE_ID_JOYPAD_A],
+                ControllerButton.B => [RetroBindings.RETRO_DEVICE_ID_JOYPAD_B],
+                ControllerButton.X => [RetroBindings.RETRO_DEVICE_ID_JOYPAD_X],
+                ControllerButton.Y => [RetroBindings.RETRO_DEVICE_ID_JOYPAD_Y],
+                ControllerButton.LeftBumper => [RetroBindings.RETRO_DEVICE_ID_JOYPAD_L],
+                ControllerButton.RightBumper => [RetroBindings.RETRO_DEVICE_ID_JOYPAD_R],
+                ControllerButton.Start => [RetroBindings.RETRO_DEVICE_ID_JOYPAD_L3, RetroBindings.RETRO_DEVICE_ID_JOYPAD_RIGHT],
+                ControllerButton.Select => [RetroBindings.RETRO_DEVICE_ID_JOYPAD_L3, RetroBindings.RETRO_DEVICE_ID_JOYPAD_DOWN],
+                ControllerButton.LeftStickClick => [RetroBindings.RETRO_DEVICE_ID_JOYPAD_LEFT],
+                ControllerButton.RightStickClick => [RetroBindings.RETRO_DEVICE_ID_JOYPAD_RIGHT],
+                ControllerButton.LeftTrigger => [RetroBindings.RETRO_DEVICE_ID_JOYPAD_L3, RetroBindings.RETRO_DEVICE_ID_JOYPAD_L],
+                ControllerButton.RightTrigger => [RetroBindings.RETRO_DEVICE_ID_JOYPAD_L3, RetroBindings.RETRO_DEVICE_ID_JOYPAD_R],
+                ControllerButton.DPadUp => [RetroBindings.RETRO_DEVICE_ID_JOYPAD_L3, RetroBindings.RETRO_DEVICE_ID_JOYPAD_L3, RetroBindings.RETRO_DEVICE_ID_JOYPAD_A],
+                ControllerButton.DPadDown => [RetroBindings.RETRO_DEVICE_ID_JOYPAD_L3, RetroBindings.RETRO_DEVICE_ID_JOYPAD_L3, RetroBindings.RETRO_DEVICE_ID_JOYPAD_B],
+                ControllerButton.DPadLeft => [RetroBindings.RETRO_DEVICE_ID_JOYPAD_L3, RetroBindings.RETRO_DEVICE_ID_JOYPAD_L3, RetroBindings.RETRO_DEVICE_ID_JOYPAD_X],
+                ControllerButton.DPadRight => [RetroBindings.RETRO_DEVICE_ID_JOYPAD_L3, RetroBindings.RETRO_DEVICE_ID_JOYPAD_L3, RetroBindings.RETRO_DEVICE_ID_JOYPAD_Y],
+                ControllerButton.LeftStickUp => [RetroBindings.RETRO_DEVICE_ID_JOYPAD_L3, RetroBindings.RETRO_DEVICE_ID_JOYPAD_L3, RetroBindings.RETRO_DEVICE_ID_JOYPAD_L],
+                ControllerButton.LeftStickDown => [RetroBindings.RETRO_DEVICE_ID_JOYPAD_L3, RetroBindings.RETRO_DEVICE_ID_JOYPAD_L3, RetroBindings.RETRO_DEVICE_ID_JOYPAD_R],
+                ControllerButton.LeftStickLeft => [RetroBindings.RETRO_DEVICE_ID_JOYPAD_L3, RetroBindings.RETRO_DEVICE_ID_JOYPAD_L3, RetroBindings.RETRO_DEVICE_ID_JOYPAD_START],
+                ControllerButton.LeftStickRight => [RetroBindings.RETRO_DEVICE_ID_JOYPAD_L3, RetroBindings.RETRO_DEVICE_ID_JOYPAD_L3, RetroBindings.RETRO_DEVICE_ID_JOYPAD_SELECT],
+                ControllerButton.RightStickUp => [RetroBindings.RETRO_DEVICE_ID_JOYPAD_L3, RetroBindings.RETRO_DEVICE_ID_JOYPAD_L3, RetroBindings.RETRO_DEVICE_ID_JOYPAD_UP],
+                ControllerButton.RightStickDown => [RetroBindings.RETRO_DEVICE_ID_JOYPAD_L3, RetroBindings.RETRO_DEVICE_ID_JOYPAD_L3, RetroBindings.RETRO_DEVICE_ID_JOYPAD_LEFT],
+                ControllerButton.RightStickLeft => [RetroBindings.RETRO_DEVICE_ID_JOYPAD_L3, RetroBindings.RETRO_DEVICE_ID_JOYPAD_L3, RetroBindings.RETRO_DEVICE_ID_JOYPAD_DOWN],
+                ControllerButton.RightStickRight => [RetroBindings.RETRO_DEVICE_ID_JOYPAD_L3, RetroBindings.RETRO_DEVICE_ID_JOYPAD_L3, RetroBindings.RETRO_DEVICE_ID_JOYPAD_RIGHT],
+                _ => [RetroBindings.RETRO_DEVICE_ID_JOYPAD_L3, RetroBindings.RETRO_DEVICE_ID_JOYPAD_DOWN],
+            },
+            ControllerBrand.PLAYSTATION => GetGenericButtonFromSdl(input) switch
+            {
+                ControllerButton.A => [RetroBindings.RETRO_DEVICE_ID_JOYPAD_L3, RetroBindings.RETRO_DEVICE_ID_JOYPAD_A],
+                ControllerButton.B => [RetroBindings.RETRO_DEVICE_ID_JOYPAD_L3, RetroBindings.RETRO_DEVICE_ID_JOYPAD_B],
+                ControllerButton.X => [RetroBindings.RETRO_DEVICE_ID_JOYPAD_L3, RetroBindings.RETRO_DEVICE_ID_JOYPAD_X],
+                ControllerButton.Y => [RetroBindings.RETRO_DEVICE_ID_JOYPAD_L3, RetroBindings.RETRO_DEVICE_ID_JOYPAD_Y],
+                ControllerButton.LeftBumper => [RetroBindings.RETRO_DEVICE_ID_JOYPAD_L],
+                ControllerButton.RightBumper => [RetroBindings.RETRO_DEVICE_ID_JOYPAD_R],
+                ControllerButton.Start => [RetroBindings.RETRO_DEVICE_ID_JOYPAD_L3, RetroBindings.RETRO_DEVICE_ID_JOYPAD_LEFT],
+                ControllerButton.Select => [RetroBindings.RETRO_DEVICE_ID_JOYPAD_L3, RetroBindings.RETRO_DEVICE_ID_JOYPAD_UP],
+                ControllerButton.LeftStickClick => [RetroBindings.RETRO_DEVICE_ID_JOYPAD_LEFT],
+                ControllerButton.RightStickClick => [RetroBindings.RETRO_DEVICE_ID_JOYPAD_RIGHT],
+                ControllerButton.LeftTrigger => [RetroBindings.RETRO_DEVICE_ID_JOYPAD_L3, RetroBindings.RETRO_DEVICE_ID_JOYPAD_L],
+                ControllerButton.RightTrigger => [RetroBindings.RETRO_DEVICE_ID_JOYPAD_L3, RetroBindings.RETRO_DEVICE_ID_JOYPAD_R],
+                ControllerButton.DPadUp => [RetroBindings.RETRO_DEVICE_ID_JOYPAD_L3, RetroBindings.RETRO_DEVICE_ID_JOYPAD_L3, RetroBindings.RETRO_DEVICE_ID_JOYPAD_A],
+                ControllerButton.DPadDown => [RetroBindings.RETRO_DEVICE_ID_JOYPAD_L3, RetroBindings.RETRO_DEVICE_ID_JOYPAD_L3, RetroBindings.RETRO_DEVICE_ID_JOYPAD_B],
+                ControllerButton.DPadLeft => [RetroBindings.RETRO_DEVICE_ID_JOYPAD_L3, RetroBindings.RETRO_DEVICE_ID_JOYPAD_L3, RetroBindings.RETRO_DEVICE_ID_JOYPAD_X],
+                ControllerButton.DPadRight => [RetroBindings.RETRO_DEVICE_ID_JOYPAD_L3, RetroBindings.RETRO_DEVICE_ID_JOYPAD_L3, RetroBindings.RETRO_DEVICE_ID_JOYPAD_Y],
+                ControllerButton.LeftStickUp => [RetroBindings.RETRO_DEVICE_ID_JOYPAD_L3, RetroBindings.RETRO_DEVICE_ID_JOYPAD_L3, RetroBindings.RETRO_DEVICE_ID_JOYPAD_L],
+                ControllerButton.LeftStickDown => [RetroBindings.RETRO_DEVICE_ID_JOYPAD_L3, RetroBindings.RETRO_DEVICE_ID_JOYPAD_L3, RetroBindings.RETRO_DEVICE_ID_JOYPAD_R],
+                ControllerButton.LeftStickLeft => [RetroBindings.RETRO_DEVICE_ID_JOYPAD_L3, RetroBindings.RETRO_DEVICE_ID_JOYPAD_L3, RetroBindings.RETRO_DEVICE_ID_JOYPAD_START],
+                ControllerButton.LeftStickRight => [RetroBindings.RETRO_DEVICE_ID_JOYPAD_L3, RetroBindings.RETRO_DEVICE_ID_JOYPAD_L3, RetroBindings.RETRO_DEVICE_ID_JOYPAD_SELECT],
+                ControllerButton.RightStickUp => [RetroBindings.RETRO_DEVICE_ID_JOYPAD_L3, RetroBindings.RETRO_DEVICE_ID_JOYPAD_L3, RetroBindings.RETRO_DEVICE_ID_JOYPAD_UP],
+                ControllerButton.RightStickDown => [RetroBindings.RETRO_DEVICE_ID_JOYPAD_L3, RetroBindings.RETRO_DEVICE_ID_JOYPAD_L3, RetroBindings.RETRO_DEVICE_ID_JOYPAD_LEFT],
+                ControllerButton.RightStickLeft => [RetroBindings.RETRO_DEVICE_ID_JOYPAD_L3, RetroBindings.RETRO_DEVICE_ID_JOYPAD_L3, RetroBindings.RETRO_DEVICE_ID_JOYPAD_DOWN],
+                ControllerButton.RightStickRight => [RetroBindings.RETRO_DEVICE_ID_JOYPAD_L3, RetroBindings.RETRO_DEVICE_ID_JOYPAD_L3, RetroBindings.RETRO_DEVICE_ID_JOYPAD_RIGHT],
+                _ => [RetroBindings.RETRO_DEVICE_ID_JOYPAD_SELECT],
+            },
+            ControllerBrand.NINTENDO_SWITCH => GetGenericButtonFromSdl(input) switch
+            {
+                ControllerButton.A => [RetroBindings.RETRO_DEVICE_ID_JOYPAD_A],
+                ControllerButton.B => [RetroBindings.RETRO_DEVICE_ID_JOYPAD_B],
+                ControllerButton.X => [RetroBindings.RETRO_DEVICE_ID_JOYPAD_X],
+                ControllerButton.Y => [RetroBindings.RETRO_DEVICE_ID_JOYPAD_Y],
+                ControllerButton.LeftBumper => [RetroBindings.RETRO_DEVICE_ID_JOYPAD_L],
+                ControllerButton.RightBumper => [RetroBindings.RETRO_DEVICE_ID_JOYPAD_R],
+                ControllerButton.Start => [RetroBindings.RETRO_DEVICE_ID_JOYPAD_L3, RetroBindings.RETRO_DEVICE_ID_JOYPAD_START],
+                ControllerButton.Select => [RetroBindings.RETRO_DEVICE_ID_JOYPAD_L3, RetroBindings.RETRO_DEVICE_ID_JOYPAD_SELECT],
+                ControllerButton.LeftStickClick => [RetroBindings.RETRO_DEVICE_ID_JOYPAD_LEFT],
+                ControllerButton.RightStickClick => [RetroBindings.RETRO_DEVICE_ID_JOYPAD_RIGHT],
+                ControllerButton.LeftTrigger => [RetroBindings.RETRO_DEVICE_ID_JOYPAD_L3, RetroBindings.RETRO_DEVICE_ID_JOYPAD_L],
+                ControllerButton.RightTrigger => [RetroBindings.RETRO_DEVICE_ID_JOYPAD_L3, RetroBindings.RETRO_DEVICE_ID_JOYPAD_R],
+                ControllerButton.DPadUp => [RetroBindings.RETRO_DEVICE_ID_JOYPAD_L3, RetroBindings.RETRO_DEVICE_ID_JOYPAD_L3, RetroBindings.RETRO_DEVICE_ID_JOYPAD_A],
+                ControllerButton.DPadDown => [RetroBindings.RETRO_DEVICE_ID_JOYPAD_L3, RetroBindings.RETRO_DEVICE_ID_JOYPAD_L3, RetroBindings.RETRO_DEVICE_ID_JOYPAD_B],
+                ControllerButton.DPadLeft => [RetroBindings.RETRO_DEVICE_ID_JOYPAD_L3, RetroBindings.RETRO_DEVICE_ID_JOYPAD_L3, RetroBindings.RETRO_DEVICE_ID_JOYPAD_X],
+                ControllerButton.DPadRight => [RetroBindings.RETRO_DEVICE_ID_JOYPAD_L3, RetroBindings.RETRO_DEVICE_ID_JOYPAD_L3, RetroBindings.RETRO_DEVICE_ID_JOYPAD_Y],
+                ControllerButton.LeftStickUp => [RetroBindings.RETRO_DEVICE_ID_JOYPAD_L3, RetroBindings.RETRO_DEVICE_ID_JOYPAD_L3, RetroBindings.RETRO_DEVICE_ID_JOYPAD_L],
+                ControllerButton.LeftStickDown => [RetroBindings.RETRO_DEVICE_ID_JOYPAD_L3, RetroBindings.RETRO_DEVICE_ID_JOYPAD_L3, RetroBindings.RETRO_DEVICE_ID_JOYPAD_R],
+                ControllerButton.LeftStickLeft => [RetroBindings.RETRO_DEVICE_ID_JOYPAD_L3, RetroBindings.RETRO_DEVICE_ID_JOYPAD_L3, RetroBindings.RETRO_DEVICE_ID_JOYPAD_START],
+                ControllerButton.LeftStickRight => [RetroBindings.RETRO_DEVICE_ID_JOYPAD_L3, RetroBindings.RETRO_DEVICE_ID_JOYPAD_L3, RetroBindings.RETRO_DEVICE_ID_JOYPAD_SELECT],
+                ControllerButton.RightStickUp => [RetroBindings.RETRO_DEVICE_ID_JOYPAD_L3, RetroBindings.RETRO_DEVICE_ID_JOYPAD_L3, RetroBindings.RETRO_DEVICE_ID_JOYPAD_UP],
+                ControllerButton.RightStickDown => [RetroBindings.RETRO_DEVICE_ID_JOYPAD_L3, RetroBindings.RETRO_DEVICE_ID_JOYPAD_L3, RetroBindings.RETRO_DEVICE_ID_JOYPAD_LEFT],
+                ControllerButton.RightStickLeft => [RetroBindings.RETRO_DEVICE_ID_JOYPAD_L3, RetroBindings.RETRO_DEVICE_ID_JOYPAD_L3, RetroBindings.RETRO_DEVICE_ID_JOYPAD_DOWN],
+                ControllerButton.RightStickRight => [RetroBindings.RETRO_DEVICE_ID_JOYPAD_L3, RetroBindings.RETRO_DEVICE_ID_JOYPAD_L3, RetroBindings.RETRO_DEVICE_ID_JOYPAD_RIGHT],
+                _ => [RetroBindings.RETRO_DEVICE_ID_JOYPAD_SELECT],
+            },
+            _ => GetGenericButtonFromSdl(input) switch
+            {
+                ControllerButton.A => [RetroBindings.RETRO_DEVICE_ID_JOYPAD_A],
+                ControllerButton.B => [RetroBindings.RETRO_DEVICE_ID_JOYPAD_B],
+                ControllerButton.X => [RetroBindings.RETRO_DEVICE_ID_JOYPAD_X],
+                ControllerButton.Y => [RetroBindings.RETRO_DEVICE_ID_JOYPAD_Y],
+                ControllerButton.LeftBumper => [RetroBindings.RETRO_DEVICE_ID_JOYPAD_L],
+                ControllerButton.RightBumper => [RetroBindings.RETRO_DEVICE_ID_JOYPAD_R],
+                ControllerButton.Start => [RetroBindings.RETRO_DEVICE_ID_JOYPAD_START],
+                ControllerButton.Select => [RetroBindings.RETRO_DEVICE_ID_JOYPAD_SELECT],
+                ControllerButton.LeftStickClick => [RetroBindings.RETRO_DEVICE_ID_JOYPAD_LEFT],
+                ControllerButton.RightStickClick => [RetroBindings.RETRO_DEVICE_ID_JOYPAD_RIGHT],
+                ControllerButton.LeftTrigger => [RetroBindings.RETRO_DEVICE_ID_JOYPAD_L3, RetroBindings.RETRO_DEVICE_ID_JOYPAD_L],
+                ControllerButton.RightTrigger => [RetroBindings.RETRO_DEVICE_ID_JOYPAD_L3, RetroBindings.RETRO_DEVICE_ID_JOYPAD_R],
+                ControllerButton.DPadUp => [RetroBindings.RETRO_DEVICE_ID_JOYPAD_L3, RetroBindings.RETRO_DEVICE_ID_JOYPAD_L3, RetroBindings.RETRO_DEVICE_ID_JOYPAD_A],
+                ControllerButton.DPadDown => [RetroBindings.RETRO_DEVICE_ID_JOYPAD_L3, RetroBindings.RETRO_DEVICE_ID_JOYPAD_L3, RetroBindings.RETRO_DEVICE_ID_JOYPAD_B],
+                ControllerButton.DPadLeft => [RetroBindings.RETRO_DEVICE_ID_JOYPAD_L3, RetroBindings.RETRO_DEVICE_ID_JOYPAD_L3, RetroBindings.RETRO_DEVICE_ID_JOYPAD_X],
+                ControllerButton.DPadRight => [RetroBindings.RETRO_DEVICE_ID_JOYPAD_L3, RetroBindings.RETRO_DEVICE_ID_JOYPAD_L3, RetroBindings.RETRO_DEVICE_ID_JOYPAD_Y],
+                ControllerButton.LeftStickUp => [RetroBindings.RETRO_DEVICE_ID_JOYPAD_L3, RetroBindings.RETRO_DEVICE_ID_JOYPAD_L3, RetroBindings.RETRO_DEVICE_ID_JOYPAD_L],
+                ControllerButton.LeftStickDown => [RetroBindings.RETRO_DEVICE_ID_JOYPAD_L3, RetroBindings.RETRO_DEVICE_ID_JOYPAD_L3, RetroBindings.RETRO_DEVICE_ID_JOYPAD_R],
+                ControllerButton.LeftStickLeft => [RetroBindings.RETRO_DEVICE_ID_JOYPAD_L3, RetroBindings.RETRO_DEVICE_ID_JOYPAD_L3, RetroBindings.RETRO_DEVICE_ID_JOYPAD_START],
+                ControllerButton.LeftStickRight => [RetroBindings.RETRO_DEVICE_ID_JOYPAD_L3, RetroBindings.RETRO_DEVICE_ID_JOYPAD_L3, RetroBindings.RETRO_DEVICE_ID_JOYPAD_SELECT],
+                ControllerButton.RightStickUp => [RetroBindings.RETRO_DEVICE_ID_JOYPAD_L3, RetroBindings.RETRO_DEVICE_ID_JOYPAD_L3, RetroBindings.RETRO_DEVICE_ID_JOYPAD_UP],
+                ControllerButton.RightStickDown => [RetroBindings.RETRO_DEVICE_ID_JOYPAD_L3, RetroBindings.RETRO_DEVICE_ID_JOYPAD_L3, RetroBindings.RETRO_DEVICE_ID_JOYPAD_LEFT],
+                ControllerButton.RightStickLeft => [RetroBindings.RETRO_DEVICE_ID_JOYPAD_L3, RetroBindings.RETRO_DEVICE_ID_JOYPAD_L3, RetroBindings.RETRO_DEVICE_ID_JOYPAD_DOWN],
+                ControllerButton.RightStickRight => [RetroBindings.RETRO_DEVICE_ID_JOYPAD_L3, RetroBindings.RETRO_DEVICE_ID_JOYPAD_L3, RetroBindings.RETRO_DEVICE_ID_JOYPAD_RIGHT],
+                _ => [RetroBindings.RETRO_DEVICE_ID_JOYPAD_SELECT],
+            },
+        };
+    }
+
     public uint[] GetActionGlyphId(string button)
     {
-        return [];
+        return button switch
+        {
+            "A" => GetGlyphIdForInput(_controlsDictionary[RetroBindings.RETRO_DEVICE_ID_JOYPAD_A][0]),
+            "B" => GetGlyphIdForInput(_controlsDictionary[RetroBindings.RETRO_DEVICE_ID_JOYPAD_B][0]),
+            "X" => GetGlyphIdForInput(_controlsDictionary[RetroBindings.RETRO_DEVICE_ID_JOYPAD_X][0]),
+            "Y" => GetGlyphIdForInput(_controlsDictionary[RetroBindings.RETRO_DEVICE_ID_JOYPAD_Y][0]),
+            "L" => GetGlyphIdForInput(_controlsDictionary[RetroBindings.RETRO_DEVICE_ID_JOYPAD_L][0]),
+            "R" => GetGlyphIdForInput(_controlsDictionary[RetroBindings.RETRO_DEVICE_ID_JOYPAD_R][0]),
+            "Start" => GetGlyphIdForInput(_controlsDictionary[RetroBindings.RETRO_DEVICE_ID_JOYPAD_START][0]),
+            _ => GetGlyphIdForInput(_controlsDictionary[RetroBindings.RETRO_DEVICE_ID_JOYPAD_SELECT][0]),
+        };
     }
 
     public ControllerBrand GetControllerBrand()

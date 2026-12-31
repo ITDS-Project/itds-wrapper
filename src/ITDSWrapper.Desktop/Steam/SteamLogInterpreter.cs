@@ -17,7 +17,9 @@ public class SteamLogInterpreter(SdlInputDriver inputDriver, InputSwitcher input
     private const string InputChangeStartVerb = "INPUT_CHANGE_START";
     private const string InputChangeRequestVerb = "INPUT_CHANGE_REQUEST";
     private const string InputChangeCompleteVerb = "INPUT_CHANGE_COMPLETE";
-    
+
+    private int _numInputsToSend = 0;
+
     public override int InterpretLog(string log)
     {
         int wrapperPrefixLocation = base.InterpretLog(log);
@@ -41,7 +43,7 @@ public class SteamLogInterpreter(SdlInputDriver inputDriver, InputSwitcher input
             case CloudSaveVerb:
                 Dispatcher.UIThread.InvokeAsync(() => SteamSaveManager.UploadCloudSave(ipc));
                 break;
-            
+
             case RichPresenceVerb:
                 try
                 {
@@ -53,7 +55,7 @@ public class SteamLogInterpreter(SdlInputDriver inputDriver, InputSwitcher input
                     Console.WriteLine($"Failed to set rich presence due to exception: {ex.Message}");
                 }
                 break;
-            
+
             case TimelineInstantaneousEventVerb:
                 try
                 {
@@ -65,7 +67,7 @@ public class SteamLogInterpreter(SdlInputDriver inputDriver, InputSwitcher input
                     Console.WriteLine($"Failed to add instantaneous timeline event due to exception: {ex.Message}");
                 }
                 break;
-            
+
             case TimelineRangeEventVerb:
                 break;
 
@@ -90,7 +92,7 @@ public class SteamLogInterpreter(SdlInputDriver inputDriver, InputSwitcher input
                 }
                 break;
             }
-            
+
             case InputChangeStartVerb:
                 inputSwitcher.SetInputDelegate(new(InputChangeStartVerb, (_, _, _, id) =>
                 {
@@ -101,24 +103,26 @@ public class SteamLogInterpreter(SdlInputDriver inputDriver, InputSwitcher input
                     };
                 }));
                 break;
-            
+
             case InputChangeRequestVerb:
+                if (_numInputsToSend > 0)
+                    break;
                 uint[] glyphAction = inputDriver.GetActionGlyphId(log[(endIndex + 2)..^1]);
-                int numInputs = 0;
-                int numInputsToSend = glyphAction.Length * 2;
+                _numInputsToSend = glyphAction.Length;
                 inputSwitcher.ResetInputDelegate();
                 inputSwitcher.SetInputDelegate(new(InputChangeRequestVerb, (_, _, _, id) =>
                 {
-                    if (numInputs < numInputsToSend && id == glyphAction[numInputs / 2])
+                    if (_numInputsToSend > 0 && id == glyphAction[^_numInputsToSend])
                     {
-                        numInputs++;
+                        _numInputsToSend--;
                         return 1;
                     }
                     return 0;
                 }));
                 break;
-            
+
             case InputChangeCompleteVerb:
+                _numInputsToSend = 0;
                 inputSwitcher.ResetInputDelegate();
                 break;
         }

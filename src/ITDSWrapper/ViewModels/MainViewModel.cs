@@ -49,6 +49,7 @@ public partial class MainViewModel : ViewModelBase
     private enum Setting
     {
         ScreenLayout,
+        InputBindings,
     }
 
     [Reactive] public partial MenuPageViewModel? CurrentMenuPage { get; set; }
@@ -1250,6 +1251,22 @@ public partial class MainViewModel : ViewModelBase
                     }
 
                     break;
+                }
+            }
+
+            return 0;
+        }));
+    }
+
+    private void SendInputChangeToCore()
+    {
+        _inputSwitcher.SetInputDelegate(new(nameof(ChangeScreenLayout), (_, _, _, id) =>
+        {
+            switch (id)
+            {
+                case RetroBindings.RETRO_DEVICE_ID_JOYPAD_L3:
+                {
+                    return 1;
                 }
             }
 
