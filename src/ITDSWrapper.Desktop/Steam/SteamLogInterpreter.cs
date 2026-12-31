@@ -17,9 +17,12 @@ public class SteamLogInterpreter(SdlInputDriver inputDriver, InputSwitcher input
     private const string TimelineRangeEventVerb = "TIMELINE_EVENT_R";
     private const string InputChangeStartVerb = "INPUT_CHANGE_START";
     private const string InputChangeRequestVerb = "INPUT_CHANGE_REQUEST";
+    private const string InputChangeReceivedVerb = "INPUT_CHANGE_RECEIVED";
     private const string InputChangeCompleteVerb = "INPUT_CHANGE_COMPLETE";
+    private const string InputChangeReadyVerb = "INPUT_CHANGE_READY";
 
     private int _numInputsToSend;
+    private bool _sendingInput;
 
     public override int InterpretLog(string log)
     {
@@ -108,20 +111,29 @@ public class SteamLogInterpreter(SdlInputDriver inputDriver, InputSwitcher input
                 break;
 
             case InputChangeRequestVerb:
+                _sendingInput = true;
                 uint[] glyphAction = inputDriver.GetActionGlyphId(log[(endIndex + 2)..^1]);
                 _numInputsToSend = glyphAction.Length;
                 inputSwitcher.ResetInputDelegate();
                 inputSwitcher.SetInputDelegate(new(InputChangeRequestVerb, (_, device, _, id) =>
                 {
-                    if (device != RetroBindings.RETRO_DEVICE_JOYPAD)
+                    if (!_sendingInput || device != RetroBindings.RETRO_DEVICE_JOYPAD)
                         return 0;
                     if (_numInputsToSend > 0 && id == glyphAction[^_numInputsToSend])
                     {
-                        _numInputsToSend--;
                         return 1;
                     }
                     return 0;
                 }));
+                break;
+
+            case InputChangeReceivedVerb:
+                _numInputsToSend--;
+                _sendingInput = false;
+                break;
+
+            case InputChangeReadyVerb:
+                _sendingInput = true;
                 break;
 
             case InputChangeCompleteVerb:

@@ -276,7 +276,13 @@ public class SdlInputDriver : IInputDriver
 
     public void Push<T>(T binding)
     {
-        _requestControl = true;
+        if (binding is Thumbstick stick
+                ? Math.Abs(stick.X) >= SdlControllerInput.InputSensitivity ||
+                  Math.Abs(stick.Y) >= SdlControllerInput.InputSensitivity
+                : SdlControllerInput.CheckPressed(binding))
+        {
+            _requestControl = true;
+        }
         foreach (List<SdlControllerInput?> list in _controlsDictionary.Values)
         {
             foreach (SdlControllerInput? input in list)
