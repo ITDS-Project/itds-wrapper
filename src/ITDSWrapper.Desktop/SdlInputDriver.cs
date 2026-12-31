@@ -315,7 +315,9 @@ public class SdlInputDriver : IInputDriver
         foreach (List<SdlControllerInput?> list in _controlsDictionary.Values)
         {
             foreach (SdlControllerInput? input in list)
+            {
                 input?.Release(binding);
+            }
         }
     }
 

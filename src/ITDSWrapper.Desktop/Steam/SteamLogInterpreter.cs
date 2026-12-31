@@ -5,6 +5,7 @@ using ITDSWrapper.Core;
 using ITDSWrapper.Graphics;
 using ITDSWrapper.Input;
 using Libretro.NET.Bindings;
+using ReactiveUI.Binding.ObservableForProperty;
 
 namespace ITDSWrapper.Desktop.Steam;
 
@@ -18,7 +19,7 @@ public class SteamLogInterpreter(SdlInputDriver inputDriver, InputSwitcher input
     private const string InputChangeRequestVerb = "INPUT_CHANGE_REQUEST";
     private const string InputChangeCompleteVerb = "INPUT_CHANGE_COMPLETE";
 
-    private int _numInputsToSend = 0;
+    private int _numInputsToSend;
 
     public override int InterpretLog(string log)
     {
@@ -94,8 +95,10 @@ public class SteamLogInterpreter(SdlInputDriver inputDriver, InputSwitcher input
             }
 
             case InputChangeStartVerb:
-                inputSwitcher.SetInputDelegate(new(InputChangeStartVerb, (_, _, _, id) =>
+                inputSwitcher.SetInputDelegate(new(InputChangeStartVerb, (_, device, _, id) =>
                 {
+                    if (device != RetroBindings.RETRO_DEVICE_JOYPAD)
+                        return 0;
                     return id switch
                     {
                         RetroBindings.RETRO_DEVICE_ID_JOYPAD_UP or RetroBindings.RETRO_DEVICE_ID_JOYPAD_DOWN => 1,
@@ -105,13 +108,13 @@ public class SteamLogInterpreter(SdlInputDriver inputDriver, InputSwitcher input
                 break;
 
             case InputChangeRequestVerb:
-                if (_numInputsToSend > 0)
-                    break;
                 uint[] glyphAction = inputDriver.GetActionGlyphId(log[(endIndex + 2)..^1]);
                 _numInputsToSend = glyphAction.Length;
                 inputSwitcher.ResetInputDelegate();
-                inputSwitcher.SetInputDelegate(new(InputChangeRequestVerb, (_, _, _, id) =>
+                inputSwitcher.SetInputDelegate(new(InputChangeRequestVerb, (_, device, _, id) =>
                 {
+                    if (device != RetroBindings.RETRO_DEVICE_JOYPAD)
+                        return 0;
                     if (_numInputsToSend > 0 && id == glyphAction[^_numInputsToSend])
                     {
                         _numInputsToSend--;
