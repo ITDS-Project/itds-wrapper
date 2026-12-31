@@ -411,6 +411,8 @@ public partial class MainViewModel : ViewModelBase
     public MainViewModel()
     {
         WrapperSettings = Settings.Load(RetroWrapper.GetDirectoryForPlatform("settings"));
+        if (IsMobile)
+            WrapperSettings.CurrentScreenLayout = ScreenLayoutSetting.TOP_BOTTOM;
         TargetScreenLayoutOptionIdx = IsMobile ? (int)ScreenLayoutSetting.TOP_BOTTOM : (int)WrapperSettings.CurrentScreenLayout;
         TargetScreenLayoutIdx = TargetScreenLayoutOptionIdx - 1;
         LinuxRenderingModeIdx = (int)WrapperSettings.LinuxRenderingMode;;
@@ -1263,18 +1265,23 @@ public partial class MainViewModel : ViewModelBase
 
     public void HandleKey<T>(T input, bool pressed)
     {
-        for (int i = 0; i < _inputDrivers.Count; i++)
-        {
-            if (_inputDrivers[i] is DefaultInputDriver)
-            {
-                CurrentInputDriver = i;
-                break;
-            }
-        }
-
         if (_inputDrivers[CurrentInputDriver] is not DefaultInputDriver)
         {
-            return;
+            for (int i = 0; i < _inputDrivers.Count; i++)
+            {
+                if (_inputDrivers[i] is DefaultInputDriver)
+                {
+                    CurrentInputDriver = i;
+                    break;
+                }
+            }
+
+            if (_inputDrivers[CurrentInputDriver] is not DefaultInputDriver)
+            {
+                return;
+            }
+
+            ((DefaultInputDriver)_inputDrivers[CurrentInputDriver]).InvokeControllerChanged();
         }
 
         if (ControlsPage.ControllerDiagram is not null &&
@@ -1433,7 +1440,8 @@ public partial class MainViewModel : ViewModelBase
                                 Source = focused,
                             });
                         });
-                        Dispatcher.UIThread.Post(() => TopLevel.GetTopLevel(Top)?.FocusManager.Focus(focused));
+                        if (Modal is null)
+                            Dispatcher.UIThread.Post(() => TopLevel.GetTopLevel(Top)?.FocusManager.Focus(focused));
                         _acceptingMenuInput = false;
                         _menuInputTimer.Stop();
                         _menuInputTimer.Start();

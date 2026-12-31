@@ -117,6 +117,8 @@ public class SdlInputDriver : IInputDriver
         if (_gamepad is null)
             return;
 
+        _requestControl = true;
+
         if (_controlsDictionary.Count == 0)
         {
             _controlsDictionary.Add(RetroBindings.RETRO_DEVICE_ID_JOYPAD_A, []);
@@ -248,7 +250,7 @@ public class SdlInputDriver : IInputDriver
                     }
                 }
                 break;
-                
+
             case null:
                 _controlsDictionary[input].Clear();
                 break;
@@ -329,7 +331,7 @@ public class SdlInputDriver : IInputDriver
     {
         return [];
     }
-    
+
     public ControllerBrand GetControllerBrand()
     {
         if (_gamepad is null)
@@ -457,7 +459,7 @@ public class SdlInputDriver : IInputDriver
         }
         _recordInput = null;
         _recordedInput = null;
-        
+
         return GetGenericButtonFromSdl(sdlInput);
     }
 

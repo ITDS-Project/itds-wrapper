@@ -20,10 +20,10 @@
             <TextBlock Grid.Row="1" Classes="modal" Text="{Binding ModalBody}"></TextBlock>
             <Rectangle Grid.Row="2" Classes="divider" Margin="40 10" />
             <StackPanel Grid.Row="3" Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="40 30 40 40" Spacing="30">
-                <Button Classes="gray-button" MinWidth="180" IsVisible="{Binding ShowBackButton}" Content="{x:Static assets:Strings.ModalBackButton}" CommandParameter="Back" Command="{Binding CloseModalCommand}" />
-                <Button Classes="pink-button" MinWidth="180" IsVisible="{Binding ShowCancelButton}" Content="{x:Static assets:Strings.ModalCancelButton}" CommandParameter="Cancel" Command="{Binding CloseModalCommand}" />
-                <Button Classes="indigo-button" MinWidth="180" IsVisible="{Binding ShowOkButton}" Content="{x:Static assets:Strings.ModalOkButton}" CommandParameter="Ok" Command="{Binding CloseModalCommand}" />
-                <Button Classes="green-button" MinWidth="180" IsVisible="{Binding ShowConfirmButton}" Content="{x:Static assets:Strings.ModalConfirmButton}" CommandParameter="Confirm" Command="{Binding CloseModalCommand}" />
+                <Button x:Name="BackButton" Classes="gray-button" MinWidth="180" IsVisible="{Binding ShowBackButton}" Content="{x:Static assets:Strings.ModalBackButton}" CommandParameter="Back" Command="{Binding CloseModalCommand}" />
+                <Button x:Name="CancelButton" Classes="pink-button" MinWidth="180" IsVisible="{Binding ShowCancelButton}" Content="{x:Static assets:Strings.ModalCancelButton}" CommandParameter="Cancel" Command="{Binding CloseModalCommand}" />
+                <Button x:Name="OkButton" Classes="indigo-button" MinWidth="180" IsVisible="{Binding ShowOkButton}" Content="{x:Static assets:Strings.ModalOkButton}" CommandParameter="Ok" Command="{Binding CloseModalCommand}" />
+                <Button x:Name="ConfirmButton" Classes="green-button" MinWidth="180" IsVisible="{Binding ShowConfirmButton}" Content="{x:Static assets:Strings.ModalConfirmButton}" CommandParameter="Confirm" Command="{Binding CloseModalCommand}" />
             </StackPanel>
         </Grid>
     </Grid>

@@ -190,4 +190,9 @@ public class DefaultInputDriver : IInputDriver
         _recordedKey = eventArgs.PhysicalKey;
         eventArgs.Handled = true;
     }
+
+    public void InvokeControllerChanged()
+    {
+        ControllerChanged?.Invoke();
+    }
 }
