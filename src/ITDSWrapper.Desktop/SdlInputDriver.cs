@@ -369,8 +369,8 @@ public class SdlInputDriver : IInputDriver
             },
             ControllerBrand.PLAYSTATION => GetGenericButtonFromSdl(input) switch
             {
-                ControllerButton.A => [RetroBindings.RETRO_DEVICE_ID_JOYPAD_L3, RetroBindings.RETRO_DEVICE_ID_JOYPAD_A],
-                ControllerButton.B => [RetroBindings.RETRO_DEVICE_ID_JOYPAD_L3, RetroBindings.RETRO_DEVICE_ID_JOYPAD_B],
+                ControllerButton.A => [RetroBindings.RETRO_DEVICE_ID_JOYPAD_L3, RetroBindings.RETRO_DEVICE_ID_JOYPAD_B],
+                ControllerButton.B => [RetroBindings.RETRO_DEVICE_ID_JOYPAD_L3, RetroBindings.RETRO_DEVICE_ID_JOYPAD_A],
                 ControllerButton.X => [RetroBindings.RETRO_DEVICE_ID_JOYPAD_L3, RetroBindings.RETRO_DEVICE_ID_JOYPAD_X],
                 ControllerButton.Y => [RetroBindings.RETRO_DEVICE_ID_JOYPAD_L3, RetroBindings.RETRO_DEVICE_ID_JOYPAD_Y],
                 ControllerButton.LeftBumper => [RetroBindings.RETRO_DEVICE_ID_JOYPAD_L],

@@ -610,6 +610,7 @@ public partial class MainViewModel : ViewModelBase
         {
             _inputDrivers[i].SetSpecialAction(RetroBindings.RETRO_DEVICE_ID_JOYPAD_SELECT, ToggleMenuOverlay);
         }
+        _inputDrivers[CurrentInputDriver].RequestInputUpdate = true;
 
         _pointerState = new(EmuRenderWidth, EmuRenderHeight);
         if (IsMobile)
@@ -1251,22 +1252,6 @@ public partial class MainViewModel : ViewModelBase
                     }
 
                     break;
-                }
-            }
-
-            return 0;
-        }));
-    }
-
-    private void SendInputChangeToCore()
-    {
-        _inputSwitcher.SetInputDelegate(new(nameof(ChangeScreenLayout), (_, _, _, id) =>
-        {
-            switch (id)
-            {
-                case RetroBindings.RETRO_DEVICE_ID_JOYPAD_L3:
-                {
-                    return 1;
                 }
             }
 
