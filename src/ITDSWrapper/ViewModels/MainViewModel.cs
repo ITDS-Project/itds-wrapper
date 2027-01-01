@@ -49,6 +49,7 @@ public partial class MainViewModel : ViewModelBase
     private enum Setting
     {
         ScreenLayout,
+        InputBindings,
     }
 
     [Reactive] public partial MenuPageViewModel? CurrentMenuPage { get; set; }
@@ -609,6 +610,7 @@ public partial class MainViewModel : ViewModelBase
         {
             _inputDrivers[i].SetSpecialAction(RetroBindings.RETRO_DEVICE_ID_JOYPAD_SELECT, ToggleMenuOverlay);
         }
+        _inputDrivers[CurrentInputDriver].RequestInputUpdate = true;
 
         _pointerState = new(EmuRenderWidth, EmuRenderHeight);
         if (IsMobile)

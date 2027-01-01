@@ -5,6 +5,7 @@ using ITDSWrapper.Core;
 using ITDSWrapper.Graphics;
 using ITDSWrapper.Input;
 using Libretro.NET.Bindings;
+using ReactiveUI.Binding.ObservableForProperty;
 
 namespace ITDSWrapper.Desktop.Steam;
 
@@ -16,8 +17,13 @@ public class SteamLogInterpreter(SdlInputDriver inputDriver, InputSwitcher input
     private const string TimelineRangeEventVerb = "TIMELINE_EVENT_R";
     private const string InputChangeStartVerb = "INPUT_CHANGE_START";
     private const string InputChangeRequestVerb = "INPUT_CHANGE_REQUEST";
+    private const string InputChangeReceivedVerb = "INPUT_CHANGE_RECEIVED";
     private const string InputChangeCompleteVerb = "INPUT_CHANGE_COMPLETE";
-    
+    private const string InputChangeReadyVerb = "INPUT_CHANGE_READY";
+
+    private int _numInputsToSend;
+    private bool _sendingInput;
+
     public override int InterpretLog(string log)
     {
         int wrapperPrefixLocation = base.InterpretLog(log);
@@ -41,7 +47,7 @@ public class SteamLogInterpreter(SdlInputDriver inputDriver, InputSwitcher input
             case CloudSaveVerb:
                 Dispatcher.UIThread.InvokeAsync(() => SteamSaveManager.UploadCloudSave(ipc));
                 break;
-            
+
             case RichPresenceVerb:
                 try
                 {
@@ -53,7 +59,7 @@ public class SteamLogInterpreter(SdlInputDriver inputDriver, InputSwitcher input
                     Console.WriteLine($"Failed to set rich presence due to exception: {ex.Message}");
                 }
                 break;
-            
+
             case TimelineInstantaneousEventVerb:
                 try
                 {
@@ -65,7 +71,7 @@ public class SteamLogInterpreter(SdlInputDriver inputDriver, InputSwitcher input
                     Console.WriteLine($"Failed to add instantaneous timeline event due to exception: {ex.Message}");
                 }
                 break;
-            
+
             case TimelineRangeEventVerb:
                 break;
 
@@ -90,10 +96,12 @@ public class SteamLogInterpreter(SdlInputDriver inputDriver, InputSwitcher input
                 }
                 break;
             }
-            
+
             case InputChangeStartVerb:
-                inputSwitcher.SetInputDelegate(new(InputChangeStartVerb, (_, _, _, id) =>
+                inputSwitcher.SetInputDelegate(new(InputChangeStartVerb, (_, device, _, id) =>
                 {
+                    if (device != RetroBindings.RETRO_DEVICE_JOYPAD)
+                        return 0;
                     return id switch
                     {
                         RetroBindings.RETRO_DEVICE_ID_JOYPAD_UP or RetroBindings.RETRO_DEVICE_ID_JOYPAD_DOWN => 1,
@@ -101,24 +109,35 @@ public class SteamLogInterpreter(SdlInputDriver inputDriver, InputSwitcher input
                     };
                 }));
                 break;
-            
+
             case InputChangeRequestVerb:
+                _sendingInput = true;
                 uint[] glyphAction = inputDriver.GetActionGlyphId(log[(endIndex + 2)..^1]);
-                int numInputs = 0;
-                int numInputsToSend = glyphAction.Length * 2;
+                _numInputsToSend = glyphAction.Length;
                 inputSwitcher.ResetInputDelegate();
-                inputSwitcher.SetInputDelegate(new(InputChangeRequestVerb, (_, _, _, id) =>
+                inputSwitcher.SetInputDelegate(new(InputChangeRequestVerb, (_, device, _, id) =>
                 {
-                    if (numInputs < numInputsToSend && id == glyphAction[numInputs / 2])
+                    if (!_sendingInput || device != RetroBindings.RETRO_DEVICE_JOYPAD)
+                        return 0;
+                    if (_numInputsToSend > 0 && id == glyphAction[^_numInputsToSend])
                     {
-                        numInputs++;
                         return 1;
                     }
                     return 0;
                 }));
                 break;
-            
+
+            case InputChangeReceivedVerb:
+                _numInputsToSend--;
+                _sendingInput = false;
+                break;
+
+            case InputChangeReadyVerb:
+                _sendingInput = true;
+                break;
+
             case InputChangeCompleteVerb:
+                _numInputsToSend = 0;
                 inputSwitcher.ResetInputDelegate();
                 break;
         }
